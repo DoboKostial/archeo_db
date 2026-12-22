@@ -1,0 +1,68 @@
+{% from "macros/list_table.html" import column_header %}
+{% set columns = [
+  ('id_sj', 'ID', 'number'), ('sj_typ', 'Type', 'text'),
+  ('description', 'Description', 'text'), ('interpretation', 'Interpretation', 'text'),
+  ('author', 'Author', 'text'), ('recorded', 'Recorded', 'text'),
+  ('docu_plan', 'Plan documented', 'text'), ('docu_vertical', 'Vertical documented', 'text'),
+  ('excav_extent', 'Excavation extent (%)', 'number'), ('ref_object', 'Object', 'number'),
+  ('deposit_typ', 'Deposit type', 'text'), ('color', 'Color', 'text'),
+  ('boundary_visibility', 'Boundary visibility', 'text'), ('deposit_structure', 'Deposit structure', 'text'),
+  ('compactness', 'Compactness', 'text'), ('deposit_removed', 'Deposit removed', 'text'),
+  ('negativ_typ', 'Negative type', 'text'), ('ident_niveau_cut', 'Identified niveau cut', 'text'),
+  ('shape_plan', 'Shape in plan', 'text'), ('shape_sides', 'Shape of sides', 'text'),
+  ('shape_bottom', 'Shape of bottom', 'text'), ('structure_typ', 'Structure type', 'text'),
+  ('construction_typ', 'Construction type', 'text'), ('binder', 'Binder', 'text'),
+  ('basic_material', 'Basic material', 'text'), ('length_m', 'Length (m)', 'number'),
+  ('width_m', 'Width (m)', 'number'), ('height_m', 'Height (m)', 'number')
+] %}
+<div class="modal fade" id="suAttributesModal" tabindex="-1" aria-labelledby="suAttributesTitle" aria-hidden="true"
+     data-attributes-url="{{ url_for('su.su_attributes_data') }}">
+  <div class="modal-dialog modal-fullscreen">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="suAttributesTitle">All SU attributes</h5>
+        <button type="button" id="suAttributesResetTable" class="polygon-column-button ms-2"
+                title="Clear filters and sorting" aria-label="Clear attribute filters and sorting" disabled>
+          <span class="polygon-list-icon polygon-icon-reset" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body d-flex flex-column overflow-hidden">
+        <div id="suAttributesLoading" role="status" hidden>
+          <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Loading SU attributes...
+        </div>
+        <div id="suAttributesError" class="alert alert-danger" role="alert" hidden>
+          <span data-attributes-error></span>
+          <button type="button" class="btn btn-sm btn-outline-danger ms-2" data-attributes-retry>Retry</button>
+        </div>
+        <div id="suAttributesContent" class="d-flex flex-column flex-grow-1 overflow-hidden" hidden>
+          <div class="su-attributes-scroll flex-grow-1 border">
+            <table id="suAttributesTable" class="table table-sm table-striped table-bordered align-middle mb-0" data-page-size="10">
+              <thead class="table-light">
+                <tr>
+                  {% for key, label, sort_type in columns %}
+                    <th scope="col" data-column="{{ key }}" data-sort-type="{{ sort_type }}" aria-sort="none">{{ column_header(label, key, "suAttributes") }}</th>
+                  {% endfor %}
+                </tr>
+              </thead>
+              <tbody id="suAttributesTableBody">
+                <tr id="suAttributesNoMatches" hidden>
+                  <td colspan="{{ columns|length }}" class="text-center text-muted py-3">No SUs match the filters.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="suAttributesPaginationWrap" class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
+            <div id="suAttributesPaginationSummary" class="text-muted small" role="status"></div>
+            <nav aria-label="All SU attributes pagination">
+              <ul id="suAttributesPagination" class="pagination pagination-sm mb-0"></ul>
+            </nav>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
