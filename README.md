@@ -10,6 +10,12 @@ here SK - https://archeoconsult.org/good-data/good-data-internal/standard-terenn
 It is not a specialized database, but of general use (universal archaeological terain excavation) and created in 
 PostgreSQL environment - hence relation standard.
 
+<h2>Architecture</h2>
+
+ArcheoDB is intended to serve as the "central source of truth" regarding the field and documentation data of archaeological excavations. Various applications—such as web apps, mobile apps, and GIS/CAD tools—connect to it for the purpose of entering, editing, and retrieving data; consequently, its underlying infrastructure follows a server-client model. 
+<img width="2000" height="1823" alt="diagram_ArcheoDB" src="https://github.com/user-attachments/assets/839e875d-5d0e-4ab9-b01c-c713e82bde52" />
+
+
 <h2>Features</h2>
 
 * Online database cluster of primary field facts from archaeological research, web access or mobile application
