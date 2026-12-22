@@ -5,6 +5,173 @@
   const qs = id => document.getElementById(id);
   const normalize = value => (value || "").toString().toLowerCase().trim();
 
+  function initLinkPicker(picker) {
+    const source = qs(picker.dataset.linkSource);
+    const polygon = picker.dataset.linkKind === "polygon";
+    const input = picker.querySelector("[data-link-search]");
+    const suggestions = picker.querySelector("[data-link-suggestions]");
+    const chips = picker.querySelector("[data-link-selected]");
+    const status = picker.querySelector("[data-link-status]");
+    let matches = [], active = -1, timer, controller, version = 0;
+    const selectedIds = () => polygon
+      ? Array.from(source.selectedOptions, option => option.value)
+      : source.value.split(",").map(value => value.trim()).filter(Boolean);
+
+    function close() {
+      suggestions.hidden = true;
+      suggestions.replaceChildren();
+      input.setAttribute("aria-expanded", "false");
+      input.removeAttribute("aria-activedescendant");
+      matches = [];
+      active = -1;
+    }
+
+    function cancel() {
+      clearTimeout(timer);
+      controller?.abort();
+      version++;
+      close();
+      status.textContent = "";
+    }
+
+    function write(ids) {
+      if (polygon) {
+        Array.from(source.options).forEach(option => { option.selected = ids.includes(option.value); });
+      } else {
+        source.value = ids.join(", ");
+      }
+      source.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+
+    function reset() {
+      cancel();
+      input.value = "";
+      chips.replaceChildren();
+      selectedIds().forEach(id => {
+        const chip = document.createElement("li");
+        chip.className = "badge text-bg-secondary d-inline-flex align-items-center gap-2 p-2";
+        const label = document.createElement("span");
+        label.textContent = polygon ? id : `SU ${id}`;
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "btn-close btn-close-white flex-shrink-0 p-2";
+        remove.title = `Remove ${label.textContent}`;
+        remove.setAttribute("aria-label", remove.title);
+        remove.disabled = source.disabled;
+        remove.addEventListener("click", () => {
+          write(selectedIds().filter(value => value !== id));
+          input.focus();
+        });
+        chip.append(label, remove);
+        chips.appendChild(chip);
+      });
+    }
+
+    function add(item) {
+      if (!item || source.disabled) return;
+      const ids = selectedIds();
+      const id = String(item.id);
+      if (!ids.includes(id)) write(ids.concat(id));
+      input.focus();
+    }
+
+    function show(items, more = false) {
+      const selected = new Set(selectedIds());
+      matches = items.filter(item => !selected.has(String(item.id)));
+      matches.forEach((item, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "list-group-item list-group-item-action text-break";
+        button.id = `${source.id}Suggestion${index}`;
+        button.tabIndex = -1;
+        button.setAttribute("role", "option");
+        button.setAttribute("aria-selected", "false");
+        button.textContent = item.text;
+        button.addEventListener("pointerdown", event => event.preventDefault());
+        button.addEventListener("click", () => add(item));
+        suggestions.appendChild(button);
+      });
+      suggestions.hidden = !matches.length;
+      input.setAttribute("aria-expanded", matches.length ? "true" : "false");
+      status.textContent = more ? "More matches available. Refine the search."
+        : matches.length ? "" : "No matching unselected items.";
+    }
+
+    function search() {
+      cancel();
+      const query = input.value.trim();
+      if (!query || source.disabled) return;
+      if (polygon) {
+        const normalized = normalize(query);
+        const rank = option => normalize(option.value) === normalized ? 0
+          : normalize(option.value).startsWith(normalized) ? 1 : 2;
+        const options = Array.from(source.options).filter(option => !option.selected &&
+          normalize(option.textContent).includes(normalized)).sort((a, b) => rank(a) - rank(b));
+        show(options.slice(0, 20).map(option => ({ id: option.value, text: option.textContent })), options.length > 20);
+        return;
+      }
+      const requestVersion = version;
+      status.textContent = "Loading...";
+      timer = setTimeout(async () => {
+        controller = new AbortController();
+        try {
+          const endpoint = window.ArcheoSuEditorConfig?.linkOptionsUrl;
+          if (!endpoint) throw new Error("Missing link search URL.");
+          const url = new URL(endpoint, document.baseURI);
+          url.search = new URLSearchParams({ kind: picker.dataset.linkKind, q: query,
+            exclude_id: qs("edit_id_sj").value });
+          const response = await fetch(url, { credentials: "same-origin",
+            headers: { Accept: "application/json" }, signal: controller.signal });
+          if (!response.ok) throw new Error("Link search failed.");
+          const data = await response.json();
+          if (requestVersion === version) show(data.results || [], data.more);
+        } catch (error) {
+          if (requestVersion === version && error.name !== "AbortError") {
+            status.textContent = "Unable to load matching SUs. Try again.";
+          }
+        }
+      }, 200);
+    }
+
+    input.addEventListener("input", search);
+    input.addEventListener("focus", search);
+    input.addEventListener("blur", cancel);
+    input.addEventListener("keydown", event => {
+      if (event.isComposing) return;
+      if (event.key === "Enter") {
+        event.preventDefault();
+        if (!suggestions.hidden) add(matches[active < 0 ? 0 : active]);
+      } else if (event.key === "Escape" && input.value) {
+        event.preventDefault();
+        event.stopPropagation();
+        input.value = "";
+        cancel();
+      } else if ((event.key === "ArrowDown" || event.key === "ArrowUp") && matches.length) {
+        event.preventDefault();
+        active = event.key === "ArrowDown" ? (active + 1) % matches.length
+          : (active <= 0 ? matches.length : active) - 1;
+        Array.from(suggestions.children).forEach((button, index) => {
+          button.classList.toggle("active", index === active);
+          button.setAttribute("aria-selected", index === active ? "true" : "false");
+        });
+        const button = suggestions.children[active];
+        input.setAttribute("aria-activedescendant", button.id);
+        button.scrollIntoView({ block: "nearest" });
+      }
+    });
+    document.addEventListener("click", event => {
+      if (!picker.contains(event.target)) cancel();
+    });
+    source.addEventListener("change", reset);
+    source.form.addEventListener("reset", () => setTimeout(reset, 0));
+    picker.closest(".modal").addEventListener("hidden.bs.modal", cancel);
+    source._suLinkPicker = { reset };
+    source.hidden = true;
+    picker.querySelector("[data-link-label]").htmlFor = input.id;
+    picker.querySelector("[data-link-enhanced]").hidden = false;
+    reset();
+  }
+
   function initChoiceGroups() {
     document.querySelectorAll("[data-choice-group]").forEach((group) => {
       const targetId = group.getAttribute("data-choice-target");
@@ -51,7 +218,7 @@
     document.querySelectorAll("[data-edit-su-fills]").forEach(group => {
       const visible = group.dataset.editSuFills === (typ === "negativ" ? "negative" : "fill");
       group.hidden = !visible;
-      group.querySelector("input").disabled = !visible;
+      group.querySelectorAll("input, button").forEach(control => { control.disabled = !visible; });
     });
   }
 
@@ -103,6 +270,7 @@
       Array.from(el.options).forEach((option) => {
         option.selected = selected.has(option.value);
       });
+      el.dispatchEvent(new Event("change", { bubbles: true }));
     }
 
     function joinIds(values) {
@@ -154,6 +322,9 @@
       setValue("edit_above_ids", joinIds(su.above_ids));
 
       toggleEditTypeFields();
+      modal.querySelectorAll("[data-link-source]").forEach(picker => {
+        qs(picker.dataset.linkSource)._suLinkPicker?.reset();
+      });
     }
 
     modal.addEventListener("show.bs.modal", event => {
@@ -262,6 +433,7 @@
 
 
   document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll("[data-su-link-picker]").forEach(initLinkPicker);
     initChoiceGroups();
     initEditModal();
   });

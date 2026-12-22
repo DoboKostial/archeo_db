@@ -319,7 +319,7 @@ def test_shared_assets_use_updated_cache_version(app):
     with app.test_request_context():
         for template in ("polygons", "add_su", "objects", "sections"):
             html = render_template(f"{template}.html", **_context(1))
-            assert "css/custom.css?v=entity-navigation-1" in html
+            assert "css/custom.css?v=su-link-picker-1" in html
             assert "js/list_table.js?v=list-layout-2" in html
 
 

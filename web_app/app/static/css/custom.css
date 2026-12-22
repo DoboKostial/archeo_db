@@ -1,5 +1,21 @@
 /* app/static/css/custom.css*/
 
+.su-link-suggestions {
+  position: absolute;
+  z-index: 1060;
+  width: 100%;
+  max-height: 14rem;
+  overflow: auto;
+  box-shadow: 0 .125rem .25rem rgba(0, 0, 0, .15);
+}
+
+[data-su-link-picker] [data-link-selected] > li {
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
 .entity-navigation {
   display: flex;
   flex-wrap: wrap;

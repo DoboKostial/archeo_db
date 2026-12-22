@@ -1,3 +1,22 @@
+{% macro link_picker(source_id, kind, label) -%}
+  <div data-su-link-picker data-link-source="{{ source_id }}" data-link-kind="{{ kind }}">
+    <label class="form-label {{ 'visually-hidden' if kind == 'polygon' else '' }}" for="{{ source_id }}" data-link-label>{{ label }}</label>
+    <div data-link-enhanced hidden>
+      <div class="position-relative">
+        <input id="{{ source_id }}Search" type="search" class="form-control" data-link-search
+               placeholder="{{ 'Polygon name' if kind == 'polygon' else 'SU ID' }}"
+               role="combobox" aria-autocomplete="list" aria-expanded="false"
+               aria-controls="{{ source_id }}Suggestions" autocomplete="off">
+        <div id="{{ source_id }}Suggestions" class="list-group su-link-suggestions"
+             data-link-suggestions role="listbox" aria-label="{{ label }}" hidden></div>
+      </div>
+      <div class="form-text" data-link-status role="status" aria-live="polite"></div>
+      <ul class="list-unstyled d-flex flex-wrap gap-2 mt-2 mb-0" data-link-selected
+          aria-label="Selected {{ label }}"></ul>
+    </div>
+    {{ caller() }}
+  </div>
+{%- endmacro %}
 <div class="modal fade" id="editSuModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-xl modal-dialog-scrollable">
     <form method="post" action="{{ url_for('su.edit_su') }}" class="modal-content">
@@ -235,22 +254,26 @@
           <div class="col-lg-4">
             <fieldset class="border p-3 rounded-3 bg-light mb-3">
               <legend class="float-none w-auto px-2">Polygons</legend>
+              {% call link_picker('edit_polygon_names', 'polygon', 'Polygons') %}
               <select id="edit_polygon_names" name="polygon_names" class="form-select" multiple size="8">
                 {% for p in polygons %}
                   <option value="{{ p }}">{{ p }}</option>
                 {% endfor %}
               </select>
+              {% endcall %}
             </fieldset>
 
             <fieldset class="border p-3 rounded-3 bg-light mb-3">
               <legend class="float-none w-auto px-2">Negative fills</legend>
               <div data-edit-su-fills="negative" hidden>
-                <label class="form-label" for="edit_fill_ids">Is filled by (deposit / structure SU IDs)</label>
+                {% call link_picker('edit_fill_ids', 'fill', 'Is filled by (deposit / structure SU IDs)') %}
                 <input class="form-control" id="edit_fill_ids" name="fill_ids" placeholder="101, 102" disabled>
+                {% endcall %}
               </div>
               <div data-edit-su-fills="fill" hidden>
-                <label class="form-label" for="edit_negative_ids">Fills negatives (SU IDs)</label>
+                {% call link_picker('edit_negative_ids', 'negative', 'Fills negatives (SU IDs)') %}
                 <input class="form-control" id="edit_negative_ids" name="negative_ids" placeholder="100, 200" disabled>
+                {% endcall %}
               </div>
             </fieldset>
             <fieldset class="border p-3 rounded-3 bg-light">

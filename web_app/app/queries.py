@@ -600,6 +600,18 @@ def su_fill_candidates_sql():
     return "SELECT id_sj, sj_typ FROM tab_sj WHERE id_sj = ANY(%s) ORDER BY id_sj FOR KEY SHARE;"
 
 
+def search_su_fill_options_sql():
+    return """
+        SELECT id_sj, sj_typ, LEFT(COALESCE(description, ''), 120)
+        FROM tab_sj
+        WHERE sj_typ::text = ANY(%s) AND id_sj <> %s
+          AND id_sj::text LIKE %s
+        ORDER BY CASE WHEN id_sj::text = %s THEN 0
+                      WHEN id_sj::text LIKE %s THEN 1 ELSE 2 END, id_sj
+        LIMIT 21;
+    """
+
+
 def delete_su_fills_sql(is_negative):
     column = "ref_negative" if is_negative else "ref_fill"
     return f"DELETE FROM tabaid_sj_fill WHERE {column}=%s;"

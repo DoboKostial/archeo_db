@@ -11,7 +11,7 @@
     <!-- Bootstrap CSS (local version to ensure offline availability) -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
     <!-- Your overrides / small custom UI tweaks -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/custom.css', v='entity-navigation-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/custom.css', v='su-link-picker-1') }}">
     <!-- leaflet styles -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -67,10 +67,11 @@
     {% if selected_db or session.get('selected_db') %}
       <script>
         window.ArcheoSuEditorConfig = {
-          detailUrl: {{ url_for('su.su_editor_data', sj_id=0) | tojson }}
+          detailUrl: {{ url_for('su.su_editor_data', sj_id=0) | tojson }},
+          linkOptionsUrl: {{ url_for('su.su_link_options') | tojson }}
         };
       </script>
-      <script src="{{ url_for('static', filename='js/su_edit.js', v='entity-navigation-1') }}"></script>
+      <script src="{{ url_for('static', filename='js/su_edit.js', v='su-link-picker-1') }}"></script>
     {% endif %}
 
     {% block scripts %}{% endblock %}

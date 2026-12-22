@@ -68,6 +68,7 @@ from app.queries import (
     delete_sj_stratigraphy_links_sql,
     insert_sj_stratigraphy_sql,
     su_fill_candidates_sql,
+    search_su_fill_options_sql,
     delete_su_fills_sql,
     insert_su_fill_sql,
 )
@@ -1098,6 +1099,43 @@ def su_attributes_data():
     except Exception as error:
         logger.error(f"[{selected_db}] SU attributes load error: {error}")
         return jsonify(error="Unable to load SU attributes."), 500
+    finally:
+        if conn is not None:
+            conn.close()
+
+
+@su_bp.get("/su/api/link-options")
+@require_selected_db
+def su_link_options():
+    kind = request.args.get("kind")
+    if kind not in {"negative", "fill"}:
+        return jsonify(error="Invalid link type."), 400
+    query = request.args.get("q", "").strip()
+    try:
+        exclude_id = int(request.args.get("exclude_id", "0"))
+        if not 0 <= exclude_id < 2 ** 31:
+            raise ValueError
+    except ValueError:
+        return jsonify(error="Invalid SU ID."), 400
+    if not re.fullmatch(r"[0-9]{1,10}", query):
+        return jsonify(results=[], more=False)
+    conn = None
+    try:
+        conn = get_terrain_connection(session["selected_db"])
+        with conn.cursor() as cur:
+            cur.execute(search_su_fill_options_sql(), (
+                ["negativ"] if kind == "negative" else ["deposit", "structure"],
+                exclude_id, f"%{query}%", query, f"{query}%",
+            ))
+            rows = cur.fetchall()
+        results = [{"id": row[0], "text": f"SU {row[0]} ({row[1]})"
+                    + (f" - {row[2]}" if row[2] else "")} for row in rows[:20]]
+        response = jsonify(results=results, more=len(rows) > 20)
+        response.headers["Cache-Control"] = "no-store"
+        return response
+    except Exception:
+        logger.exception("Unable to load SU link options")
+        return jsonify(error="Unable to load matching SUs."), 500
     finally:
         if conn is not None:
             conn.close()
