@@ -47,6 +47,8 @@ class _Connection:
         self.query = query
 
     def fetchall(self):
+        if self.query == su_routes.list_su_section_choices_sql():
+            return []
         if self.query == "su-table":
             return self.rows
         if self.query == "hierarchy":

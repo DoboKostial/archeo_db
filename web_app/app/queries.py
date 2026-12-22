@@ -1625,6 +1625,10 @@ def section_exists_sql():
     return "SELECT 1 FROM tab_section WHERE id_section = %s;"
 
 
+def list_su_section_choices_sql():
+    return "SELECT id_section, section_type, description FROM tab_section ORDER BY id_section;"
+
+
 # -------------------------
 # Sections ↔ media helpers
 # -------------------------

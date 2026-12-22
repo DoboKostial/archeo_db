@@ -7,13 +7,15 @@
 
   function initLinkPicker(picker) {
     const source = qs(picker.dataset.linkSource);
-    const polygon = picker.dataset.linkKind === "polygon";
+    const local = source.tagName === "SELECT";
+    const prefix = picker.dataset.linkKind === "section" ? "Section "
+      : picker.dataset.linkKind === "polygon" ? "" : "SU ";
     const input = picker.querySelector("[data-link-search]");
     const suggestions = picker.querySelector("[data-link-suggestions]");
     const chips = picker.querySelector("[data-link-selected]");
     const status = picker.querySelector("[data-link-status]");
     let matches = [], active = -1, timer, controller, version = 0;
-    const selectedIds = () => polygon
+    const selectedIds = () => local
       ? Array.from(source.selectedOptions, option => option.value)
       : source.value.split(",").map(value => value.trim()).filter(Boolean);
 
@@ -35,7 +37,7 @@
     }
 
     function write(ids) {
-      if (polygon) {
+      if (local) {
         Array.from(source.options).forEach(option => { option.selected = ids.includes(option.value); });
       } else {
         source.value = ids.join(", ");
@@ -51,7 +53,7 @@
         const chip = document.createElement("li");
         chip.className = "badge text-bg-secondary d-inline-flex align-items-center gap-2 p-2";
         const label = document.createElement("span");
-        label.textContent = polygon ? id : `SU ${id}`;
+        label.textContent = prefix + id;
         const remove = document.createElement("button");
         remove.type = "button";
         remove.className = "btn-close btn-close-white flex-shrink-0 p-2";
@@ -101,7 +103,7 @@
       cancel();
       const query = input.value.trim();
       if (!query || source.disabled) return;
-      if (polygon) {
+      if (local) {
         const normalized = normalize(query);
         const rank = option => normalize(option.value) === normalized ? 0
           : normalize(option.value).startsWith(normalized) ? 1 : 2;
@@ -164,7 +166,7 @@
     });
     source.addEventListener("change", reset);
     source.form.addEventListener("reset", () => setTimeout(reset, 0));
-    picker.closest(".modal").addEventListener("hidden.bs.modal", cancel);
+    picker.closest(".modal")?.addEventListener("hidden.bs.modal", cancel);
     source._suLinkPicker = { reset };
     source.hidden = true;
     picker.querySelector("[data-link-label]").htmlFor = input.id;

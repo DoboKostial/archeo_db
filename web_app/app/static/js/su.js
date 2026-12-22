@@ -184,115 +184,6 @@
   }
 
   // ------------------------------------------------------------
-  // 2) Polygons picker: single input + suggestions + add/remove + hidden inputs
-  // ------------------------------------------------------------
-  function initPolygonsPicker() {
-    const inputEl = qs("polygonInput");
-    const suggEl = qs("polygonSuggestions");
-    const datalist = qs("polygonDatalist");
-    const addBtn = qs("addPolygonBtn");
-    const clearBtn = qs("clearPolygonsBtn");
-    const selectedWrap = qs("selectedPolygons");
-    const hiddenWrap = qs("polygonHiddenInputs");
-    const countEl = qs("selectedPolygonsCount");
-
-    if (!inputEl || !suggEl || !datalist || !addBtn || !selectedWrap || !hiddenWrap || !countEl) return;
-
-    const allPolys = Array.from(datalist.querySelectorAll("option")).map(o => (o.value || "").trim()).filter(Boolean);
-
-    // map for case-insensitive matching -> canonical polygon name
-    const polyMap = new Map();
-    allPolys.forEach(p => polyMap.set(normalize(p), p));
-
-    const selected = new Map(); // canonicalName -> {badgeEl, inputEl}
-
-    function updateCount() {
-      countEl.textContent = String(selected.size);
-    }
-
-    function addPolygonFromInput() {
-      const raw = (inputEl.value || "").trim();
-      if (!raw) return;
-
-      const canonical = polyMap.get(normalize(raw));
-      if (!canonical) {
-        alert("Please select an existing polygon from suggestions.");
-        return;
-      }
-      if (selected.has(canonical)) {
-        inputEl.value = "";
-        return;
-      }
-
-      // Badge
-      const badge = document.createElement("span");
-      badge.className = "badge text-bg-primary d-inline-flex align-items-center gap-2";
-      badge.style.fontSize = "0.95rem";
-      badge.textContent = canonical;
-
-      const rm = document.createElement("button");
-      rm.type = "button";
-      rm.className = "btn btn-sm btn-light";
-      rm.style.lineHeight = "1";
-      rm.textContent = "×";
-      rm.setAttribute("aria-label", "Remove");
-
-      badge.appendChild(rm);
-      selectedWrap.appendChild(badge);
-
-      // Hidden input
-      const input = document.createElement("input");
-      input.type = "hidden";
-      input.name = "polygon_names";
-      input.value = canonical;
-      hiddenWrap.appendChild(input);
-
-      selected.set(canonical, { badgeEl: badge, inputEl: input });
-      updateCount();
-
-      rm.addEventListener("click", () => {
-        const rec = selected.get(canonical);
-        if (!rec) return;
-        rec.badgeEl.remove();
-        rec.inputEl.remove();
-        selected.delete(canonical);
-        updateCount();
-      });
-
-      inputEl.value = "";
-    }
-
-    addBtn.addEventListener("click", addPolygonFromInput);
-
-    inputEl.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        addPolygonFromInput();
-      }
-    });
-
-    clearBtn?.addEventListener("click", () => {
-      selected.forEach((rec) => {
-        rec.badgeEl.remove();
-        rec.inputEl.remove();
-      });
-      selected.clear();
-      updateCount();
-      inputEl.value = "";
-    });
-
-    makeSuggestions(
-      inputEl,
-      suggEl,
-      allPolys,
-      (p) => p,
-      (picked) => { inputEl.value = picked; }
-    );
-
-    updateCount();
-  }
-
-  // ------------------------------------------------------------
   // 3) Attach media: single input + suggestions + disable buttons until valid SU
   // ------------------------------------------------------------
   function initAttachMedia() {
@@ -422,7 +313,6 @@
       toggleTypeFields();
     }
 
-    initPolygonsPicker();
     initSuTypeShortcuts();
     initColorPickers();
     initAttachMedia();

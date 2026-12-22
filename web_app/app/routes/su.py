@@ -71,6 +71,9 @@ from app.queries import (
     search_su_fill_options_sql,
     delete_su_fills_sql,
     insert_su_fill_sql,
+    list_su_section_choices_sql,
+    section_exists_sql,
+    insert_section_sj_link_sql,
 )
 
 from app.utils import (
@@ -310,6 +313,7 @@ def add_su():
     suggested_id = None
     authors = []
     polygons = []
+    section_choices = []
     su_for_media = []
     sus = []
     form_data = {}
@@ -328,6 +332,9 @@ def add_su():
         cur.execute(polygons_hierarchy_sql())
         polygon_parents = dict(cur.fetchall())
         polygons = list(polygon_parents)
+
+        cur.execute(list_su_section_choices_sql())
+        section_choices = [{"id": row[0], "type": row[1], "description": row[2]} for row in cur.fetchall()]
 
         # SU list for Attach graphic documentation
         cur.execute(list_su_for_media_select_sql())
@@ -368,12 +375,15 @@ def add_su():
                         "warning",
                     )
                     form_data = request.form.to_dict(flat=True)
+                    for field in ("polygon_names", "section_ids"):
+                        form_data[field] = request.form.getlist(field)
                     return render_template(
                         "add_su.html",
                         selected_db=selected_db,
                         suggested_id=suggested_id,
                         authors=authors,
                         polygons=polygons,
+                        section_choices=section_choices,
                         su_for_media=su_for_media,
                         sus=sus,
                         sj_count_total=sj_count_total,
@@ -475,6 +485,22 @@ def add_su():
                             raise ValueError(f'Polygon "{poly_name}" does not exist.')
                         cur.execute(sql_link, (id_sj, poly_name))
 
+                # Add section links without replacing the section's other SUs.
+                section_ids = set()
+                for value in request.form.getlist("section_ids"):
+                    try:
+                        section_id = int(value)
+                        if not 0 < section_id < 2 ** 31:
+                            raise ValueError
+                    except ValueError:
+                        raise ValueError(f'Invalid section ID "{value}".')
+                    section_ids.add(section_id)
+                for section_id in sorted(section_ids):
+                    cur.execute(section_exists_sql(), (section_id,))
+                    if not cur.fetchone():
+                        raise ValueError(f"Section #{section_id} does not exist.")
+                    cur.execute(insert_section_sj_link_sql(), (id_sj, section_id))
+
                 # Stratigraphic relations
                 # above_* means: current SU is above related SU -> relation '>'
                 # below_* means: current SU is below related SU -> relation '<'
@@ -519,6 +545,8 @@ def add_su():
                 flash(f"Error while saving SU: {e}", "danger")
                 logger.error(f"[{selected_db}] add_su save error: {e}")
                 form_data = request.form.to_dict(flat=True)
+                for field in ("polygon_names", "section_ids"):
+                    form_data[field] = request.form.getlist(field)
 
         return render_template(
             "add_su.html",
@@ -526,6 +554,7 @@ def add_su():
             suggested_id=suggested_id,
             authors=authors,
             polygons=polygons,
+            section_choices=section_choices,
             su_for_media=su_for_media,
             sus=sus,
             sj_count_total=sj_count_total,

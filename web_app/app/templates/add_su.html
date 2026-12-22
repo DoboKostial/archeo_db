@@ -2,6 +2,7 @@
 {% extends 'base.html' %}
 {% block title %}Stratigraphic units{% endblock %}
 {% from "macros/list_table.html" import column_header as su_column_header, items_modal %}
+{% from 'macros/su_links.html' import link_picker %}
 
 {% macro su_doc_link(kind, value) -%}
   {%- if kind == "photos" -%}
@@ -465,49 +466,25 @@
 
           </fieldset>
 
-          <!-- NEW: Polygons (M:N) -->
-          <fieldset class="border p-3 rounded-3 bg-white">
+          <fieldset class="border p-3 rounded-3 bg-white mb-3">
             <legend class="w-auto px-2">Polygons</legend>
-
-            <div class="mb-2 position-relative">
-              <label class="form-label">Polygon</label>
-
-              <!-- Input with dynamic suggestions -->
-              <input id="polygonInput"
-                    type="text"
-                    class="form-control"
-                    placeholder="Start typing polygon name..."
-                    autocomplete="off">
-
-              <!-- Suggestions dropdown (Bootstrap list-group) -->
-              <div id="polygonSuggestions"
-                  class="list-group position-absolute w-100 d-none"
-                  style="z-index: 1000;"></div>
-
-              <!-- Hidden source of polygon names for JS -->
-              <datalist id="polygonDatalist">
+            {% call link_picker('new_polygon_names', 'polygon', 'Polygons') %}
+              <select id="new_polygon_names" name="polygon_names" class="form-select" multiple size="5">
                 {% for p in polygons %}
-                  <option value="{{ p }}"></option>
+                  <option value="{{ p }}" {% if p in form_data.get('polygon_names', []) %}selected{% endif %}>{{ p }}</option>
                 {% endfor %}
-              </datalist>
-
-              <div class="form-text">Type and pick from suggestions, then click “Add”.</div>
-            </div>
-
-            <div class="d-flex gap-2">
-              <button id="addPolygonBtn" type="button" class="btn btn-outline-primary">+ Add</button>
-              <button id="clearPolygonsBtn" type="button" class="btn btn-outline-secondary">Clear</button>
-            </div>
-
-            <hr class="my-3">
-
-            <div class="alert alert-light border py-2 mb-2">
-              <span class="text-muted">Selected polygons:</span>
-              <strong id="selectedPolygonsCount" class="ms-1">0</strong>
-            </div>
-
-            <div id="selectedPolygons" class="d-flex flex-wrap gap-2"></div>
-            <div id="polygonHiddenInputs"></div>
+              </select>
+            {% endcall %}
+          </fieldset>
+          <fieldset class="border p-3 rounded-3 bg-white">
+            <legend class="w-auto px-2">Sections</legend>
+            {% call link_picker('new_section_ids', 'section', 'Sections') %}
+              <select id="new_section_ids" name="section_ids" class="form-select" multiple size="5">
+                {% for section in section_choices %}
+                  <option value="{{ section.id }}" {% if section.id|string in form_data.get('section_ids', []) %}selected{% endif %}>Section {{ section.id }} ({{ section.type }}){{ ' - ' ~ section.description if section.description else '' }}</option>
+                {% endfor %}
+              </select>
+            {% endcall %}
           </fieldset>
         </div>
 
@@ -996,6 +973,6 @@
   window.ArcheoDBOpenEditSuId = {{ open_edit_su_id|tojson }};
 </script>
 <script src="{{ url_for('static', filename='js/list_table.js', v='list-layout-2') }}"></script>
-<script src="{{ url_for('static', filename='js/su.js', v='su-fills-1') }}"></script>
+<script src="{{ url_for('static', filename='js/su.js', v='su-create-links-1') }}"></script>
 <script src="{{ url_for('static', filename='js/su_attributes.js', v='su-attributes-1') }}"></script>
 {% endblock %}
