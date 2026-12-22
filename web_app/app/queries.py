@@ -1562,18 +1562,27 @@ def list_sj_ids_sql():
     return "SELECT id_sj FROM tab_sj ORDER BY id_sj;"
 
 
-def upsert_section_manual_sql():
+def insert_section_manual_sql():
     """
-    Upsert section metadata.
+    Create section metadata without overwriting an existing section.
     Params: (id_section, section_type, description)
     """
     return """
         INSERT INTO tab_section (id_section, section_type, description)
         VALUES (%s, %s, NULLIF(%s,''))
         ON CONFLICT (id_section)
-        DO UPDATE SET
-          section_type = EXCLUDED.section_type,
-          description  = EXCLUDED.description;
+        DO NOTHING
+        RETURNING id_section;
+    """
+
+
+def update_section_manual_sql():
+    """Edit an existing section. Params: (section_type, description, id_section)."""
+    return """
+        UPDATE tab_section
+        SET section_type = %s, description = NULLIF(%s, '')
+        WHERE id_section = %s
+        RETURNING id_section;
     """
 
 

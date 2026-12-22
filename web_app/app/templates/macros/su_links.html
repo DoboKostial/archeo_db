@@ -1,0 +1,19 @@
+{% macro link_picker(source_id, kind, label) -%}
+  <div data-su-link-picker data-link-source="{{ source_id }}" data-link-kind="{{ kind }}">
+    <label class="form-label {{ 'visually-hidden' if kind in ['polygon', 'section'] else '' }}" for="{{ source_id }}" data-link-label>{{ label }}</label>
+    <div data-link-enhanced hidden>
+      <div class="position-relative">
+        <input id="{{ source_id }}Search" type="search" class="form-control" data-link-search
+               placeholder="{{ 'Polygon name' if kind == 'polygon' else 'Section ID' if kind == 'section' else 'SU ID' }}"
+               role="combobox" aria-autocomplete="list" aria-expanded="false"
+               aria-controls="{{ source_id }}Suggestions" autocomplete="off">
+        <div id="{{ source_id }}Suggestions" class="list-group su-link-suggestions"
+             data-link-suggestions role="listbox" aria-label="{{ label }}" hidden></div>
+      </div>
+      <div class="form-text" data-link-status role="status" aria-live="polite"></div>
+      <ul class="list-unstyled d-flex flex-wrap gap-2 mt-2 mb-0" data-link-selected
+          aria-label="Selected {{ label }}"></ul>
+    </div>
+    {{ caller() }}
+  </div>
+{%- endmacro %}

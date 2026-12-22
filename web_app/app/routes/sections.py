@@ -28,7 +28,8 @@ from app.queries import (
     list_sj_ids_sql,
 
     # section + bindings
-    upsert_section_manual_sql,
+    insert_section_manual_sql,
+    update_section_manual_sql,
     delete_section_sj_links_sql,
     insert_section_sj_link_sql,
     delete_section_geopts_bindings_sql,
@@ -224,11 +225,21 @@ def sections():
 
 
 # -------------------------
-# MANUAL SECTION CREATE
+# MANUAL SECTION CREATE / EDIT
 # -------------------------
 @sections_bp.route("/sections/new-manual", methods=["POST"])
 @require_selected_db
 def new_section_manual():
+    return _save_manual_section(edit=False)
+
+
+@sections_bp.post("/sections/edit")
+@require_selected_db
+def edit_section_manual():
+    return _save_manual_section(edit=True)
+
+
+def _save_manual_section(*, edit):
     selected_db = session.get("selected_db")
 
     id_section_raw = (request.form.get("id_section") or "").strip()
@@ -266,8 +277,15 @@ def new_section_manual():
         conn.autocommit = False
         try:
             with conn.cursor() as cur:
-                # 1) upsert section
-                cur.execute(upsert_section_manual_sql(), (id_section, section_type, description))
+                # Check the write's result before touching geometry or SU links.
+                if edit:
+                    cur.execute(update_section_manual_sql(), (section_type, description, id_section))
+                    if cur.fetchone() is None:
+                        raise ValueError(f"Section #{id_section} does not exist.")
+                else:
+                    cur.execute(insert_section_manual_sql(), (id_section, section_type, description))
+                    if cur.fetchone() is None:
+                        raise ValueError(f"Section #{id_section} already exists. Please choose another ID.")
 
                 if endpoints:
                     cur.execute(spatial_section_import_sql(), (id_section,))
@@ -297,7 +315,7 @@ def new_section_manual():
 
         except Exception as e:
             conn.rollback()
-            logger.error(f"[{selected_db}] manual section create error: {e}")
+            logger.error(f"[{selected_db}] manual section save error: {e}")
             flash(f"Error while saving section: {e}", "danger")
         finally:
             try:
