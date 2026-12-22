@@ -1,5 +1,39 @@
 /* app/static/css/custom.css*/
 
+.entity-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem;
+  max-width: 100%;
+}
+
+.entity-navigation-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 32px;
+  padding: 2px;
+  flex-shrink: 0;
+}
+
+.entity-navigation-status {
+  max-width: 16rem;
+  overflow-wrap: anywhere;
+}
+
+.entity-navigation-button:not(:disabled):hover img,
+.entity-navigation-button:not(:disabled):active img {
+  filter: brightness(0) invert(1);
+}
+
+@media (max-width: 575.98px) {
+  .modal-footer > .entity-navigation {
+    flex-basis: 100%;
+  }
+}
+
 .app-navbar .navbar-collapse {
   flex-wrap: wrap;
   gap: .5rem 1rem;
@@ -13,6 +47,39 @@
 
 .app-navbar .navbar-text {
   overflow-wrap: anywhere;
+}
+
+.app-navbar .nav-admin-link {
+  color: #ff5252;
+  font-weight: 700;
+}
+
+.app-navbar .nav-admin-link:hover,
+.app-navbar .nav-admin-link:focus-visible {
+  color: #ff7373;
+}
+
+.su-attributes-scroll {
+  min-height: 0;
+  overflow: auto;
+}
+
+#suAttributesTable thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+#suAttributesTable th,
+#suAttributesTable td {
+  min-width: 9rem;
+  max-width: 24rem;
+  overflow-wrap: anywhere;
+}
+
+#suAttributesTable th:first-child,
+#suAttributesTable td:first-child {
+  min-width: 4rem;
 }
 
 /* Reports: language selector (flags) */

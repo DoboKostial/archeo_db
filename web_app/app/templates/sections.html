@@ -377,15 +377,13 @@
       const editSecModal = document.getElementById('editSectionModal');
       if (!editSecModal) return;
 
-      editSecModal.addEventListener('show.bs.modal', (event) => {
-        const btn = event.relatedTarget;
-        let section = {};
-        try {
-          section = JSON.parse(btn?.getAttribute('data-section') || '{}');
-        } catch (err) {
-          section = {};
-        }
-
+      const navigation = window.ArcheoEntityNavigation?.register('editSectionModal', 'section', id => {
+        const button = Array.from(document.querySelectorAll('[data-section]'))
+          .find(btn => String(JSON.parse(btn.dataset.section).id) === String(id));
+        if (!button) throw new Error('Section not found. Reload the page.');
+        populateSection(JSON.parse(button.dataset.section));
+      });
+      function populateSection(section) {
         const sectionId = section.id || '';
         document.getElementById('editSectionId').value = sectionId;
         document.getElementById('editSectionIdDisplay').value = sectionId;
@@ -405,6 +403,10 @@
           option.selected = selectedSjs.has(option.value);
         });
         sjSelect.dispatchEvent(new Event('cut-su-reset'));
+        navigation?.setCurrent(sectionId);
+      }
+      editSecModal.addEventListener('show.bs.modal', (event) => {
+        populateSection(JSON.parse(event.relatedTarget?.getAttribute('data-section') || '{}'));
       });
 
       const requestedId = {{ open_edit_section_id|tojson }};

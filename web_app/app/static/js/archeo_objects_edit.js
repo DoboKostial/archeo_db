@@ -40,6 +40,7 @@
     const editModal = document.getElementById("editObjectModal");
     const saveEdit = document.getElementById("saveEdit");
     let loadVersion = 0;
+    const navigation = window.ArcheoEntityNavigation?.register("editObjectModal", "object", openObject);
 
     function showError(message) {
       if (!editError) return;
@@ -97,6 +98,7 @@
     async function openObject(id) {
       if (!editModal) return;
       const version = ++loadVersion;
+      navigation?.clear();
       showError("");
       populateObject({ id_object: "", sj_ids: [] });
       setEditorEnabled(false);
@@ -110,6 +112,7 @@
         if (version !== loadVersion) return;
         populateObject(data);
         setEditorEnabled(true);
+        navigation?.setCurrent(data.id_object);
       } catch (error) {
         if (version === loadVersion) showError(error.message || "Failed to load object.");
       } finally {

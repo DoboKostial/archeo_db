@@ -193,12 +193,17 @@
 
   const bsEdit = modalEditEl ? new bootstrap.Modal(modalEditEl) : null;
   const bsDelete = modalDeleteEl ? new bootstrap.Modal(modalDeleteEl) : null;
+  const navigation = window.ArcheoEntityNavigation?.register("modalEdit", "photo", openEdit);
+  let editLoadVersion = 0;
+  modalEditEl?.addEventListener("hidden.bs.modal", () => { editLoadVersion++; });
 
   async function openEdit(idPhoto) {
+    const version = ++editLoadVersion;
     const url = `/photos/api/detail/${encodeURIComponent(idPhoto)}`;
     const resp = await fetch(url, { credentials: "same-origin" });
-    if (!resp.ok) return;
+    if (!resp.ok) throw new Error("Failed to load photo.");
     const data = await resp.json();
+    if (version !== editLoadVersion) return;
 
     editIdPhoto.textContent = data.id_photo;
     editForm.action = `/photos/edit/${encodeURIComponent(data.id_photo)}`;
@@ -227,6 +232,7 @@
     setMulti('.search-select[data-hidden-name="ref_sample"]', data.links.sample_ids, "Sample");
 
     bsEdit.show();
+    navigation?.setCurrent(data.id_photo);
   }
 
   function openDelete(idPhoto) {

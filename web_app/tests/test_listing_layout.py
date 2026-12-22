@@ -85,6 +85,12 @@ def test_navigation_has_viewport_and_accessible_collapse_toggle(app):
     assert toggle["aria-expanded"] == "false"
     assert toggle["aria-label"]
     assert _Markup(html).ids.count("mainNavigation") == 1
+    assert 'text-danger' not in html
+    assert html.count('<strong>TE</strong>:') == 6
+    assert html.count('<strong>DE</strong>:') == 6
+    assert 'class="nav-link text-warning"' in html
+    assert 'class="nav-link nav-admin-link"' in html
+    assert 'dropdown-menu dropdown-menu-dark' in html
     for endpoint in ("su.add_su", "polygons.polygons", "sections.sections", "reports.reports"):
         with app.test_request_context():
             assert f'href="{url_for(endpoint)}"' in html
@@ -113,13 +119,18 @@ def test_deposit_color_can_be_typed_or_selected_and_preserves_form_data(app, col
 def test_tablet_navigation_and_deposit_color_in_browser(app, tmp_path):
     from test_spatial_browser import _firefox_result
 
-    context = _context()
+    context = _context(2)
+    context["polygons"] = ["Trench 1"]
+    context["sus"][0].update(desc="First layer", documented_by={
+        "photos": ["01_test.jpg"], "photograms": [], "drawings": [], "sketches": [],
+    })
+    context["sus"][1].update(desc="Second layer")
     context.update(user_email="user@example.invalid", user_name="Test User", user_role="archeolog")
     assets = {}
     static = Path(app.static_folder)
     with app.test_request_context("/add-sj"):
         html = render_template("add_su.html", **context)
-        for name in ("bootstrap.bundle.min.js", "su_edit.js", "su.js", "list_table.js", "spatial.js"):
+        for name in ("bootstrap.bundle.min.js", "su_edit.js", "su.js", "su_attributes.js", "list_table.js", "spatial.js"):
             # Match cache-busted URLs as rendered, while keeping all browser traffic local.
             for tag, attrs in _Markup(html).elements:
                 src = attrs.get("src", "")
@@ -165,6 +176,13 @@ def test_tablet_navigation_and_deposit_color_in_browser(app, tmp_path):
                 'Navigation link hidden or clipped '+width+' '+link.textContent);
             }
             check(nav.scrollWidth<=width+1, 'Navbar overflows '+width);
+            for(const link of menu.querySelectorAll('a.text-warning')) {
+              check(win.getComputedStyle(link).color==='rgb(255, 193, 7)', 'Navigation not yellow '+width);
+              const prefix=link.querySelector('strong');
+              if(prefix) check(Number(win.getComputedStyle(prefix).fontWeight)>=700, 'Prefix not bold '+width);
+            }
+            const adminStyle=win.getComputedStyle(menu.querySelector('.nav-admin-link'));
+            check(adminStyle.color==='rgb(255, 82, 82)' && Number(adminStyle.fontWeight)>=700, 'Admin not vivid red and bold '+width);
             doc.getElementById('navMediaDropdown').click(); await sleep(50);
             for(const link of menu.querySelectorAll('.dropdown-item')) {
               const bounds=link.getBoundingClientRect();
@@ -221,6 +239,28 @@ def test_tablet_navigation_and_deposit_color_in_browser(app, tmp_path):
               toggle.click(); await sleep(400);
               check(toggle.getAttribute('aria-expanded')==='false', 'Menu did not close '+width);
             }
+            const table=doc.getElementById('suTable');
+            const headers=[...table.querySelectorAll('thead th')];
+            const column=key=>table.querySelector(`th[data-column="${key}"]`);
+            const rows=[...table.querySelectorAll('tr[data-list-row]')];
+            const cell=(row,key)=>row.cells[headers.indexOf(column(key))];
+            const visible=()=>[...table.querySelectorAll('tr[data-list-row]')].filter(row=>!row.hidden);
+            check(headers.length===9 && rows.every(row=>row.cells.length===9),'Original listing not restored');
+            check(column('author') && column('recorded') && !column('color'),'Original columns not restored');
+            check(table.parentElement.getBoundingClientRect().right<=width+1,'Table overflowed the page');
+            check(cell(rows[0],'author').textContent.trim()==='author@example.invalid','Author missing');
+            check(cell(rows[0],'documentation').querySelector('a'),'Documentation links missing');
+            column('description').querySelector('[data-column-search]').click();
+            const filter=column('description').querySelector('input');
+            filter.value='First'; filter.dispatchEvent(new win.Event('input'));
+            check(visible().length===1 && cell(visible()[0],'description').textContent==='First layer','Original listing filter failed');
+            doc.getElementById('suResetTable').click();
+            const sort=column('id').querySelector('[data-column-sort]');
+            sort.click();
+            check(visible().map(row=>cell(row,'id').textContent.trim()).join(',')==='1,2','IDs not sorted numerically');
+            sort.click();
+            check(visible().map(row=>cell(row,'id').textContent.trim()).join(',')==='2,1','Descending ID sort failed');
+            doc.getElementById('suResetTable').click();
             check(!win.previewErrors.length, win.previewErrors.join('; '));
             frame.remove();
           }
@@ -279,7 +319,7 @@ def test_shared_assets_use_updated_cache_version(app):
     with app.test_request_context():
         for template in ("polygons", "add_su", "objects", "sections"):
             html = render_template(f"{template}.html", **_context(1))
-            assert "css/custom.css?v=tablet-nav-color-1" in html
+            assert "css/custom.css?v=entity-navigation-1" in html
             assert "js/list_table.js?v=list-layout-2" in html
 
 

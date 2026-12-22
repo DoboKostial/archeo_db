@@ -10,42 +10,42 @@
     <div class="collapse navbar-collapse" id="mainNavigation">
       <ul class="navbar-nav me-auto mb-2 mb-xl-0">
         <!-- General navigation -->
-        <li class="nav-item"><a class="nav-link" href="{{ url_for('main.index') }}">Home</a></li>
-        <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.profile') }}">My profile</a></li>
+        <li class="nav-item"><a class="nav-link text-warning" href="{{ url_for('main.index') }}">Home</a></li>
+        <li class="nav-item"><a class="nav-link text-warning" href="{{ url_for('auth.profile') }}">My profile</a></li>
 
         <!-- Admin section (visible only for archeolog) -->
         {% if user_role == 'archeolog' %}
-        <li class="nav-item"><a class="nav-link text-warning" href="{{ url_for('admin.admin') }}">Admin</a></li>
+        <li class="nav-item"><a class="nav-link nav-admin-link" href="{{ url_for('admin.admin') }}">Admin</a></li>
         {% endif %}
 
         <!-- Terrain entry modules -->
-        <li class="nav-item"><a class="nav-link text-danger" href="{{ url_for('polygons.polygons') }}">TE: POLYGONS</a></li>
-        <li class="nav-item"><a class="nav-link text-danger" href="{{ url_for('su.add_su') }}">TE: STRAT.UNITS</a></li>
-        <li class="nav-item"><a class="nav-link text-danger" href="{{ url_for('archeo_objects.objects') }}">TE: OBJECTS</a></li>
-        <li class="nav-item"><a class="nav-link text-danger" href="{{ url_for('su.harrismatrix') }}">TE: HARRISMATRIX</a></li>
-        <li class="nav-item"><a class="nav-link text-danger" href="{{ url_for('sections.sections') }}">TE: SECTIONS</a></li>
-        <li class="nav-item"><a class="nav-link text-danger" href="{{ url_for('finds_samples.finds_samples') }}">TE: FINDS</a></li>
+        <li class="nav-item"><a class="nav-link text-warning" href="{{ url_for('polygons.polygons') }}"><strong>TE</strong>: POLYGONS</a></li>
+        <li class="nav-item"><a class="nav-link text-warning" href="{{ url_for('su.add_su') }}"><strong>TE</strong>: STRAT.UNITS</a></li>
+        <li class="nav-item"><a class="nav-link text-warning" href="{{ url_for('archeo_objects.objects') }}"><strong>TE</strong>: OBJECTS</a></li>
+        <li class="nav-item"><a class="nav-link text-warning" href="{{ url_for('su.harrismatrix') }}"><strong>TE</strong>: HARRISMATRIX</a></li>
+        <li class="nav-item"><a class="nav-link text-warning" href="{{ url_for('sections.sections') }}"><strong>TE</strong>: SECTIONS</a></li>
+        <li class="nav-item"><a class="nav-link text-warning" href="{{ url_for('finds_samples.finds_samples') }}"><strong>TE</strong>: FINDS</a></li>
         <li class="nav-item dropdown">
-          <a class="nav-link dropdown-toggle text-danger"
+          <a class="nav-link dropdown-toggle text-warning"
           href="#"
           id="navMediaDropdown"
           role="button"
           data-bs-toggle="dropdown"
           aria-expanded="false">
-            DE: MEDIA
+            <strong>DE</strong>: MEDIA
           </a>
-          <ul class="dropdown-menu" aria-labelledby="navMediaDropdown">
-            <li><a class="dropdown-item text-danger" href="{{ url_for('photos.photos') }}">DE: PHOTOS</a></li>
-            <li><a class="dropdown-item text-danger" href="{{ url_for('photograms.photograms') }}">DE: PHOTOGRAMS</a></li>
-            <li><a class="dropdown-item text-danger" href="{{ url_for('sketches.sketches') }}">DE: SKETCHES</a></li>
-            <li><a class="dropdown-item text-danger" href="{{ url_for('drawings.drawings') }}">DE: DRAWINGS</a></li>
+          <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="navMediaDropdown">
+            <li><a class="dropdown-item text-warning" href="{{ url_for('photos.photos') }}"><strong>DE</strong>: PHOTOS</a></li>
+            <li><a class="dropdown-item text-warning" href="{{ url_for('photograms.photograms') }}"><strong>DE</strong>: PHOTOGRAMS</a></li>
+            <li><a class="dropdown-item text-warning" href="{{ url_for('sketches.sketches') }}"><strong>DE</strong>: SKETCHES</a></li>
+            <li><a class="dropdown-item text-warning" href="{{ url_for('drawings.drawings') }}"><strong>DE</strong>: DRAWINGS</a></li>
           </ul>
         </li> 
-        <li class="nav-item"><a class="nav-link text-danger" href="{{ url_for('geodesy.geodesy') }}">DE: GEODESY</a></li>
+        <li class="nav-item"><a class="nav-link text-warning" href="{{ url_for('geodesy.geodesy') }}"><strong>DE</strong>: GEODESY</a></li>
         <!-- Analyze -->
-        <li class="nav-item"><a class="nav-link text-danger" href="{{ url_for('spatial.map_view') }}">MAP</a></li>
-        <li class="nav-item"><a class="nav-link text-danger" href="{{ url_for('analyze.analyze') }}">ANALYZE</a></li>
-        <li class="nav-item"><a class="nav-link text-danger" href="{{ url_for('reports.reports') }}">REPORTS</a></li>
+        <li class="nav-item"><a class="nav-link text-warning" href="{{ url_for('spatial.map_view') }}">MAP</a></li>
+        <li class="nav-item"><a class="nav-link text-warning" href="{{ url_for('analyze.analyze') }}">ANALYZE</a></li>
+        <li class="nav-item"><a class="nav-link text-warning" href="{{ url_for('reports.reports') }}">REPORTS</a></li>
       </ul>
 
       <!-- User info and logout -->

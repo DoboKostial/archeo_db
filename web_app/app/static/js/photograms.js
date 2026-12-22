@@ -185,7 +185,11 @@
   // ---------------------------
   // Edit / Delete modals
   // ---------------------------
+  const navigation = window.ArcheoEntityNavigation?.register("modalEdit", "photogram", openEdit);
+  let editLoadVersion = 0;
+  qs("#modalEdit")?.addEventListener("hidden.bs.modal", () => { editLoadVersion++; });
   async function openEdit(id) {
+    const version = ++editLoadVersion;
     const modalEl = qs("#modalEdit");
     const form = qs("#editForm");
     const editIdEl = qs("#editId");
@@ -205,22 +209,17 @@
     const apiUrl = apiTmpl.replace("__ID__", encodeURIComponent(id));
     const editAction = editTmpl.replace("__ID__", encodeURIComponent(id));
 
-    // reset
-    form.action = editAction;
-    if (editIdEl) editIdEl.textContent = id;
-    if (datumInp) datumInp.value = "";
-    if (notesInp) notesInp.value = "";
-
     // IMPORTANT: SearchSelect inside modal must be initialized
     initAllSearchSelect(form);
 
     const resp = await fetch(apiUrl, { headers: { "Accept": "application/json" } });
     if (!resp.ok) {
-      console.error("Failed to fetch photogram detail", resp.status);
-      modal.show();
-      return;
+      throw new Error("Failed to load photogram.");
     }
     const data = await resp.json();
+    if (version !== editLoadVersion) return;
+    form.action = editAction;
+    if (editIdEl) editIdEl.textContent = id;
 
     if (typSel && data.photogram_typ) typSel.value = data.photogram_typ;
     if (datumInp) datumInp.value = data.datum || "";
@@ -255,6 +254,7 @@
     setMulti("ref_section", links.section_ids || [], "Section");
 
     modal.show();
+    navigation?.setCurrent(id);
   }
 
   function openDelete(id) {

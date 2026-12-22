@@ -824,15 +824,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const editPolygonModal = document.getElementById('editPolygonModal');
     if (!editPolygonModal) return;
 
-    editPolygonModal.addEventListener('show.bs.modal', (event) => {
-      const btn = event.relatedTarget;
-      let polygon = {};
-      try {
-        polygon = JSON.parse(btn?.getAttribute('data-polygon') || '{}');
-      } catch (err) {
-        polygon = {};
-      }
-
+    const navigation = window.ArcheoEntityNavigation?.register('editPolygonModal', 'polygon', name => {
+      const button = Array.from(document.querySelectorAll('[data-polygon]'))
+        .find(btn => JSON.parse(btn.dataset.polygon).name === name);
+      if (!button) throw new Error('Polygon not found. Reload the page.');
+      populatePolygon(JSON.parse(button.dataset.polygon));
+    });
+    function populatePolygon(polygon) {
       const name = polygon.name || '';
       document.getElementById('editPolygonName').value = name;
       document.getElementById('editPolygonNameDisplay').value = name;
@@ -845,6 +843,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (allocation.value !== (polygon.allocation_reason || 'other')) {
         allocation.value = 'other';
       }
+      navigation?.setCurrent(name);
+    }
+    editPolygonModal.addEventListener('show.bs.modal', (event) => {
+      populatePolygon(JSON.parse(event.relatedTarget?.getAttribute('data-polygon') || '{}'));
     });
 
     const requestedName = {{ open_edit_polygon_name|tojson }};

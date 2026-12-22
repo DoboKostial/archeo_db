@@ -107,11 +107,17 @@
       {% if analyze_groups %}
         <div class="row g-3">
           {% for group in analyze_groups %}
+            {% set group_status = namespace(has_errors=false) %}
+            {% for check in group.checks %}
+              {% if check.error or (check.count > 0 and check.severity != 'warning') %}
+                {% set group_status.has_errors = true %}
+              {% endif %}
+            {% endfor %}
             <div class="col-12 col-xl-6">
               <div class="analyze-check-group border rounded-3 p-3 h-100">
                 <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
                   <h5 class="mb-0">{{ group.name }}</h5>
-                  <span class="badge text-bg-{% if group.bad_checks > 0 %}danger{% else %}success{% endif %}">
+                  <span class="badge text-bg-{% if group_status.has_errors %}danger{% elif group.bad_checks > 0 %}warning{% else %}success{% endif %}">
                     {{ group.bad_checks }} flagged
                   </span>
                 </div>

@@ -52,6 +52,7 @@ from app.queries import (
     list_polygon_names_sql,
     polygons_hierarchy_sql,
     list_su_table_sql,
+    list_su_attributes_sql,
     list_su_for_media_select_sql,
     insert_sj_polygon_link_sql,
     delete_su_sql,
@@ -1076,6 +1077,30 @@ def _harris_object_payload(obj, inhum_grave):
         payload["inhum_grave"] = {"present": False}
 
     return payload
+
+
+@su_bp.get("/su/attributes.json")
+@require_selected_db
+def su_attributes_data():
+    conn = None
+    selected_db = session["selected_db"]
+    try:
+        conn = get_terrain_connection(selected_db)
+        with conn.cursor() as cur:
+            cur.execute(list_su_attributes_sql())
+            columns = [column[0] for column in cur.description]
+            rows = [
+                {key: value.isoformat() if isinstance(value, (date, datetime)) else value
+                 for key, value in zip(columns, row)}
+                for row in cur.fetchall()
+            ]
+        return jsonify(rows=rows)
+    except Exception as error:
+        logger.error(f"[{selected_db}] SU attributes load error: {error}")
+        return jsonify(error="Unable to load SU attributes."), 500
+    finally:
+        if conn is not None:
+            conn.close()
 
 
 @su_bp.get("/su/api/<int:sj_id>")

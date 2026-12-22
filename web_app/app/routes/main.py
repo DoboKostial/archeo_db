@@ -7,25 +7,52 @@ import time
 from datetime import datetime, timedelta, timezone
 from urllib.parse import quote
 from flask import Blueprint, render_template, redirect, request, session, flash, Response
-from flask import g
+from flask import g, jsonify
 from reportlab.graphics import renderSVG
 from reportlab.graphics.barcode import qr
 from reportlab.graphics.shapes import Drawing
 
 from config import Config
 from app.logger import logger
-from app.database import get_auth_connection
+from app.database import get_auth_connection, get_terrain_connection
+from app.utils.decorators import require_selected_db
 from app.queries import (
     get_user_name_and_last_login,
     get_pg_version,
     get_terrain_db_list,
     get_terrain_db_sizes,
     create_mobile_login_grant,
+    get_entity_navigation,
 )
 from app.utils.analyze_checks import count_bad_checks
 from app.utils.storage import validate_db_name
 
 main_bp = Blueprint("main", __name__)
+
+
+@main_bp.get("/api/entity-navigation/<entity>")
+@require_selected_db
+def entity_navigation(entity):
+    current_id = request.args.get("id", "")
+    if not current_id:
+        return jsonify(error="Missing entity ID."), 400
+    conn = None
+    try:
+        conn = get_terrain_connection(session["selected_db"])
+        result = get_entity_navigation(conn, entity, current_id)
+        if result is None:
+            return jsonify(error="Entity not found."), 404
+        response = jsonify(result)
+        response.headers["Cache-Control"] = "no-store"
+        return response
+    except ValueError:
+        return jsonify(error="Invalid entity or ID."), 400
+    except Exception:
+        logger.exception("Unable to load entity navigation for %s", entity)
+        return jsonify(error="Unable to load entity navigation."), 500
+    finally:
+        if conn is not None:
+            conn.close()
 
 _DIRECTORY_SIZE_CACHE = {}
 _DIRECTORY_SIZE_CACHE_LOCK = threading.Lock()

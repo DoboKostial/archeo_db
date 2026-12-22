@@ -234,6 +234,9 @@ document.querySelectorAll("form").forEach(form => prefillSearchSelects(form));
 
   const bsEdit = modalEditEl ? new bootstrap.Modal(modalEditEl) : null;
   const bsDelete = modalDeleteEl ? new bootstrap.Modal(modalDeleteEl) : null;
+  const navigation = window.ArcheoEntityNavigation?.register("modalEdit", "sketch", openEdit);
+  let editLoadVersion = 0;
+  modalEditEl?.addEventListener("hidden.bs.modal", () => { editLoadVersion++; });
 
   const ssGet = (root, hiddenName) =>
     root ? root.querySelector(`.search-select[data-hidden-name="${hiddenName}"]`) : null;
@@ -261,10 +264,12 @@ document.querySelectorAll("form").forEach(form => prefillSearchSelects(form));
   };
 
   async function openEdit(idSketch) {
+    const version = ++editLoadVersion;
     const url = `/sketches/api/detail/${encodeURIComponent(idSketch)}`;
     const resp = await fetch(url, { credentials: "same-origin" });
-    if (!resp.ok) return;
+    if (!resp.ok) throw new Error("Failed to load sketch.");
     const data = await resp.json();
+    if (version !== editLoadVersion) return;
 
     if (editId) editId.textContent = data.id_sketch;
     if (editForm) editForm.action = `/sketches/edit/${encodeURIComponent(data.id_sketch)}`;
@@ -286,6 +291,7 @@ document.querySelectorAll("form").forEach(form => prefillSearchSelects(form));
     ssSetMulti(editForm, "ref_sample", links.sample_ids || [], "Sample");
 
     if (bsEdit) bsEdit.show();
+    navigation?.setCurrent(data.id_sketch);
   }
 
   function openDelete(idSketch) {

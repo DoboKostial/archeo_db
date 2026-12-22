@@ -650,7 +650,10 @@
       {% endif %}
     </legend>
 
-    {{ geometry_actions('su') }}
+    {% call geometry_actions('su') %}
+      <button type="button" class="btn btn-sm btn-outline-success" data-bs-toggle="modal"
+              data-bs-target="#suAttributesModal">Show all attributes</button>
+    {% endcall %}
     <div class="d-flex flex-wrap align-items-center gap-3 bg-white border rounded px-3 py-2 mb-2 small">
       <span><span class="text-muted">Total</span> <strong class="fs-6">{{ sj_count_total }}</strong></span>
       <span><span class="text-muted">Deposits</span> <strong class="fs-6">{{ sj_count_deposit }}</strong></span>
@@ -742,6 +745,7 @@
   </fieldset>
 
   {{ items_modal('suItemsModal') }}
+  {% include "partials/su_attributes_modal.html" %}
 
 </div>
 
@@ -993,4 +997,5 @@
 </script>
 <script src="{{ url_for('static', filename='js/list_table.js', v='list-layout-2') }}"></script>
 <script src="{{ url_for('static', filename='js/su.js', v='su-fills-1') }}"></script>
+<script src="{{ url_for('static', filename='js/su_attributes.js', v='su-attributes-1') }}"></script>
 {% endblock %}

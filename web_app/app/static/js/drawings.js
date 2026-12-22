@@ -231,12 +231,17 @@
 
   const bsEdit = modalEditEl ? new bootstrap.Modal(modalEditEl) : null;
   const bsDelete = modalDeleteEl ? new bootstrap.Modal(modalDeleteEl) : null;
+  const navigation = window.ArcheoEntityNavigation?.register("modalEdit", "drawing", openEdit);
+  let editLoadVersion = 0;
+  modalEditEl?.addEventListener("hidden.bs.modal", () => { editLoadVersion++; });
 
   async function openEdit(idDrawing) {
+    const version = ++editLoadVersion;
     const url = `/drawings/api/detail/${encodeURIComponent(idDrawing)}`;
     const resp = await fetch(url, { credentials: "same-origin" });
-    if (!resp.ok) return;
+    if (!resp.ok) throw new Error("Failed to load drawing.");
     const data = await resp.json();
+    if (version !== editLoadVersion) return;
 
     editIdDrawing.textContent = data.id_drawing;
     editForm.action = `/drawings/edit/${encodeURIComponent(data.id_drawing)}`;
@@ -261,6 +266,7 @@
     setMulti('.search-select[data-hidden-name="ref_section"]', data.links.section_ids, "Section");
 
     bsEdit.show();
+    navigation?.setCurrent(data.id_drawing);
   }
 
   function openDelete(idDrawing) {

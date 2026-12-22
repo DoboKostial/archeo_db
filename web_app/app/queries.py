@@ -3,6 +3,55 @@
 # all SQL queries in app in one file (= called in app by needs)
 #############################
 
+_NAVIGATION_ENTITIES = {
+    "su": ("tab_sj", "id_sj", True),
+    "object": ("tab_object", "id_object", True),
+    "polygon": ("tab_polygons", "polygon_name", False),
+    "section": ("tab_section", "id_section", True),
+    "photo": ("tab_photos", "id_photo", False),
+    "photogram": ("tab_photograms", "id_photogram", False),
+    "drawing": ("tab_drawings", "id_drawing", False),
+    "sketch": ("tab_sketches", "id_sketch", False),
+    "find": ("tab_finds", "id_find", True),
+    "sample": ("tab_samples", "id_sample", True),
+    "point": ("tab_geopts", "id_pts", True),
+}
+
+
+def get_entity_navigation(conn, entity, current_id):
+    if entity not in _NAVIGATION_ENTITIES:
+        raise ValueError("Unknown entity.")
+    table, key, numeric = _NAVIGATION_ENTITIES[entity]
+    if numeric:
+        current_id = int(current_id)
+        if not -(2 ** 31) <= current_id < 2 ** 31:
+            raise ValueError("Invalid entity ID.")
+    # Identifiers come exclusively from the allowlist. Fetch at most ten indexed
+    # neighbours per direction instead of loading a project's entire ID list.
+    statement = f"""
+        WITH current AS (SELECT {key} AS id FROM {table} WHERE {key} = %s)
+        SELECT current.id,
+          ARRAY(SELECT {key} FROM {table} WHERE {key} < current.id
+                ORDER BY {key} DESC LIMIT 10),
+          ARRAY(SELECT {key} FROM {table} WHERE {key} > current.id
+                ORDER BY {key} ASC LIMIT 10)
+        FROM current
+    """
+    with conn.cursor() as cur:
+        cur.execute(statement, (current_id,))
+        row = cur.fetchone()
+    if row is None:
+        return None
+    return {
+        "id": row[0],
+        "targets": {
+            str(direction * distance): neighbours[distance - 1]
+            if len(neighbours) >= distance else None
+            for direction, neighbours in ((-1, row[1]), (1, row[2]))
+            for distance in (1, 10)
+        },
+    }
+
 #
 # here queries for administrative/general purpose section
 #
@@ -521,6 +570,24 @@ def list_su_table_sql():
             ) AS documented_by,
             ARRAY(SELECT ref_fill FROM tabaid_sj_fill WHERE ref_negative=s.id_sj ORDER BY ref_fill) AS fill_ids,
             ARRAY(SELECT ref_negative FROM tabaid_sj_fill WHERE ref_fill=s.id_sj ORDER BY ref_negative) AS negative_ids
+        FROM tab_sj s
+        LEFT JOIN tab_sj_deposit d ON d.id_deposit = s.id_sj
+        LEFT JOIN tab_sj_negativ n ON n.id_negativ = s.id_sj
+        LEFT JOIN tab_sj_structure st ON st.id_structure = s.id_sj
+        ORDER BY s.id_sj DESC;
+    """
+
+
+def list_su_attributes_sql():
+    """Raw primary-table attributes for the independent read-only SU overview."""
+    return """
+        SELECT s.id_sj, s.sj_typ, s.description, s.interpretation,
+               s.author, s.recorded, s.docu_plan, s.docu_vertical, s.excav_extent, s.ref_object,
+               d.deposit_typ, d.color, d.boundary_visibility, d."structure" AS deposit_structure,
+               d.compactness, d.deposit_removed,
+               n.negativ_typ, n.ident_niveau_cut, n.shape_plan, n.shape_sides, n.shape_bottom,
+               st.structure_typ, st.construction_typ, st.binder, st.basic_material,
+               st.length_m, st.width_m, st.height_m
         FROM tab_sj s
         LEFT JOIN tab_sj_deposit d ON d.id_deposit = s.id_sj
         LEFT JOIN tab_sj_negativ n ON n.id_negativ = s.id_sj
@@ -3600,6 +3667,42 @@ def rule_su_without_any_documentation_sql():
           AND NOT EXISTS (SELECT 1 FROM tabaid_sj_sketch k WHERE k.ref_sj = s.id_sj)
         ORDER BY s.id_sj;
     """
+
+
+def _rule_su_missing_attributes_sql(table, pk, su_type, fields):
+    # All identifiers and labels are fixed by the three callers below.
+    # Web forms also store blank strings; preserve false and zero as real values.
+    predicates = {
+        field: f'''NULLIF(BTRIM(CAST(d."{field}" AS text), CHR(32) || CHR(9) || CHR(10) || CHR(13)), '') IS NULL'''
+        for field in fields
+    }
+    missing = ", ".join(f"CASE WHEN {predicates[field]} THEN '{field}' END" for field in fields)
+    condition = " OR ".join(predicates.values())
+    return f"""
+        SELECT s.id_sj, CONCAT_WS(', ', {missing}) AS missing_attributes
+        FROM tab_sj s
+        LEFT JOIN {table} d ON d.{pk} = s.id_sj
+        WHERE s.sj_typ = '{su_type}' AND ({condition})
+        ORDER BY s.id_sj;
+    """
+
+
+def rule_deposits_missing_attributes_sql():
+    return _rule_su_missing_attributes_sql("tab_sj_deposit", "id_deposit", "deposit", (
+        "deposit_typ", "color", "boundary_visibility", "structure", "compactness", "deposit_removed",
+    ))
+
+
+def rule_negatives_missing_attributes_sql():
+    return _rule_su_missing_attributes_sql("tab_sj_negativ", "id_negativ", "negativ", (
+        "negativ_typ", "ident_niveau_cut", "shape_plan", "shape_sides", "shape_bottom",
+    ))
+
+
+def rule_structures_missing_attributes_sql():
+    return _rule_su_missing_attributes_sql("tab_sj_structure", "id_structure", "structure", (
+        "structure_typ", "construction_typ", "binder", "basic_material", "length_m", "width_m", "height_m",
+    ))
 
 
 def rule_su_unknown_excav_extent_sql():

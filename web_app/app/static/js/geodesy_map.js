@@ -30,6 +30,9 @@
   let modalRows = new Map();
 
   const modalPageSize = 25;
+  const navigation = window.ArcheoEntityNavigation?.register("editPointModal", "point", openPointById);
+  let editLoadVersion = 0;
+  byId("editPointModal")?.addEventListener("hidden.bs.modal", () => { editLoadVersion++; });
 
   function byId(id) {
     return document.getElementById(id);
@@ -309,6 +312,7 @@
   }
 
   async function openPointById(id) {
+    const version = ++editLoadVersion;
     const qs = new URLSearchParams({
       id_from: id,
       id_to: id,
@@ -316,7 +320,7 @@
     });
     const data = await requestJson(`${EP.list}?${qs.toString()}`);
     const row = (data.rows || []).find((r) => String(r.id_pts) === String(id));
-    if (row) openEdit(row);
+    if (row && version === editLoadVersion) openEdit(row);
   }
 
   async function doDelete(id) {
@@ -328,6 +332,7 @@
   }
 
   function openEdit(row) {
+    editLoadVersion++;
     byId("editErr").classList.add("d-none");
     byId("editId").value = row.id_pts;
     byId("editX").value = row.x;
@@ -336,8 +341,9 @@
     byId("editCode").value = row.code || "";
     byId("editNotes").value = row.notes || "";
 
-    const modal = new bootstrap.Modal(byId("editPointModal"));
+    const modal = bootstrap.Modal.getOrCreateInstance(byId("editPointModal"));
     modal.show();
+    navigation?.setCurrent(row.id_pts);
   }
 
   async function saveEdit() {

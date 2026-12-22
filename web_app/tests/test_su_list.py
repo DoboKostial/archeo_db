@@ -80,21 +80,31 @@ class _ListMarkup(HTMLParser):
         self.links = {None: []}
         self.columns = []
         self.payloads = []
+        self.main_table = False
+        self.search_buttons = 0
+        self.sort_buttons = 0
         self.feed(html)
 
     def handle_starttag(self, tag, attributes):
         attrs = dict(attributes)
+        if tag == "table":
+            self.main_table = attrs.get("id") == "suTable"
         if tag == "template":
             self.template = attrs["id"]
             self.links[self.template] = []
         elif tag == "a":
             self.links[self.template].append(attrs.get("href"))
-        elif tag == "th" and "data-column" in attrs:
+        elif tag == "th" and "data-column" in attrs and self.main_table:
             self.columns.append(attrs["data-column"])
         elif tag == "button" and "data-su" in attrs:
             self.payloads.append(json.loads(attrs["data-su"]))
+        elif tag == "button" and self.main_table:
+            self.search_buttons += "data-column-search" in attrs
+            self.sort_buttons += "data-column-sort" in attrs
 
     def handle_endtag(self, tag):
+        if tag == "table":
+            self.main_table = False
         if tag == "template":
             self.template = None
 
@@ -112,8 +122,8 @@ def test_su_list_includes_filtered_inherited_polygons_and_complete_modal(client,
     html = response.get_data(as_text=True)
     parsed = _ListMarkup(html)
     assert parsed.columns == ["id", "type", "description", "recorded", "author", "polygon", "documentation"]
-    assert html.count("data-column-search\n") == 7
-    assert html.count("data-column-sort\n") == 7
+    assert parsed.search_buttons == 7
+    assert parsed.sort_buttons == 7
     assert 'data-search-value="sonda1, plocha2 (inherited), area (inherited), site &lt;&amp; &#34;4&#34; (inherited)"' in html
     assert 'data-search-value="Photos (photos_1.jpg, photos_2.jpg, photos_3.jpg, photos_4.jpg)' in html
     assert 'data-bs-target="#suItemsModal"' in html

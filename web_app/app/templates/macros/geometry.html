@@ -3,6 +3,7 @@
   <button class="btn btn-sm btn-outline-warning" type="button" data-spatial-rebuild="{{ kind }}" data-spatial-write>Recalculate geometries (all)</button>
   <a class="btn btn-sm btn-outline-success" href="{{ url_for('spatial.map_view',kind=kind) }}">Show all on map</a>
   <a class="btn btn-sm btn-outline-success" href="{{ url_for('spatial.export',kind=kind) }}">Export SHP</a>
+  {% if caller is defined %}{{ caller() }}{% endif %}
   <span class="small text-muted align-self-center">All {{ kind }} entities in this database, across pages and filters.</span>
 </div>
 {% endmacro %}

@@ -1066,8 +1066,17 @@
   });
 
   // ----- edit modals -----
+  let findNavigation, sampleNavigation;
+  let findLoadVersion = 0, sampleLoadVersion = 0;
+  document.getElementById('modalEditFind').addEventListener('hidden.bs.modal', () => { findLoadVersion++; });
+  document.getElementById('modalEditSample').addEventListener('hidden.bs.modal', () => { sampleLoadVersion++; });
+  document.addEventListener('DOMContentLoaded', () => {
+    findNavigation = window.ArcheoEntityNavigation?.register('modalEditFind', 'find', openEditFindById);
+    sampleNavigation = window.ArcheoEntityNavigation?.register('modalEditSample', 'sample', openEditSampleById);
+  });
   function fillEditFind(id, r) {
     if (!r) return;
+    findLoadVersion++;
 
     document.getElementById("editFindId").value = id;
     document.getElementById("editFindIdDisplay").value = id;
@@ -1080,7 +1089,8 @@
     document.getElementById("editFindGeopt").value = r.ref_geopt ?? "";
     document.getElementById("editFindDescription").value = r.description || "";
 
-    new bootstrap.Modal(document.getElementById("modalEditFind")).show();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById("modalEditFind")).show();
+    findNavigation?.setCurrent(id);
   }
 
   function openEditFind(id) {
@@ -1090,6 +1100,7 @@
   async function openEditFindById(id) {
     id = Number(id);
     if (!id) return;
+    const version = ++findLoadVersion;
 
     let r = cacheFinds.get(id);
     if (!r) {
@@ -1102,7 +1113,7 @@
       r = data.row;
       cacheFinds.set(id, r);
     }
-    fillEditFind(id, r);
+    if (version === findLoadVersion) fillEditFind(id, r);
   }
 
   async function saveEditFind() {
@@ -1134,6 +1145,7 @@
 
   function fillEditSample(id, r) {
     if (!r) return;
+    sampleLoadVersion++;
 
     document.getElementById("editSampleId").value = id;
     document.getElementById("editSampleIdDisplay").value = id;
@@ -1144,7 +1156,8 @@
     document.getElementById("editSampleGeopt").value = r.ref_geopt ?? "";
     document.getElementById("editSampleDescription").value = r.description || "";
 
-    new bootstrap.Modal(document.getElementById("modalEditSample")).show();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById("modalEditSample")).show();
+    sampleNavigation?.setCurrent(id);
   }
 
   function openEditSample(id) {
@@ -1154,6 +1167,7 @@
   async function openEditSampleById(id) {
     id = Number(id);
     if (!id) return;
+    const version = ++sampleLoadVersion;
 
     let r = cacheSamples.get(id);
     if (!r) {
@@ -1166,7 +1180,7 @@
       r = data.row;
       cacheSamples.set(id, r);
     }
-    fillEditSample(id, r);
+    if (version === sampleLoadVersion) fillEditSample(id, r);
   }
 
   async function saveEditSample() {

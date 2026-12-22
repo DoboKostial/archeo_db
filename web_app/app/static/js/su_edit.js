@@ -63,6 +63,7 @@
     const loading = qs("suEditLoading");
     let loadVersion = 0;
     let openVersion = 0;
+    const navigation = window.ArcheoEntityNavigation?.register("editSuModal", "su", open);
 
     function ready(enabled) {
       modal.querySelectorAll("fieldset, button[type='submit']").forEach(control => {
@@ -165,6 +166,7 @@
       try {
         populate(JSON.parse(raw));
         ready(true);
+        navigation?.setCurrent(qs("edit_id_sj").value);
       } catch (_error) {
         ready(false);
         showError("Failed to load SU editor data.");
@@ -197,6 +199,7 @@
       }
       if (opening !== openVersion) return;
       const version = ++loadVersion;
+      navigation?.clear();
       showError("");
       populate({ id, typ: "deposit" });
       ready(false);
@@ -216,6 +219,7 @@
         if (version !== loadVersion) return;
         populate(data.editor, data);
         ready(true);
+        navigation?.setCurrent(data.editor.id);
       } catch (error) {
         if (version === loadVersion) showError(error.message || "Failed to load SU.");
       } finally {
