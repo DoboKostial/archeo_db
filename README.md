@@ -30,7 +30,7 @@ ArcheoDB is intended to serve as the "central source of truth" regarding the fie
 
 Webapp stack is written in python/Flask environment
 
-<h2>How to install</h2>
+<h2>How to install (web stack)</h2>
 
 python 3
 requirements.txt
@@ -52,3 +52,11 @@ requirements.txt
 
 ... or just simply use deploy script deploy_webapp_archeodb.sh
 
+
+<h2>Versioning and releases</h2>
+A three-number versioning scheme (num.num.num) is used, where:
+1. The first number (major version) represents a major architectural change, as well as a change to the database layout (https://github.com/DoboKostial/archeo_db/tree/master/db). In this case, a database migration script will also be required (to migrate existing field databases containing data).
+2. The second number represents a functional change that does not affect the database structure.
+3. The third number represents minor changes (small functional additions, fixes for reported issues, etc.).
+
+The application version is always specified in `config_template`.
