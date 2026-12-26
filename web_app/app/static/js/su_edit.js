@@ -307,6 +307,9 @@
       setValue("edit_shape_plan", su.shape_plan);
       setValue("edit_shape_sides", su.shape_sides);
       setValue("edit_shape_bottom", su.shape_bottom);
+      ["length", "width", "depth"].forEach(dimension => {
+        setValue(`edit_negative_${dimension}_m`, su[`negative_${dimension}_m`]);
+      });
 
       setValue("edit_structure_typ", su.structure_typ);
       setValue("edit_construction_typ", su.construction_typ);

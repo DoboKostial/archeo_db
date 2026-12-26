@@ -3,6 +3,7 @@ import os
 import re
 import json
 from datetime import date, datetime
+from decimal import Decimal, InvalidOperation
 from urllib.parse import parse_qsl, urlencode
 from psycopg2.extras import Json
 
@@ -63,6 +64,7 @@ from app.queries import (
     delete_su_structure_sql,
     insert_su_deposit_sql,
     insert_su_negativ_sql,
+    negative_dimensions_by_id_sql,
     insert_su_structure_sql,
     delete_sj_polygon_links_sql,
     delete_sj_stratigraphy_links_sql,
@@ -210,6 +212,9 @@ def _su_row_to_dict(row):
         "documented_by": _documented_by_to_dict(row[31] if len(row) > 31 else {}),
         "fill_ids": list(row[32] or []) if len(row) > 32 else [],
         "negative_ids": list(row[33] or []) if len(row) > 33 else [],
+        "negative_length_m": row[34] if len(row) > 34 else None,
+        "negative_width_m": row[35] if len(row) > 35 else None,
+        "negative_depth_m": row[36] if len(row) > 36 else None,
     }
 
 
@@ -249,7 +254,32 @@ def _su_polygon_memberships(direct_names, parents):
     return memberships
 
 
+def _negative_dimensions(form, existing=None):
+    values = []
+    for field in ("negative_length_m", "negative_width_m", "negative_depth_m"):
+        raw = form[field] if field in form else (existing or {}).get(field)
+        if raw is None or str(raw).strip() == "":
+            values.append(None)
+            continue
+        try:
+            value = Decimal(str(raw).strip())
+        except InvalidOperation:
+            raise ValueError("Negative dimensions must be numeric values in metres.") from None
+        if not value.is_finite() or value < 0:
+            raise ValueError("Negative dimensions must be finite, non-negative values in metres.")
+        values.append(value)
+    return tuple(values)
+
+
 def _save_su_subtype(cur, sj_id, sj_typ, form):
+    dimensions = _negative_dimensions(form) if sj_typ == "negativ" else ()
+    fields = ("negative_length_m", "negative_width_m", "negative_depth_m")
+    if sj_typ == "negativ" and any(field not in form for field in fields):
+        # Older open browser tabs omit these controls; do not erase newer data.
+        cur.execute(negative_dimensions_by_id_sql(), (sj_id,))
+        previous = cur.fetchone()
+        if previous:
+            dimensions = _negative_dimensions(form, dict(zip(fields, previous)))
     cur.execute(delete_su_deposit_sql(), (sj_id,))
     cur.execute(delete_su_negativ_sql(), (sj_id,))
     cur.execute(delete_su_structure_sql(), (sj_id,))
@@ -277,6 +307,7 @@ def _save_su_subtype(cur, sj_id, sj_typ, form):
                 form.get("shape_plan"),
                 form.get("shape_sides"),
                 form.get("shape_bottom"),
+                *dimensions,
             ),
         )
     elif sj_typ == "structure":
@@ -436,12 +467,7 @@ def add_su():
                     )
                 elif sj_typ == "negativ":
                     cur.execute(
-                        """
-                        INSERT INTO tab_sj_negativ
-                          (id_negativ, negativ_typ, ident_niveau_cut, shape_plan, shape_sides, shape_bottom)
-                        VALUES
-                          (%s, %s, %s, %s, %s, %s)
-                        """,
+                        insert_su_negativ_sql(),
                         (
                             id_sj,
                             request.form.get("negativ_typ"),
@@ -449,6 +475,7 @@ def add_su():
                             request.form.get("shape_plan"),
                             request.form.get("shape_sides"),
                             request.form.get("shape_bottom"),
+                            *_negative_dimensions(request.form),
                         ),
                     )
                 elif sj_typ == "structure":
@@ -1065,6 +1092,9 @@ def _harris_su_payload(row):
             "shape_plan": row[18],
             "shape_sides": row[19],
             "shape_bottom": row[20],
+            "length_m": _number_or_none(row[35]) if len(row) > 35 else None,
+            "width_m": _number_or_none(row[36]) if len(row) > 36 else None,
+            "depth_m": _number_or_none(row[37]) if len(row) > 37 else None,
         },
         "structure": {
             "structure_typ": row[21],

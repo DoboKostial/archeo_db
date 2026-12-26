@@ -569,7 +569,8 @@ def list_su_table_sql():
                 )
             ) AS documented_by,
             ARRAY(SELECT ref_fill FROM tabaid_sj_fill WHERE ref_negative=s.id_sj ORDER BY ref_fill) AS fill_ids,
-            ARRAY(SELECT ref_negative FROM tabaid_sj_fill WHERE ref_fill=s.id_sj ORDER BY ref_negative) AS negative_ids
+            ARRAY(SELECT ref_negative FROM tabaid_sj_fill WHERE ref_fill=s.id_sj ORDER BY ref_negative) AS negative_ids,
+            n.length_m AS negative_length_m, n.width_m AS negative_width_m, n.depth_m AS negative_depth_m
         FROM tab_sj s
         LEFT JOIN tab_sj_deposit d ON d.id_deposit = s.id_sj
         LEFT JOIN tab_sj_negativ n ON n.id_negativ = s.id_sj
@@ -587,7 +588,8 @@ def list_su_attributes_sql():
                d.compactness, d.deposit_removed,
                n.negativ_typ, n.ident_niveau_cut, n.shape_plan, n.shape_sides, n.shape_bottom,
                st.structure_typ, st.construction_typ, st.binder, st.basic_material,
-               st.length_m, st.width_m, st.height_m
+               st.length_m, st.width_m, st.height_m,
+               n.length_m AS negative_length_m, n.width_m AS negative_width_m, n.depth_m AS negative_depth_m
         FROM tab_sj s
         LEFT JOIN tab_sj_deposit d ON d.id_deposit = s.id_sj
         LEFT JOIN tab_sj_negativ n ON n.id_negativ = s.id_sj
@@ -687,10 +689,14 @@ def insert_su_deposit_sql():
 def insert_su_negativ_sql():
     return """
         INSERT INTO tab_sj_negativ
-          (id_negativ, negativ_typ, ident_niveau_cut, shape_plan, shape_sides, shape_bottom)
+          (id_negativ, negativ_typ, ident_niveau_cut, shape_plan, shape_sides, shape_bottom, length_m, width_m, depth_m)
         VALUES
-          (%s, NULLIF(%s, ''), %s, NULLIF(%s, ''), NULLIF(%s, ''), NULLIF(%s, ''));
+          (%s, NULLIF(%s, ''), %s, NULLIF(%s, ''), NULLIF(%s, ''), NULLIF(%s, ''), %s, %s, %s);
     """
+
+
+def negative_dimensions_by_id_sql():
+    return "SELECT length_m, width_m, depth_m FROM tab_sj_negativ WHERE id_negativ = %s;"
 
 
 def insert_su_structure_sql():
@@ -836,7 +842,8 @@ def harris_su_detail_sql():
             ) AS equal_ids,
             '{}'::jsonb AS documented_by,
             ARRAY(SELECT ref_fill FROM tabaid_sj_fill WHERE ref_negative=s.id_sj ORDER BY ref_fill) AS fill_ids,
-            ARRAY(SELECT ref_negative FROM tabaid_sj_fill WHERE ref_fill=s.id_sj ORDER BY ref_negative) AS negative_ids
+            ARRAY(SELECT ref_negative FROM tabaid_sj_fill WHERE ref_fill=s.id_sj ORDER BY ref_negative) AS negative_ids,
+            n.length_m AS negative_length_m, n.width_m AS negative_width_m, n.depth_m AS negative_depth_m
         FROM tab_sj s
         LEFT JOIN tab_sj_deposit d ON d.id_deposit = s.id_sj
         LEFT JOIN tab_sj_negativ n ON n.id_negativ = s.id_sj

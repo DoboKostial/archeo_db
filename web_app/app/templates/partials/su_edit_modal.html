@@ -196,6 +196,15 @@
                   <label class="form-label">Shape bottom</label>
                   <input type="text" class="form-control" name="shape_bottom" id="edit_shape_bottom">
                 </div>
+                <div class="row g-2 negative-dimensions">
+                  {% for dimension, label in [('length', 'Length'), ('width', 'Width'), ('depth', 'Depth')] %}
+                  <div class="col-4">
+                    <label class="form-label" for="edit_negative_{{ dimension }}_m">{{ label }} (m)</label>
+                    <input type="number" step="any" min="0" inputmode="decimal" class="form-control"
+                           name="negative_{{ dimension }}_m" id="edit_negative_{{ dimension }}_m">
+                  </div>
+                  {% endfor %}
+                </div>
               </div>
 
               <div id="edit_structure_fields" class="edit-sj-type-block">

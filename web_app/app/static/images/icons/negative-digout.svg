@@ -1,10 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 48" role="img" aria-label="Dig-out">
-  <ellipse cx="39" cy="33" rx="17" ry="8" fill="#5f3a22"/>
-  <ellipse cx="39" cy="33" rx="12" ry="5.5" fill="#241711"/>
-  <ellipse cx="39" cy="33" rx="8.4" ry="3.4" fill="#111"/>
-  <path d="M48.1 30.2 58.8 7.7" fill="none" stroke="#604027" stroke-width="3.1" stroke-linecap="round"/>
-  <circle cx="61" cy="3.9" r="3.2" fill="#604027"/>
-  <path d="M37.2 29.2 44 26.8 47.7 31.6 41.2 38.5 34.2 36.1Z" fill="#8099a8" stroke="#4b6070" stroke-width="1.6"/>
-  <path d="M40.1 28.5 43.6 27.4 46.4 31.4 42.7 36.5Z" fill="#a9c0cb" opacity=".75"/>
-  <path d="M23.5 35.2c5.5 5.5 25.8 6.3 33.4-1" fill="none" stroke="#9d6b47" stroke-width="2.4" stroke-linecap="round" opacity=".6"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" stroke="#173e48" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 25h8v6q9 7 18 0v-6h8"/>
+  <path d="M20 24 30 6m-2-2 5 3"/>
+  <path d="m14 22 8 4-5 8q-8 0-7-6Z" fill="#d5ebe7"/>
+  <path d="M3 30h5m24 0h5" stroke-width="1.5"/>
 </svg>

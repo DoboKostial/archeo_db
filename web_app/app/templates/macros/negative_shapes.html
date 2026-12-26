@@ -1,0 +1,46 @@
+{% macro shape_icon(kind, value) -%}
+  {% set outlines = {
+    'plan': {
+      'rectangular': 'M5 8H27V24H5Z',
+      'circular': 'M16 5A11 11 0 1 1 16 27A11 11 0 1 1 16 5Z',
+      'oval': 'M16 4C26 4 26 28 16 28C6 28 6 4 16 4Z',
+      'linear': 'M4 10H28M4 22H28',
+      'irregular': 'M8 5L17 7L23 4L28 12L24 19L25 25L15 28L9 24L4 25L5 16L3 10Z'
+    },
+    'side': {
+      'direct': 'M16 5V28',
+      'skew': 'M8 5L24 28',
+      'koncave': 'M10 5C28 11 28 22 10 28',
+      'konvex': 'M22 5C4 11 4 22 22 28',
+      'irregular': 'M12 5L19 10L13 15L23 19L16 23L21 28'
+    },
+    'bottom': {
+      'flat': 'M5 5V25H27V5',
+      'round': 'M5 5V16C5 30 27 30 27 16V5',
+      'skew': 'M5 5L16 27L27 5',
+      'irregular': 'M5 5V20L10 25L15 20L20 27L27 23V5'
+    }
+  } %}
+  {% if value == 'unknown' %}
+    <span class="negative-unknown-icon" aria-hidden="true">?</span>
+  {% else %}
+    <svg class="negative-mini-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor"
+         stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      {% if kind == 'side' %}<path d="M3 5H29" stroke-width="1" stroke-dasharray="2 3" opacity=".45"/>{% endif %}
+      <path d="{{ outlines[kind][value] }}"/>
+    </svg>
+  {% endif %}
+{%- endmacro %}
+
+{% macro shape_picker(field, kind, choices, value='') -%}
+  <input type="hidden" id="{{ field }}" name="{{ field }}" value="{{ value }}">
+  <div class="negative-choice-grid {{ 'negative-five-grid' if choices|length == 5 else 'negative-six-grid' }}"
+       data-choice-group data-choice-target="{{ field }}" role="group" aria-label="{{ field|replace('_', ' ') }}">
+    {% for choice, label in choices %}
+    <button type="button" class="negative-choice-btn negative-choice-btn-small" data-choice-value="{{ choice }}"
+            title="{{ label }}" aria-label="{{ field|replace('_', ' ') }}: {{ label }}">
+      {{ shape_icon(kind, choice) }}
+    </button>
+    {% endfor %}
+  </div>
+{%- endmacro %}

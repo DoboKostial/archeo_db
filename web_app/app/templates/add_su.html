@@ -3,6 +3,7 @@
 {% block title %}Stratigraphic units{% endblock %}
 {% from "macros/list_table.html" import column_header as su_column_header, items_modal %}
 {% from 'macros/su_links.html' import link_picker %}
+{% from 'macros/negative_shapes.html' import shape_picker %}
 
 {% macro su_doc_link(kind, value) -%}
   {%- if kind == "photos" -%}
@@ -337,20 +338,22 @@
             <!-- Negativ fields -->
             <div id="negativ_fields" class="sj-type-block">
               <div class="mb-2">
-                <label class="form-label">Negativ type</label>
+                <label class="form-label">Negative type</label>
                 <input type="hidden" id="negativ_typ" name="negativ_typ" value="{{ form_data.negativ_typ if form_data else '' }}">
                 <div class="negative-choice-grid negative-type-grid" data-choice-group data-choice-target="negativ_typ">
-                  <button type="button" class="negative-choice-btn" data-choice-value="dig-out" title="dig-out" aria-label="Negativ type dig-out">
+                  <button type="button" class="negative-choice-btn" data-choice-value="dig-out" title="Dig-out" aria-label="Negative type dig-out">
                     <img class="negative-img-icon"
-                         src="{{ url_for('static', filename='images/icons/negative-digout.svg') }}"
+                         src="{{ url_for('static', filename='images/icons/negative-digout.svg', v='negative-2') }}"
                          alt=""
                          aria-hidden="true">
+                    <span>Dig-out</span>
                   </button>
-                  <button type="button" class="negative-choice-btn" data-choice-value="imprint" title="imprint" aria-label="Negativ type imprint">
+                  <button type="button" class="negative-choice-btn" data-choice-value="imprint" title="Imprint" aria-label="Negative type imprint">
                     <img class="negative-img-icon"
-                         src="{{ url_for('static', filename='images/icons/negative-imprint.svg') }}"
+                         src="{{ url_for('static', filename='images/icons/negative-imprint.svg', v='negative-2') }}"
                          alt=""
                          aria-hidden="true">
+                    <span>Imprint</span>
                   </button>
                 </div>
               </div>
@@ -361,72 +364,25 @@
               </div>
               <div class="mb-2">
                 <label class="form-label">Shape plan</label>
-                <input type="hidden" id="shape_plan" name="shape_plan" value="{{ form_data.shape_plan if form_data else '' }}">
-                <div class="negative-choice-grid negative-six-grid" data-choice-group data-choice-target="shape_plan">
-                  <button type="button" class="negative-choice-btn negative-choice-btn-small" data-choice-value="rectangular" title="rectangular" aria-label="Shape plan rectangular">
-                    <span class="negative-mini-icon plan-rectangular" aria-hidden="true"></span>
-                  </button>
-                  <button type="button" class="negative-choice-btn negative-choice-btn-small" data-choice-value="circular" title="circular" aria-label="Shape plan circular">
-                    <span class="negative-mini-icon plan-circular" aria-hidden="true"></span>
-                  </button>
-                  <button type="button" class="negative-choice-btn negative-choice-btn-small" data-choice-value="oval" title="oval" aria-label="Shape plan oval">
-                    <span class="negative-mini-icon plan-oval" aria-hidden="true"></span>
-                  </button>
-                  <button type="button" class="negative-choice-btn negative-choice-btn-small" data-choice-value="linear" title="linear" aria-label="Shape plan linear">
-                    <span class="negative-mini-icon plan-linear" aria-hidden="true"></span>
-                  </button>
-                  <button type="button" class="negative-choice-btn negative-choice-btn-small" data-choice-value="irregular" title="irregular" aria-label="Shape plan irregular">
-                    <span class="negative-mini-icon plan-irregular" aria-hidden="true"></span>
-                  </button>
-                  <button type="button" class="negative-choice-btn negative-choice-btn-small" data-choice-value="unknown" title="unknown" aria-label="Shape plan unknown">
-                    <span class="negative-mini-icon plan-unknown" aria-hidden="true"></span>
-                  </button>
-                </div>
+                {{ shape_picker('shape_plan', 'plan', [('rectangular', 'Rectangular'), ('circular', 'Circular'), ('oval', 'Oval'), ('linear', 'Linear'), ('irregular', 'Irregular'), ('unknown', 'Unknown')], form_data.get('shape_plan', '')) }}
               </div>
               <div class="mb-2">
                 <label class="form-label">Shape sides</label>
-                <input type="hidden" id="shape_sides" name="shape_sides" value="{{ form_data.shape_sides if form_data else '' }}">
-                <div class="negative-choice-grid negative-six-grid" data-choice-group data-choice-target="shape_sides">
-                  <button type="button" class="negative-choice-btn negative-choice-btn-small" data-choice-value="direct" title="direct" aria-label="Shape sides direct">
-                    <span class="negative-mini-icon side-direct" aria-hidden="true"></span>
-                  </button>
-                  <button type="button" class="negative-choice-btn negative-choice-btn-small" data-choice-value="skew" title="skew" aria-label="Shape sides skew">
-                    <span class="negative-mini-icon side-skew" aria-hidden="true"></span>
-                  </button>
-                  <button type="button" class="negative-choice-btn negative-choice-btn-small" data-choice-value="koncave" title="koncave" aria-label="Shape sides koncave">
-                    <span class="negative-mini-icon side-koncave" aria-hidden="true"></span>
-                  </button>
-                  <button type="button" class="negative-choice-btn negative-choice-btn-small" data-choice-value="konvex" title="konvex" aria-label="Shape sides konvex">
-                    <span class="negative-mini-icon side-konvex" aria-hidden="true"></span>
-                  </button>
-                  <button type="button" class="negative-choice-btn negative-choice-btn-small" data-choice-value="irregular" title="irregular" aria-label="Shape sides irregular">
-                    <span class="negative-mini-icon side-irregular" aria-hidden="true"></span>
-                  </button>
-                  <button type="button" class="negative-choice-btn negative-choice-btn-small" data-choice-value="unknown" title="unknown" aria-label="Shape sides unknown">
-                    <span class="negative-mini-icon side-unknown" aria-hidden="true"></span>
-                  </button>
-                </div>
+                {{ shape_picker('shape_sides', 'side', [('direct', 'Straight'), ('skew', 'Sloping'), ('koncave', 'Concave'), ('konvex', 'Convex'), ('irregular', 'Irregular'), ('unknown', 'Unknown')], form_data.get('shape_sides', '')) }}
               </div>
               <div class="mb-2">
                 <label class="form-label">Shape bottom</label>
-                <input type="hidden" id="shape_bottom" name="shape_bottom" value="{{ form_data.shape_bottom if form_data else '' }}">
-                <div class="negative-choice-grid negative-five-grid" data-choice-group data-choice-target="shape_bottom">
-                  <button type="button" class="negative-choice-btn negative-choice-btn-small" data-choice-value="flat" title="flat" aria-label="Shape bottom flat">
-                    <span class="negative-mini-icon bottom-flat" aria-hidden="true"></span>
-                  </button>
-                  <button type="button" class="negative-choice-btn negative-choice-btn-small" data-choice-value="round" title="round" aria-label="Shape bottom round">
-                    <span class="negative-mini-icon bottom-round" aria-hidden="true"></span>
-                  </button>
-                  <button type="button" class="negative-choice-btn negative-choice-btn-small" data-choice-value="skew" title="skew" aria-label="Shape bottom skew">
-                    <span class="negative-mini-icon bottom-skew" aria-hidden="true"></span>
-                  </button>
-                  <button type="button" class="negative-choice-btn negative-choice-btn-small" data-choice-value="irregular" title="irregular" aria-label="Shape bottom irregular">
-                    <span class="negative-mini-icon bottom-irregular" aria-hidden="true"></span>
-                  </button>
-                  <button type="button" class="negative-choice-btn negative-choice-btn-small" data-choice-value="unknown" title="unknown" aria-label="Shape bottom unknown">
-                    <span class="negative-mini-icon bottom-unknown" aria-hidden="true"></span>
-                  </button>
+                {{ shape_picker('shape_bottom', 'bottom', [('flat', 'Flat'), ('round', 'Rounded'), ('skew', 'V-shaped'), ('irregular', 'Irregular'), ('unknown', 'Unknown')], form_data.get('shape_bottom', '')) }}
+              </div>
+              <div class="row g-2 negative-dimensions">
+                {% for dimension, label in [('length', 'Length'), ('width', 'Width'), ('depth', 'Depth')] %}
+                <div class="col-4">
+                  <label class="form-label" for="negative_{{ dimension }}_m">{{ label }} (m)</label>
+                  <input type="number" step="any" min="0" inputmode="decimal" class="form-control"
+                         id="negative_{{ dimension }}_m" name="negative_{{ dimension }}_m"
+                         value="{{ form_data.get('negative_' ~ dimension ~ '_m', '') }}">
                 </div>
+                {% endfor %}
               </div>
             </div>
 

@@ -62,6 +62,15 @@ The mobile API is intentionally narrower than the web application. Password
 changes remain part of the existing web flow; mobile only links into the web
 forgot-password process.
 
+## Negative dimensions
+
+Negative dimensions require `db/migrations/20261227_add_negative_dimensions.sql`.
+SU details expose `negative_length_m`, `negative_width_m`, and `negative_depth_m`
+in metres. Negative create/update requests accept non-negative numeric values
+(numbers or decimal strings). An omitted field preserves its existing value;
+an explicit `null` or empty string clears it. Older Android clients need no UI
+changes and do not erase dimensions entered in the web application.
+
 ## Negative fills
 
 Requires terrain migration `db/migrations/20261122_add_su_fills.sql` before deployment.

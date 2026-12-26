@@ -365,6 +365,9 @@ CREATE TABLE tab_sj_negativ (
 	shape_plan VARCHAR(50) NULL,
 	shape_sides VARCHAR(50) NULL,
 	shape_bottom VARCHAR(50) NULL,
+	length_m numeric NULL,
+	width_m numeric NULL,
+	depth_m numeric NULL,
 	CONSTRAINT tab_sj_negativ_pk PRIMARY KEY (id_negativ),
 	CONSTRAINT tab_sj_negativ_fk FOREIGN KEY (id_negativ) REFERENCES tab_sj(id_sj)
 );

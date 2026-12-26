@@ -1,6 +1,7 @@
 import logging
 import os
 from datetime import date
+from decimal import Decimal, InvalidOperation
 from urllib.parse import quote
 
 from flask import Blueprint, g, jsonify, request
@@ -96,7 +97,7 @@ def _nullable_int(value):
     return int(text)
 
 
-def _load_su_detail(cur, su_id: int):
+def _load_su_detail(cur, su_id: int, *, for_update=False):
     cur.execute(
         """
         SELECT
@@ -128,7 +129,8 @@ def _load_su_detail(cur, su_id: int):
             st.width_m,
             st.height_m,
             ARRAY(SELECT ref_fill FROM tabaid_sj_fill WHERE ref_negative=sj.id_sj ORDER BY ref_fill),
-            ARRAY(SELECT ref_negative FROM tabaid_sj_fill WHERE ref_fill=sj.id_sj ORDER BY ref_negative)
+            ARRAY(SELECT ref_negative FROM tabaid_sj_fill WHERE ref_fill=sj.id_sj ORDER BY ref_negative),
+            neg.length_m, neg.width_m, neg.depth_m
         FROM tab_sj sj
         LEFT JOIN tab_sj_deposit dep
           ON dep.id_deposit = sj.id_sj
@@ -137,7 +139,7 @@ def _load_su_detail(cur, su_id: int):
         LEFT JOIN tab_sj_structure st
           ON st.id_structure = sj.id_sj
         WHERE sj.id_sj = %s
-        """,
+        """ + (" FOR UPDATE OF sj" if for_update else ""),
         (su_id,),
     )
     row = cur.fetchone()
@@ -175,6 +177,9 @@ def _load_su_detail(cur, su_id: int):
         "height_m": row[26],
         "fill_ids": list(row[27] or []),
         "negative_ids": list(row[28] or []),
+        "negative_length_m": row[29] if len(row) > 29 else None,
+        "negative_width_m": row[30] if len(row) > 30 else None,
+        "negative_depth_m": row[31] if len(row) > 31 else None,
     }
 
 
@@ -300,8 +305,27 @@ def _save_su_fills(cur, su_id, sj_typ, payload):
                     (negative, fill, kinds[value] if sj_typ == "negativ" else sj_typ))
 
 
-def _save_su(cur, feature_id: str, payload: dict, author_email: str, existing_id: int | None = None):
+def _negative_dimensions(payload, existing=None):
+    values = []
+    for field in ("negative_length_m", "negative_width_m", "negative_depth_m"):
+        # Older Android clients omit these fields; omission must preserve them.
+        raw = payload[field] if field in payload else (existing or {}).get(field)
+        if raw is None or str(raw).strip() == "":
+            values.append(None)
+            continue
+        try:
+            value = Decimal(str(raw).strip())
+        except InvalidOperation:
+            raise ValueError("Negative dimensions must be numeric values in metres.") from None
+        if not value.is_finite() or value < 0:
+            raise ValueError("Negative dimensions must be finite, non-negative values in metres.")
+        values.append(value)
+    return tuple(values)
+
+
+def _save_su(cur, feature_id: str, payload: dict, author_email: str, existing_id: int | None = None, existing=None):
     sj_typ = _validate_su_kind(feature_id)
+    dimensions = _negative_dimensions(payload, existing) if sj_typ == "negativ" else ()
     su_id = _nullable_int(str(payload.get("id") if payload.get("id") is not None else ""))
     if su_id is None:
         raise ValueError("SU ID is required.")
@@ -374,8 +398,8 @@ def _save_su(cur, feature_id: str, payload: dict, author_email: str, existing_id
         cur.execute(
             """
             INSERT INTO tab_sj_negativ
-                (id_negativ, negativ_typ, ident_niveau_cut, shape_plan, shape_sides, shape_bottom)
-            VALUES (%s, %s, %s, %s, %s, %s)
+                (id_negativ, negativ_typ, ident_niveau_cut, shape_plan, shape_sides, shape_bottom, length_m, width_m, depth_m)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
             """,
             (
                 su_id,
@@ -384,6 +408,7 @@ def _save_su(cur, feature_id: str, payload: dict, author_email: str, existing_id
                 _nullable_text(payload.get("shape_plan")),
                 _nullable_text(payload.get("shape_sides")),
                 _nullable_text(payload.get("shape_bottom")),
+                *dimensions,
             ),
         )
     else:
@@ -524,10 +549,10 @@ def update_su(terrain_db: str, feature_id: str, su_id: int):
             with conn.cursor() as cur:
                 if not _ensure_author_exists(cur, claims.get("email", "")):
                     return _json_error("Current mobile user is not available in project personalia.", 400)
-                existing = _load_su_detail(cur, su_id)
+                existing = _load_su_detail(cur, su_id, for_update=True)
                 if not existing or existing["kind"] != feature_id:
                     return _json_error("SU not found.", 404)
-                _save_su(cur, feature_id, payload, claims.get("email", ""), existing_id=su_id)
+                _save_su(cur, feature_id, payload, claims.get("email", ""), existing_id=su_id, existing=existing)
                 su = _load_su_detail(cur, su_id)
         return jsonify({"message": f'SU "{su_id}" was updated.', "su": su})
     except ValueError as e:
