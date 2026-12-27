@@ -9,6 +9,6 @@
     "de": { "label": "Deutsch", "locale": "de_DE", "icon": "flags/DE.png", "file": "catalogs/de.json" },
     "it": { "label": "Italiano", "locale": "it_IT", "icon": "flags/IT.png", "file": "catalogs/it.json" },
     "fr": { "label": "Français", "locale": "fr_FR", "icon": "flags/FR.png", "file": "catalogs/fr.json" },
-    "ua": { "label": "Українська", "locale": "ua_UA", "icon": "flags/UA.png", "file": "catalogs/ua.json" }
+    "uk": { "label": "Українська", "locale": "uk_UA", "icon": "flags/UA.png", "file": "catalogs/uk.json" }
   }
 }

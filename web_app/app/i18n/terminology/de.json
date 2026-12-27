@@ -56,16 +56,18 @@
   "boundary_visibility.non-distinctive": "Undeutlich",
   "boundary_visibility.hypotetical": "Hypothetisch",
 
-  "deposit_removed.excavator": "Mit dem Bagger",
+  "deposit_removed.excavator": "Bagger",
   "deposit_removed.not_removed": "Nicht abgetragen",
-  "deposit_removed.pick": "Mit der Spitzhacke",
-  "deposit_removed.shovel": "Mit der Schaufel",
-  "deposit_removed.spatula": "Mit dem Spachtel",
+  "deposit_removed.pick": "Spitzhacke",
+  "deposit_removed.shovel": "Schaufel",
+  "deposit_removed.spatula": "Spachtel",
 
   "negativ_typ.dig-out": "Eintiefung",
+  "negativ_typ.dig_out": "Eintiefung",
   "negativ_typ.imprint": "Abdruck",
   "shape_plan.rectangular": "Rechteckig",
   "shape_plan.circular": "Kreisförmig",
+  "shape_plan.round": "Kreisförmig",
   "shape_plan.oval": "Oval",
   "shape_plan.linear": "Linear",
   "shape_plan.irregular": "Unregelmäßig",
@@ -73,11 +75,16 @@
   "shape_sides.direct": "Gerade",
   "shape_sides.skew": "Schräg",
   "shape_sides.koncave": "Konkav",
+  "shape_sides.concave": "Konkav",
   "shape_sides.konvex": "Konvex",
+  "shape_sides.convex": "Konvex",
   "shape_sides.irregular": "Unregelmäßig",
   "shape_sides.unknown": "Unbekannt",
   "shape_bottom.flat": "Flach",
   "shape_bottom.round": "Gerundet",
+  "shape_bottom.rounded": "Gerundet",
+  "shape_bottom.concave": "Konkav",
+  "shape_bottom.pointy": "Spitz",
   "shape_bottom.skew": "V-förmig",
   "shape_bottom.irregular": "Unregelmäßig",
   "shape_bottom.unknown": "Unbekannt",
@@ -89,10 +96,10 @@
   "polygon_side.top": "Obere Begrenzung",
   "polygon_side.bottom": "Untere Begrenzung",
 
-  "section_type.standard": "Standardprofil",
-  "section_type.cumulative": "Kumulatives Profil",
-  "section_type.synthetic": "Synthetisches Profil",
-  "section_type.other": "Sonstiges Profil",
+  "section_type.standard": "Standard",
+  "section_type.cumulative": "Kumulativ",
+  "section_type.synthetic": "Synthetisch",
+  "section_type.other": "Sonstiges",
 
   "geopt_code.SU": "Grenze einer stratigraphischen Einheit",
   "geopt_code.FX": "Fester Referenzpunkt",
@@ -190,5 +197,5 @@
 
   "group_role.archeolog": "Archäologe",
   "group_role.documentator": "Grabungsdokumentator",
-  "group_role.analyst": "Analyst"
+  "group_role.analyst": "Analytiker"
 }
