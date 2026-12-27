@@ -18,7 +18,7 @@ ArcheoDB is intended to serve as the "central source of truth" regarding the fie
 
 <h2>Features</h2>
 
-* Online database cluster of primary field facts from archaeological research, web access or mobile application
+* Online database cluster of primary field facts from archaeological research, web access, mobile application, connector to Your prefered GIS/CAD app.
 * Comprehensive user administration (RBAC), database management (possibility to choose from multiple projects/databases), backup
 * Integrated map projection system and map portal, GIS/CAD integration (access to DB using your GIS/CAD environment)
 * Recording of research polygons, stratigraphic units, Harris matrix, sections, geodesy; complete management of image data (photos, photograms, sketches, drawings)
