@@ -36,6 +36,9 @@ from app.utils.decorators import require_selected_db, float_or_none
 from app.utils.admin import get_hmatrix_dirs
 
 from app.queries import (
+    STRUCTURE_GLOSSARIES,
+    list_structure_glossary_sql,
+    insert_structure_glossary_sql,
     count_sj_by_type,
     count_sj_by_type_all,
     count_objects,
@@ -1195,6 +1198,52 @@ def su_link_options():
     except Exception:
         logger.exception("Unable to load SU link options")
         return jsonify(error="Unable to load matching SUs."), 500
+    finally:
+        if conn is not None:
+            conn.close()
+
+
+@su_bp.route("/su/structure-glossaries", methods=["GET", "POST"])
+@require_selected_db
+def structure_glossaries():
+    field = value = None
+    if request.method == "POST":
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return jsonify(error="A JSON object is required."), 400
+        field = data.get("field")
+        if not isinstance(field, str) or field not in STRUCTURE_GLOSSARIES:
+            return jsonify(error="Unknown structure glossary."), 400
+        value = data.get("value")
+        if not isinstance(value, str) or not value.strip() or "\x00" in value:
+            return jsonify(error="Enter a glossary value."), 400
+        value = value.strip()
+        limit = STRUCTURE_GLOSSARIES[field][1]
+        if len(value) > limit:
+            return jsonify(error=f"Use at most {limit} characters."), 400
+
+    conn = None
+    try:
+        conn = get_terrain_connection(session["selected_db"])
+        with conn.cursor() as cur:
+            if request.method == "POST":
+                cur.execute(insert_structure_glossary_sql(field), (value,))
+                value = cur.fetchone()[0]
+                conn.commit()
+                response = jsonify(field=field, value=value)
+            else:
+                choices = {}
+                for key in STRUCTURE_GLOSSARIES:
+                    cur.execute(list_structure_glossary_sql(key))
+                    choices[key] = [row[0] for row in cur.fetchall()]
+                response = jsonify(choices=choices)
+        response.headers["Cache-Control"] = "no-store"
+        return response
+    except Exception:
+        if conn is not None:
+            conn.rollback()
+        logger.exception("Unable to access structure glossaries")
+        return jsonify(error="Unable to load or save structure glossary values."), 500
     finally:
         if conn is not None:
             conn.close()

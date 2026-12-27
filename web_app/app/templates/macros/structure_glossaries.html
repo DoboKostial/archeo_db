@@ -1,0 +1,17 @@
+{% macro structure_fields(prefix='', values={}) -%}
+  {% for field, label, limit in [('structure_typ', 'Structure type', 80), ('construction_typ', 'Construction type', 100), ('binder', 'Binder', 60), ('basic_material', 'Basic material', 60)] %}
+  <div class="mb-2">
+    <label class="form-label" for="{{ prefix }}{{ field }}">{{ label }}</label>
+    <div class="input-group flex-nowrap">
+      <select class="form-select" name="{{ field }}" id="{{ prefix }}{{ field }}"
+              data-structure-glossary="{{ field }}" style="min-width:0">
+        <option value="">-- choose --</option>
+        {% if values.get(field) %}<option value="{{ values[field] }}" selected>{{ values[field] }}</option>{% endif %}
+      </select>
+      <button type="button" class="btn btn-outline-secondary" data-define-structure="{{ prefix }}{{ field }}"
+              data-glossary-label="{{ label }}" data-glossary-limit="{{ limit }}">Define</button>
+    </div>
+    <div class="small text-danger" data-glossary-status="{{ prefix }}{{ field }}" role="status"></div>
+  </div>
+  {% endfor %}
+{%- endmacro %}

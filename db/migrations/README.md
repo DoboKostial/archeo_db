@@ -11,6 +11,32 @@ project. Updating the template only affects projects created afterwards.
 The project list used by web_app consists of databases whose names start with
 a digit; connection labels in QGIS may have different names.
 
+## Negative dimensions (2026-12-27)
+
+Before deploying the new web_app/mobile_api, run from the repository root:
+
+```bash
+sudo bash db/apply_negative_dimensions.sh --check
+sudo bash db/apply_negative_dimensions.sh
+```
+
+The helper scans every connectable database and applies
+`20261227_add_negative_dimensions.sql` only where `public.tab_sj_negativ` exists,
+including `terrain_db_template`. Auth databases and other databases without the
+table are skipped. Databases with connections disabled are not opened.
+It checks all targets before changing any database, rejects incompatible
+pre-existing column definitions, and verifies the result. `--check` changes no
+data. Repeated execution preserves existing dimensions and historical `NULL`s.
+
+When run as root, only `psql` runs as the postgres OS account; the invoking shell
+reads the migration. This avoids repository directory permissions blocking the
+SQL file. Normal libpq settings select the cluster. The migration file may also
+be placed beside the helper when copying them outside the repository.
+
+Each database is migrated transactionally, but the complete cluster run is not
+atomic. On an error, execution stops; earlier successful databases remain patched.
+Back up first. No services are restarted and no auth schema changes are made.
+
 ## Negative SU fills (2026-11-22)
 
 Before deploying the corresponding web_app and mobile_api versions, apply
@@ -113,3 +139,22 @@ affected data before running these conversions.
 New spatial geometry models discussed in this thread have not been implemented
 yet. Their future template changes must ship with migrations for existing
 databases using the same process.
+
+## Structure attribute glossaries
+
+Before deploying the web app, apply
+[`20261227_add_structure_glossaries.sql`](20261227_add_structure_glossaries.sql)
+to `terrain_db_template` and every existing terrain project, as `postgres`:
+
+```bash
+sudo -u postgres psql -X -v ON_ERROR_STOP=1 -d '01_Project' \
+  < db/migrations/20261227_add_structure_glossaries.sql
+```
+
+The four dictionaries (`gloss_structure_type`, `gloss_construction_type`,
+`gloss_binder`, `gloss_basic_material`) use `type_code`, `is_active`, `sort_order`.
+The migration is repeatable and copies existing nonblank structure attributes
+without changing their spelling or the original records. No default vocabulary
+is seeded. The web forms offer active entries; Define creates or reactivates a
+value. Existing inactive values remain visible when editing their SU. The text
+columns remain unchanged so older mobile clients and GIS writers stay compatible.

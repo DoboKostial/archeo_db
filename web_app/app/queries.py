@@ -1981,6 +1981,34 @@ def geopts_extent_4326_sql():
     """
 
 # -------------------------
+# Structure attribute glossaries
+# -------------------------
+
+STRUCTURE_GLOSSARIES = {
+    "structure_typ": ("gloss_structure_type", 80),
+    "construction_typ": ("gloss_construction_type", 100),
+    "binder": ("gloss_binder", 60),
+    "basic_material": ("gloss_basic_material", 60),
+}
+
+
+def list_structure_glossary_sql(field):
+    """Only fixed identifiers from STRUCTURE_GLOSSARIES may enter this SQL."""
+    table, _ = STRUCTURE_GLOSSARIES[field]
+    return f"SELECT type_code FROM public.{table} WHERE is_active IS TRUE ORDER BY sort_order, type_code;"
+
+
+def insert_structure_glossary_sql(field):
+    """Params: (type_code,). Defining an inactive entry reactivates it."""
+    table, _ = STRUCTURE_GLOSSARIES[field]
+    return f"""
+        INSERT INTO public.{table} (type_code) VALUES (%s)
+        ON CONFLICT (type_code) DO UPDATE SET is_active = true
+        RETURNING type_code;
+    """
+
+
+# -------------------------
 # Finds & Samples (glossaries + CRUD + linking)
 # -------------------------
 

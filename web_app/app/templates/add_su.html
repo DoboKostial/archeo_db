@@ -4,6 +4,7 @@
 {% from "macros/list_table.html" import column_header as su_column_header, items_modal %}
 {% from 'macros/su_links.html' import link_picker %}
 {% from 'macros/negative_shapes.html' import shape_picker %}
+{% from 'macros/structure_glossaries.html' import structure_fields %}
 
 {% macro su_doc_link(kind, value) -%}
   {%- if kind == "photos" -%}
@@ -388,22 +389,7 @@
 
             <!-- Structure fields -->
             <div id="structure_fields" class="sj-type-block">
-              <div class="mb-2">
-                <label class="form-label">Structure type</label>
-                <input type="text" class="form-control" name="structure_typ" value="{{ form_data.structure_typ if form_data else '' }}">
-              </div>
-              <div class="mb-2">
-                <label class="form-label">Construction type</label>
-                <input type="text" class="form-control" name="construction_typ" value="{{ form_data.construction_typ if form_data else '' }}">
-              </div>
-              <div class="mb-2">
-                <label class="form-label">Binder</label>
-                <input type="text" class="form-control" name="binder" value="{{ form_data.binder if form_data else '' }}">
-              </div>
-              <div class="mb-2">
-                <label class="form-label">Basic material</label>
-                <input type="text" class="form-control" name="basic_material" value="{{ form_data.basic_material if form_data else '' }}">
-              </div>
+              {{ structure_fields(values=form_data or {}) }}
               <div class="row g-2">
                 <div class="col-md-4">
                   <label class="form-label">Length (m)</label>

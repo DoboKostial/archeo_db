@@ -256,7 +256,14 @@
     function setValue(id, value) {
       const el = qs(id);
       if (!el) return;
-      el.value = value ?? "";
+      if (el.dataset.structureGlossary && window.ArcheoStructureGlossaries) {
+        window.ArcheoStructureGlossaries.setValue(el, value);
+      } else {
+        if (el.dataset.structureGlossary && value && !Array.from(el.options).some(option => option.value === value)) {
+          el.add(new Option(value, value));
+        }
+        el.value = value ?? "";
+      }
       el.dispatchEvent(new Event("change", { bubbles: true }));
     }
 

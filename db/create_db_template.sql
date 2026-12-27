@@ -128,6 +128,32 @@ CREATE TABLE gloss_personalia (
 );
 
 -- -------------------------
+-- Structure attributes: user-defined vocabulary (original values remain text).
+-- -------------------------
+CREATE TABLE gloss_structure_type (
+  type_code varchar(80) PRIMARY KEY,
+  is_active boolean NOT NULL DEFAULT true,
+  sort_order int NOT NULL DEFAULT 100
+);
+CREATE TABLE gloss_construction_type (
+  type_code varchar(100) PRIMARY KEY,
+  is_active boolean NOT NULL DEFAULT true,
+  sort_order int NOT NULL DEFAULT 100
+);
+CREATE TABLE gloss_binder (
+  type_code varchar(60) PRIMARY KEY,
+  is_active boolean NOT NULL DEFAULT true,
+  sort_order int NOT NULL DEFAULT 100
+);
+CREATE TABLE gloss_basic_material (
+  type_code varchar(60) PRIMARY KEY,
+  is_active boolean NOT NULL DEFAULT true,
+  sort_order int NOT NULL DEFAULT 100
+);
+GRANT SELECT ON gloss_structure_type, gloss_construction_type,
+  gloss_binder, gloss_basic_material TO gis_ro, gis_rw;
+
+-- -------------------------
 -- Finds: glossary of find types
 -- -------------------------
 CREATE TABLE IF NOT EXISTS gloss_find_type (

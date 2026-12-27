@@ -1,4 +1,5 @@
 {% from 'macros/su_links.html' import link_picker %}
+{% from 'macros/structure_glossaries.html' import structure_fields %}
 <div class="modal fade" id="editSuModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-xl modal-dialog-scrollable">
     <form method="post" action="{{ url_for('su.edit_su') }}" class="modal-content">
@@ -208,22 +209,7 @@
               </div>
 
               <div id="edit_structure_fields" class="edit-sj-type-block">
-                <div class="mb-2">
-                  <label class="form-label">Structure type</label>
-                  <input type="text" class="form-control" name="structure_typ" id="edit_structure_typ">
-                </div>
-                <div class="mb-2">
-                  <label class="form-label">Construction type</label>
-                  <input type="text" class="form-control" name="construction_typ" id="edit_construction_typ">
-                </div>
-                <div class="mb-2">
-                  <label class="form-label">Binder</label>
-                  <input type="text" class="form-control" name="binder" id="edit_binder">
-                </div>
-                <div class="mb-2">
-                  <label class="form-label">Basic material</label>
-                  <input type="text" class="form-control" name="basic_material" id="edit_basic_material">
-                </div>
+                {{ structure_fields(prefix='edit_') }}
                 <div class="row g-2">
                   <div class="col-md-4">
                     <label class="form-label">Length</label>
