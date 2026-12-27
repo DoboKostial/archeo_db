@@ -1,11 +1,10 @@
 {
-  "common.reports": "Rapports : à droite, choisissez la langue du rapport.",
+  "common.reports": "Rapports",
   "common.language": "Langue",
   "common.generate_pdf": "Générer le PDF",
   "common.generated_on": "Généré le",
   "common.database": "Base de données",
   "common.user": "Utilisateur",
-
   "header.sj_list.title": "Liste des unités stratigraphiques",
   "header.action": "Action",
   "header.database": "Base de données",
@@ -58,7 +57,6 @@
   "field.structure.length_m": "Structure – longueur (m)",
   "field.structure.width_m": "Structure – largeur (m)",
   "field.structure.height_m": "Structure – hauteur (m)",
-
   "header.polygon_list.title": "Liste des polygones",
   "report.polygon_cards.title": "Rapport des polygones",
   "report.polygon_cards.description": "1 polygone = 1 page A4 (liens vers points géodésiques et documentation)",
@@ -79,7 +77,6 @@
   "field.polygon.bindings_bottom": "Liens BOTTOM (points)",
   "field.polygon.sj_links": "Unités stratigraphiques",
   "field.polygon.sj_count": "Nombre d’unités stratigraphiques",
-
   "header.objects_list.title": "Liste des objets",
   "report.objects_cards.title": "Rapport des objets",
   "report.objects_cards.description": "1 objet = 1 page A4 (unités stratigraphiques regroupées sous l’objet)",
@@ -99,7 +96,6 @@
   "section.object.media": "Documentation graphique",
   "common.no_image": "Aucune image",
   "common.via_sj": "via unité stratigraphique",
-
   "header.sections_list.title": "Liste des coupes",
   "report.sections_cards.title": "Rapport des coupes",
   "report.sections_cards.description": "1 coupe = 1 page A4",
@@ -111,7 +107,6 @@
   "field.section.sj_nr": "Nombre d’unités stratigraphiques coupées par la coupe",
   "field.section.sj_list": "Unités stratigraphiques",
   "section.section.media": "Documentation graphique",
-
   "report.finds_table.title": "Trouvailles",
   "report.finds_table.description": "Catalogue d’acquisitions avec aperçus de la documentation graphique",
   "field.find.id": "Trouvaille",
@@ -122,7 +117,6 @@
   "field.find.polygon": "Polygone",
   "field.find.geopt": "Point",
   "field.find.description": "Description",
-
   "report.samples_table.title": "Échantillons",
   "report.samples_table.description": "Liste des échantillons",
   "field.sample.id": "Échantillon",
@@ -131,7 +125,6 @@
   "field.sample.polygon": "Polygone",
   "field.sample.geopt": "Point",
   "field.sample.description": "Description",
-
   "report.geopts_table.title": "Points géodésiques",
   "report.geopts_table.description": "Export tabulaire de tab_geopts",
   "field.geopts.srid": "SRID/EPSG",
@@ -142,7 +135,6 @@
   "field.geopt.h": "h",
   "field.geopt.code": "code",
   "field.geopt.notes": "note",
-
   "report.photos_table.title": "Documentation photographique",
   "report.photos_table.description": "Rapport tabulaire avec aperçus et liens",
   "field.photo.thumb": "Aperçu",
@@ -157,7 +149,6 @@
   "field.photo.links_find": "Trouvailles",
   "field.photo.links_sample": "Échantillons",
   "field.photo.file_size": "Taille du fichier",
-
   "report.photograms_table.title": "Rapport des photogrammes",
   "report.photograms_table.description": "Rapport tabulaire avec aperçus et détails",
   "field.photogram.thumb": "Aperçu",
@@ -173,7 +164,6 @@
   "field.photogram.links_section": "Coupes",
   "field.photogram.links_polygon": "Polygones",
   "field.photogram.geopt_ranges": "Plage des points de mesure",
-
   "report.drawings_table.title": "Liste des dessins",
   "report.drawings_table.description": "Rapport tabulaire avec aperçus",
   "field.drawing.thumb": "Aperçu",
@@ -184,7 +174,6 @@
   "field.drawing.notes": "Notes",
   "field.drawing.links_sj": "Unités stratigraphiques",
   "field.drawing.links_section": "Coupes",
-
   "report.sketches_table.title": "Liste des croquis",
   "report.sketches_table.description": "Aperçu tabulaire avec aperçus",
   "field.sketch.thumb": "Aperçu",

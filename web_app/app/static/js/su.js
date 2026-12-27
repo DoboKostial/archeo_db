@@ -92,7 +92,8 @@
         const active = selectedButton();
         const swatch = active?.style.getPropertyValue("--swatch") || "#efe9dc";
         current.style.setProperty("--selected-swatch", swatch);
-        toggle.title = input.value.trim() ? `Color: ${input.value.trim()}` : "Choose color";
+        const color = window.ArcheoI18n.term("deposit_color", input.value.trim());
+        toggle.title = color ? window.ArcheoI18n.t("su.color_value", { color }) : window.ArcheoI18n.t("su.color_choose");
       }
 
       toggle.addEventListener("click", (event) => {

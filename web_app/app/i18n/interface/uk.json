@@ -1,11 +1,10 @@
 {
-  "common.reports": "Звіти: праворуч оберіть мову звіту.",
+  "common.reports": "Звіти",
   "common.language": "Мова",
   "common.generate_pdf": "Згенерувати PDF",
   "common.generated_on": "Згенеровано",
   "common.database": "База даних",
   "common.user": "Користувач",
-
   "header.sj_list.title": "Список стратиграфічних одиниць",
   "header.action": "Дія",
   "header.database": "База даних",
@@ -58,7 +57,6 @@
   "field.structure.length_m": "Структура – довжина (м)",
   "field.structure.width_m": "Структура – ширина (м)",
   "field.structure.height_m": "Структура – висота (м)",
-
   "header.polygon_list.title": "Список полігонів",
   "report.polygon_cards.title": "Звіт полігонів",
   "report.polygon_cards.description": "1 полігон = 1 сторінка A4 (зв’язки з геодезичними точками та документацією)",
@@ -79,7 +77,6 @@
   "field.polygon.bindings_bottom": "Зв’язки BOTTOM (точки)",
   "field.polygon.sj_links": "Стратиграфічні одиниці",
   "field.polygon.sj_count": "Кількість стратиграфічних одиниць",
-
   "header.objects_list.title": "Список об’єктів",
   "report.objects_cards.title": "Звіт об’єктів",
   "report.objects_cards.description": "1 об’єкт = 1 сторінка A4 (стратиграфічні одиниці згруповані під об’єктом)",
@@ -99,7 +96,6 @@
   "section.object.media": "Графічна документація",
   "common.no_image": "Немає зображення",
   "common.via_sj": "через стратиграфічну одиницю",
-
   "header.sections_list.title": "Список розрізів",
   "report.sections_cards.title": "Звіт розрізів",
   "report.sections_cards.description": "1 розріз = 1 сторінка A4",
@@ -111,7 +107,6 @@
   "field.section.sj_nr": "Кількість стратиграфічних одиниць, перетнутих розрізом",
   "field.section.sj_list": "Стратиграфічні одиниці",
   "section.section.media": "Графічна документація",
-
   "report.finds_table.title": "Знахідки",
   "report.finds_table.description": "Приростний каталог з попередніми переглядами графічної документації",
   "field.find.id": "Знахідка",
@@ -122,7 +117,6 @@
   "field.find.polygon": "Полігон",
   "field.find.geopt": "Точка",
   "field.find.description": "Опис",
-
   "report.samples_table.title": "Зразки",
   "report.samples_table.description": "Список зразків",
   "field.sample.id": "Зразок",
@@ -131,7 +125,6 @@
   "field.sample.polygon": "Полігон",
   "field.sample.geopt": "Точка",
   "field.sample.description": "Опис",
-
   "report.geopts_table.title": "Геодезичні точки",
   "report.geopts_table.description": "Табличний експорт tab_geopts",
   "field.geopts.srid": "SRID/EPSG",
@@ -142,7 +135,6 @@
   "field.geopt.h": "h",
   "field.geopt.code": "код",
   "field.geopt.notes": "примітка",
-
   "report.photos_table.title": "Фотодокументація",
   "report.photos_table.description": "Табличний звіт з попередніми переглядами та зв’язками",
   "field.photo.thumb": "Попередній перегляд",
@@ -157,7 +149,6 @@
   "field.photo.links_find": "Знахідки",
   "field.photo.links_sample": "Зразки",
   "field.photo.file_size": "Розмір файлу",
-
   "report.photograms_table.title": "Звіт фотограм",
   "report.photograms_table.description": "Табличний звіт з попередніми переглядами та деталями",
   "field.photogram.thumb": "Попередній перегляд",
@@ -173,7 +164,6 @@
   "field.photogram.links_section": "Розрізи",
   "field.photogram.links_polygon": "Полігони",
   "field.photogram.geopt_ranges": "Діапазон вимірювальних точок",
-
   "report.drawings_table.title": "Список креслень",
   "report.drawings_table.description": "Табличний звіт з попередніми переглядами",
   "field.drawing.thumb": "Попередній перегляд",
@@ -184,7 +174,6 @@
   "field.drawing.notes": "Примітки",
   "field.drawing.links_sj": "Стратиграфічні одиниці",
   "field.drawing.links_section": "Розрізи",
-
   "report.sketches_table.title": "Список ескізів",
   "report.sketches_table.description": "Табличний огляд з попередніми переглядами",
   "field.sketch.thumb": "Попередній перегляд",

@@ -1,0 +1,25 @@
+{
+  "default_lang": "en",
+  "languages": {
+    "en": { "label": "English", "locale": "en_US", "flag": "flags/GB.png" },
+    "cs": { "label": "Čeština", "locale": "cs_CZ", "flag": "flags/CZ.png" },
+    "sk": { "label": "Slovenčina", "locale": "sk_SK", "flag": "flags/SK.png" },
+    "sl": { "label": "Slovenščina", "locale": "sl_SI", "flag": "flags/SI.png" },
+    "de": { "label": "Deutsch", "locale": "de_DE", "flag": "flags/DE.png" },
+    "pl": { "label": "Polski", "locale": "pl_PL", "flag": "flags/PL.png" },
+    "ru": { "label": "Русский", "locale": "ru_RU", "flag": "flags/RU.png" },
+    "hu": { "label": "Magyar", "locale": "hu_HU", "flag": "flags/HU.png" },
+    "it": { "label": "Italiano", "locale": "it_IT", "flag": "flags/IT.png" },
+    "es": { "label": "Español", "locale": "es_ES", "flag": "flags/ES.png" },
+    "fr": { "label": "Français", "locale": "fr_FR", "flag": "flags/FR.png" },
+    "tr": { "label": "Türkçe", "locale": "tr_TR", "flag": "flags/TR.png" },
+    "uk": { "label": "Українська", "locale": "uk_UA", "flag": "flags/UA.png" },
+    "lt": { "label": "Lietuvių", "locale": "lt_LT", "flag": "flags/LT.png" },
+    "lv": { "label": "Latviešu", "locale": "lv_LV", "flag": "flags/LV.png" },
+    "sr": { "label": "Српски", "locale": "sr_RS", "flag": "flags/RS.png" },
+    "th": { "label": "ไทย", "locale": "th_TH", "flag": "flags/TH.png" },
+    "el": { "label": "Ελληνικά", "locale": "el_GR", "flag": "flags/GR.png" },
+    "he": { "label": "עברית", "locale": "he_IL", "flag": "flags/IL.png", "direction": "rtl" },
+    "bg": { "label": "Български", "locale": "bg_BG", "flag": "flags/BG.png" }
+  }
+}

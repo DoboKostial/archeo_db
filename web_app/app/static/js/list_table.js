@@ -36,14 +36,14 @@ window.ArcheoDBInitListTable = function (prefix) {
     label: header.querySelector('.polygon-column-title').textContent.trim()
   }));
   const normalize = value => value.toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
-  const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+  const collator = new Intl.Collator(document.documentElement.lang || undefined, { numeric: true, sensitivity: 'base' });
   const items = rows.map((row, index) => {
     const values = {};
     const search = {};
     columns.forEach(column => {
       const cell = row.cells[column.header.cellIndex];
-      values[column.key] = (cell.dataset.searchValue ?? cell.textContent).trim();
-      search[column.key] = normalize(values[column.key]);
+      values[column.key] = (cell.dataset.sortValue ?? cell.dataset.searchValue ?? cell.textContent).trim();
+      search[column.key] = normalize(cell.dataset.searchValue ?? values[column.key]);
     });
     return { row, index, values, search };
   });

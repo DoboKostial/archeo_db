@@ -1,11 +1,10 @@
 {
-  "common.reports": "Reporty: vpravo zvoľte jazyk reportu.",
+  "common.reports": "Reporty",
   "common.language": "Jazyk",
   "common.generate_pdf": "Vygenerovať PDF",
   "common.generated_on": "Vygenerované",
   "common.database": "Databáza",
   "common.user": "Používateľ",
-
   "header.sj_list.title": "Zoznam strat. jednotiek",
   "header.action": "Akcia",
   "header.database": "Databáza",
@@ -58,7 +57,6 @@
   "field.structure.length_m": "Štruktúra – dĺžka (m)",
   "field.structure.width_m": "Štruktúra – šírka (m)",
   "field.structure.height_m": "Štruktúra – výška (m)",
-
   "header.polygon_list.title": "Zoznam polygónov",
   "report.polygon_cards.title": "Report polygónov",
   "report.polygon_cards.description": "1 polygón = 1 strana A4 (väzby na geodetické body a dokumentáciu)",
@@ -79,7 +77,6 @@
   "field.polygon.bindings_bottom": "Väzby BOTTOM (pts)",
   "field.polygon.sj_links": "SJ",
   "field.polygon.sj_count": "Počet SJ",
-
   "header.objects_list.title": "Zoznam objektov",
   "report.objects_cards.title": "Report objektov",
   "report.objects_cards.description": "1 objekt = 1 strana A4 (SJ zoskupené pod objekt)",
@@ -99,7 +96,6 @@
   "section.object.media": "Grafická dokumentácia",
   "common.no_image": "Bez obrázka",
   "common.via_sj": "cez SJ",
-
   "header.sections_list.title": "Zoznam rezov",
   "report.sections_cards.title": "Report rezov",
   "report.sections_cards.description": "1 rez = 1 strana A4",
@@ -111,7 +107,6 @@
   "field.section.sj_nr": "Počet SJ pretínaných rezom",
   "field.section.sj_list": "SJ",
   "section.section.media": "Grafická dokumentácia",
-
   "report.finds_table.title": "Nálezy",
   "report.finds_table.description": "Prírastkový katalóg s náhǎdmi graf. dokumentácie",
   "field.find.id": "Nález",
@@ -122,7 +117,6 @@
   "field.find.polygon": "Polygon",
   "field.find.geopt": "Bod",
   "field.find.description": "Opis",
-
   "report.samples_table.title": "Vzorky",
   "report.samples_table.description": "Zoznam vzoriek",
   "field.sample.id": "Vzorka",
@@ -131,7 +125,6 @@
   "field.sample.polygon": "Polygon",
   "field.sample.geopt": "Bod",
   "field.sample.description": "Opis",
-
   "report.geopts_table.title": "Geodetické body",
   "report.geopts_table.description": "Tabuľkový export tab_geopts",
   "field.geopts.srid": "SRID/EPSG",
@@ -142,7 +135,6 @@
   "field.geopt.h": "h",
   "field.geopt.code": "kód",
   "field.geopt.notes": "poznámka",
-
   "report.photos_table.title": "Fotodokumentácia",
   "report.photos_table.description": "Tabuľkový report s náhľadmi a väzbami",
   "field.photo.thumb": "Náhľad",
@@ -157,7 +149,6 @@
   "field.photo.links_find": "Nálezy",
   "field.photo.links_sample": "Vzorky",
   "field.photo.file_size": "Veľkosť súboru",
-
   "report.photograms_table.title": "Report fotogramov",
   "report.photograms_table.description": "Tabuľkový report s náhľadmi a detailmi",
   "field.photogram.thumb": "Náhľad",
@@ -173,7 +164,6 @@
   "field.photogram.links_section": "Rezy",
   "field.photogram.links_polygon": "Polygóny",
   "field.photogram.geopt_ranges": "Rozsah vl. bodov",
-
   "report.drawings_table.title": "Zoznam výkresov",
   "report.drawings_table.description": "Tabuľkový report s náhľadmi",
   "field.drawing.thumb": "Náhľad",
@@ -184,7 +174,6 @@
   "field.drawing.notes": "Poznámky",
   "field.drawing.links_sj": "SJ",
   "field.drawing.links_section": "Rezy",
-
   "report.sketches_table.title": "Zoznam skíc",
   "report.sketches_table.description": "Tabuľkový prehľad s náhľadmi",
   "field.sketch.thumb": "Náhľad",

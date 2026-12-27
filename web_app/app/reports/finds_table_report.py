@@ -161,7 +161,7 @@ def generate_finds_table_pdf(ctx: ReportContext, payload: dict) -> bytes:
 
         data.append([
             Paragraph(_v(f.get("id_find")), CELL),
-            Paragraph(_v(f.get("ref_find_type")), CELL),
+            Paragraph(ctx.term("find_type", f.get("ref_find_type")), CELL),
             Paragraph(_v(f.get("ref_sj")), CELL),
             Paragraph(_v(f.get("count")), CELL),
             Paragraph(_v(f.get("box")), CELL),

@@ -7,32 +7,7 @@
   You are working with database <strong>{{ selected_db }}</strong>.
 </div>
 
-<div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-  <h4 class="mb-0">{{ t("common.reports") }}</h4>
-
-  <div class="d-flex align-items-center gap-2">
-    <span class="text-muted small">{{ t("common.language") }}:</span>
-
-    {% for l in languages %}
-      <a class="lang-pill"
-         href="{{ url_for('reports.reports', lang=l.code) }}"
-         title="{{ l.label }}"
-         aria-label="{{ l.label }}">
-
-        {# icon is a static path like "flags/cz.png" #}
-        {% if l.icon and ('/' in l.icon) %}
-          <img src="{{ url_for('static', filename=l.icon) }}"
-               class="lang-flag {% if l.code == lang %}active{% endif %}"
-               alt="{{ l.label }}">
-        {% else %}
-          <span class="lang-fallback {% if l.code == lang %}active{% endif %}">
-            {{ l.icon if l.icon else l.code|upper }}
-          </span>
-        {% endif %}
-      </a>
-    {% endfor %}
-  </div>
-</div>
+<h4 class="mb-3">{{ t("common.reports") }}</h4>
 
 {% if reports|length == 0 %}
   <div class="alert alert-secondary">
@@ -54,7 +29,7 @@
             {# PDF #}
             {% if "pdf" in r.formats %}
               <form method="POST"
-                    action="{{ url_for('reports.generate_report', report_id=r.id, lang=lang) }}"
+                    action="{{ url_for('reports.generate_report', report_id=r.id) }}"
                     class="mt-auto">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit" class="btn btn-sm btn-success w-100">
@@ -68,7 +43,7 @@
               <div class="d-grid gap-2 mt-2">
                 {% if "xlsx" in r.formats %}
                   <form method="POST"
-                        action="{{ url_for('reports.export_excel', export_id=r.id, lang=lang) }}">
+                        action="{{ url_for('reports.export_excel', export_id=r.id) }}">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button type="submit" class="btn btn-sm btn-outline-success w-100">
                       {{ t("common.export_excel") }}
@@ -78,7 +53,7 @@
 
                 {% if "sql" in r.formats %}
                   <form method="POST"
-                        action="{{ url_for('reports.export_sql', export_id=r.id, lang=lang) }}">
+                        action="{{ url_for('reports.export_sql', export_id=r.id) }}">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button type="submit" class="btn btn-sm btn-outline-secondary w-100">
                       {{ t("common.export_sql") }}

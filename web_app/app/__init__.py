@@ -8,6 +8,7 @@ from config import Config
 from app.database import get_auth_connection
 from app.logger import logger
 from app.extensions import csrf
+from app.i18n.web import javascript_catalogs, language_context, term, ui_t
 from app.queries import get_user_access_state
 from app.reports.service import init_report_generators
 from app.utils.tokens import (
@@ -26,6 +27,9 @@ def create_app():
 
     # init CSRF protection
     csrf.init_app(app)
+    app.config.setdefault("DEFAULT_LANGUAGE", "en")
+    app.jinja_env.globals.update(ui_t=ui_t, term=term, javascript_catalogs=javascript_catalogs)
+    app.context_processor(language_context)
     # generator for reports
     init_report_generators()
 
@@ -52,7 +56,7 @@ def create_app():
     app.register_blueprint(spatial_bp)
 
 
-    PUBLIC_ENDPOINTS = {"auth.login", "auth.forgot_password"}
+    PUBLIC_ENDPOINTS = {"auth.login", "auth.forgot_password", "auth.set_language"}
     READ_ONLY_POST_ENDPOINTS = {
         "main.select_db",
         "auth.profile",

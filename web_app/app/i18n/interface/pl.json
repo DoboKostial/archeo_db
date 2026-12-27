@@ -1,11 +1,10 @@
 {
-  "common.reports": "Raporty: po prawej wybierz język raportu.",
+  "common.reports": "Raporty",
   "common.language": "Język",
   "common.generate_pdf": "Wygeneruj PDF",
   "common.generated_on": "Wygenerowano",
   "common.database": "Baza danych",
   "common.user": "Użytkownik",
-
   "header.sj_list.title": "Lista jednostek stratygraficznych",
   "header.action": "Akcja",
   "header.database": "Baza danych",
@@ -58,7 +57,6 @@
   "field.structure.length_m": "Struktura – długość (m)",
   "field.structure.width_m": "Struktura – szerokość (m)",
   "field.structure.height_m": "Struktura – wysokość (m)",
-
   "header.polygon_list.title": "Lista poligonów",
   "report.polygon_cards.title": "Raport poligonów",
   "report.polygon_cards.description": "1 poligon = 1 strona A4 (powiązania z punktami geodezyjnymi i dokumentacją)",
@@ -79,7 +77,6 @@
   "field.polygon.bindings_bottom": "Powiązania BOTTOM (punkty)",
   "field.polygon.sj_links": "Jednostki stratygraficzne",
   "field.polygon.sj_count": "Liczba jednostek stratygraficznych",
-
   "header.objects_list.title": "Lista obiektów",
   "report.objects_cards.title": "Raport obiektów",
   "report.objects_cards.description": "1 obiekt = 1 strona A4 (jednostki stratygraficzne zgrupowane pod obiektem)",
@@ -99,7 +96,6 @@
   "section.object.media": "Dokumentacja graficzna",
   "common.no_image": "Brak obrazu",
   "common.via_sj": "przez jednostkę stratygraficzną",
-
   "header.sections_list.title": "Lista przekrojów",
   "report.sections_cards.title": "Raport przekrojów",
   "report.sections_cards.description": "1 przekrój = 1 strona A4",
@@ -111,7 +107,6 @@
   "field.section.sj_nr": "Liczba jednostek stratygraficznych przecinanych przez przekrój",
   "field.section.sj_list": "Jednostki stratygraficzne",
   "section.section.media": "Dokumentacja graficzna",
-
   "report.finds_table.title": "Znaleziska",
   "report.finds_table.description": "Katalog przyrostowy z podglądami dokumentacji graficznej",
   "field.find.id": "Znalezisko",
@@ -122,7 +117,6 @@
   "field.find.polygon": "Poligon",
   "field.find.geopt": "Punkt",
   "field.find.description": "Opis",
-
   "report.samples_table.title": "Próbki",
   "report.samples_table.description": "Lista próbek",
   "field.sample.id": "Próbka",
@@ -131,7 +125,6 @@
   "field.sample.polygon": "Poligon",
   "field.sample.geopt": "Punkt",
   "field.sample.description": "Opis",
-
   "report.geopts_table.title": "Punkty geodezyjne",
   "report.geopts_table.description": "Eksport tabelaryczny tab_geopts",
   "field.geopts.srid": "SRID/EPSG",
@@ -142,7 +135,6 @@
   "field.geopt.h": "h",
   "field.geopt.code": "kod",
   "field.geopt.notes": "uwaga",
-
   "report.photos_table.title": "Dokumentacja fotograficzna",
   "report.photos_table.description": "Raport tabelaryczny z podglądami i powiązaniami",
   "field.photo.thumb": "Podgląd",
@@ -157,7 +149,6 @@
   "field.photo.links_find": "Znaleziska",
   "field.photo.links_sample": "Próbki",
   "field.photo.file_size": "Rozmiar pliku",
-
   "report.photograms_table.title": "Raport fotogramów",
   "report.photograms_table.description": "Raport tabelaryczny z podglądami i szczegółami",
   "field.photogram.thumb": "Podgląd",
@@ -173,7 +164,6 @@
   "field.photogram.links_section": "Przekroje",
   "field.photogram.links_polygon": "Poligony",
   "field.photogram.geopt_ranges": "Zakres pkt. pomiarowych",
-
   "report.drawings_table.title": "Lista rysunków",
   "report.drawings_table.description": "Raport tabelaryczny z podglądami",
   "field.drawing.thumb": "Podgląd",
@@ -184,7 +174,6 @@
   "field.drawing.notes": "Uwagi",
   "field.drawing.links_sj": "Jednostki stratygraficzne",
   "field.drawing.links_section": "Przekroje",
-
   "report.sketches_table.title": "Lista szkiców",
   "report.sketches_table.description": "Zestawienie tabelaryczne z podglądami",
   "field.sketch.thumb": "Podgląd",

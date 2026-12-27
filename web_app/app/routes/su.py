@@ -1190,8 +1190,12 @@ def su_link_options():
                 exclude_id, f"%{query}%", query, f"{query}%",
             ))
             rows = cur.fetchall()
-        results = [{"id": row[0], "text": f"SU {row[0]} ({row[1]})"
-                    + (f" - {row[2]}" if row[2] else "")} for row in rows[:20]]
+        results = [{
+            "id": row[0],
+            "type": row[1],
+            "description": row[2],
+            "text": f"SU {row[0]} ({row[1]})" + (f" - {row[2]}" if row[2] else ""),
+        } for row in rows[:20]]
         response = jsonify(results=results, more=len(rows) > 20)
         response.headers["Cache-Control"] = "no-store"
         return response

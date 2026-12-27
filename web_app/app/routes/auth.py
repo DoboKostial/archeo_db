@@ -10,6 +10,7 @@ from flask import Blueprint, current_app, request, render_template, jsonify, red
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from app.logger import logger
+from app.i18n.web import LANGUAGE_COOKIE, translator, ui_t
 from app.database import get_auth_connection
 from app.queries import (
     is_user_enabled,
@@ -143,6 +144,20 @@ def _consume_reset_token(token: str, new_password: str):
         conn.close()
 
 
+@auth_bp.post("/language")
+def set_language():
+    lang = request.form.get("language", "")
+    if lang not in translator.get_language_specs():
+        return ui_t("common.invalid_language"), 400
+    response = make_response(redirect(_safe_next_url(request.form.get("return_to")) or url_for("auth.login")))
+    response.set_cookie(
+        LANGUAGE_COOKIE, lang, max_age=365 * 24 * 60 * 60,
+        httponly=True, secure=bool(current_app.config.get("SESSION_COOKIE_SECURE", True)),
+        samesite="Lax",
+    )
+    return response
+
+
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "GET":
@@ -160,16 +175,16 @@ def login():
     if not email or not password:
         logger.warning("Login failed: missing email or password")
         if request.is_json:
-            return jsonify({"error": "Missing email or password."}), 400
-        flash("Missing email or password.", "danger")
+            return jsonify({"error": ui_t("auth.missing_credentials")}), 400
+        flash(ui_t("auth.missing_credentials"), "danger")
         return redirect(url_for("auth.login"))
 
     rate_identity = f"{request.remote_addr or 'unknown'}:{email.casefold()}"
     if _rate_limited("login", rate_identity, limit=10, window_seconds=15 * 60):
         logger.warning(f"Login rate limit reached for: {email}")
         if request.is_json:
-            return jsonify({"error": "Too many login attempts. Please try again later."}), 429
-        flash("Too many login attempts. Please try again later.", "danger")
+            return jsonify({"error": ui_t("auth.rate_limit")}), 429
+        flash(ui_t("auth.rate_limit"), "danger")
         return redirect(url_for("auth.login"))
 
     logger.info(f"Login attempt: {email}")
@@ -183,8 +198,8 @@ def login():
         if enabled is False:
             logger.warning(f"Login denied, account disabled for: {email}")
             if request.is_json:
-                return jsonify({"error": "Your account is inactive. Please contact administrator."}), 403
-            flash("Your account is inactive. Please contact administrator.", "danger")
+                return jsonify({"error": ui_t("auth.inactive")}), 403
+            flash(ui_t("auth.inactive"), "danger")
             return redirect(url_for("auth.login"))
 
         # password check
@@ -192,8 +207,8 @@ def login():
         if not (password_hash and check_password_hash(password_hash, password)):
             logger.warning(f"Invalid credentials for: {email}")
             if request.is_json:
-                return jsonify({"error": "Invalid credentials."}), 403
-            flash("Invalid credentials.", "danger")
+                return jsonify({"error": ui_t("auth.invalid_credentials")}), 403
+            flash(ui_t("auth.invalid_credentials"), "danger")
             return redirect(url_for("auth.login"))
 
         # load user name + role once, embed into JWT
@@ -241,8 +256,8 @@ def login():
     except Exception as e:
         logger.error(f"Error during login verification for {email}: {e}")
         if request.is_json:
-            return jsonify({"error": "Server fault"}), 500
-        flash("Internal server error during login.", "danger")
+            return jsonify({"error": ui_t("auth.server_fault")}), 500
+        flash(ui_t("auth.server_error"), "danger")
         return redirect(url_for("auth.login"))
 
     finally:

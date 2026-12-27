@@ -16,8 +16,8 @@
       const values = [...(choices[select.dataset.structureGlossary] || [])];
       // Older clients and inactive dictionary entries must not erase saved text.
       if (value && !values.includes(value)) values.push(value);
-      select.replaceChildren(new Option("-- choose --", ""));
-      values.forEach(item => select.add(new Option(item, item)));
+      select.replaceChildren(new Option(window.ArcheoI18n.t("common.choose"), ""));
+      values.forEach(item => select.add(new Option(window.ArcheoI18n.term(select.dataset.structureGlossary, item), item)));
       select.value = value || "";
     }
     window.ArcheoStructureGlossaries = { setValue: (select, value) => render(select, value ?? "") };

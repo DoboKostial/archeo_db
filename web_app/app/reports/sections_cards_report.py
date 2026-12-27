@@ -160,7 +160,7 @@ def _page_header(ctx: ReportContext) -> Table:
 def _section1_orange(ctx: ReportContext, s: Dict[str, Any]) -> Table:
     row1 = Table([[
         Paragraph(ctx.t("field.section.id"), LABEL), Paragraph(_v(s.get("id_section")), VALUE),
-        Paragraph(ctx.t("field.section.type"), LABEL), Paragraph(_v(s.get("section_type")) or "—", VALUE),
+        Paragraph(ctx.t("field.section.type"), LABEL), Paragraph(ctx.term("section_type", s.get("section_type")) or "—", VALUE),
     ]], colWidths=[22*mm, 24*mm, 22*mm, 122*mm])
 
     row2 = Table([[

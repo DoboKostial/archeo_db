@@ -257,9 +257,9 @@ def _section1_orange(ctx: ReportContext, sj: Dict[str, Any]) -> Table:
         Paragraph(ctx.t("field.sj.id"), LABEL),
         Paragraph(_v(sj.get("id_sj")), VALUE),
         Paragraph(ctx.t("field.sj.type"), LABEL),
-        Paragraph(_v(sj.get("sj_typ")), VALUE),
+        Paragraph(ctx.term("sj_typ", sj.get("sj_typ")), VALUE),
         Paragraph(ctx.t("field.sj.subtype"), LABEL),
-        Paragraph(_v(sj.get("sj_subtype")), VALUE),
+        Paragraph(ctx.term("sj_typ", sj.get("sj_subtype")), VALUE),
     ]], colWidths=[22*mm, 20*mm, 18*mm, 35*mm, 16*mm, 45*mm])
 
     line2 = Table([[
@@ -335,22 +335,22 @@ def _subtype_left_block(ctx: ReportContext, sj: Dict[str, Any]) -> Table:
         rows = [
             [Paragraph(ctx.t("field.deposit.structure"), LABEL), Paragraph(_v(sj.get("deposit_structure")), VALUE)],
             [Paragraph(ctx.t("field.deposit.compactness"), LABEL), Paragraph(_v(sj.get("deposit_compactness")), VALUE)],
-            [Paragraph(ctx.t("field.deposit.boundary_visibility"), LABEL), Paragraph(_v(sj.get("deposit_boundary_visibility")), VALUE)],
-            [Paragraph(ctx.t("field.deposit.color"), LABEL), Paragraph(_v(sj.get("deposit_color")), VALUE)],
-            [Paragraph(ctx.t("field.deposit.deposit_removed"), LABEL), Paragraph(_v(sj.get("deposit_removed")), VALUE)],
+            [Paragraph(ctx.t("field.deposit.boundary_visibility"), LABEL), Paragraph(ctx.term("boundary_visibility", sj.get("deposit_boundary_visibility")), VALUE)],
+            [Paragraph(ctx.t("field.deposit.color"), LABEL), Paragraph(ctx.term("deposit_color", sj.get("deposit_color")), VALUE)],
+            [Paragraph(ctx.t("field.deposit.deposit_removed"), LABEL), Paragraph(ctx.term("deposit_removed", sj.get("deposit_removed")), VALUE)],
         ]
     elif subtype == "negativ":
         rows = [
-            [Paragraph(ctx.t("field.negativ.negativ_typ"), LABEL), Paragraph(_v(sj.get("negativ_typ")), VALUE)],
-            [Paragraph(ctx.t("field.negativ.shape_plan"), LABEL), Paragraph(_v(sj.get("negativ_shape_plan")), VALUE)],
-            [Paragraph(ctx.t("field.negativ.shape_sides"), LABEL), Paragraph(_v(sj.get("negativ_shape_sides")), VALUE)],
-            [Paragraph(ctx.t("field.negativ.shape_bottom"), LABEL), Paragraph(_v(sj.get("negativ_shape_bottom")), VALUE)],
+            [Paragraph(ctx.t("field.negativ.negativ_typ"), LABEL), Paragraph(ctx.term("negativ_typ", sj.get("negativ_typ")), VALUE)],
+            [Paragraph(ctx.t("field.negativ.shape_plan"), LABEL), Paragraph(ctx.term("shape_plan", sj.get("negativ_shape_plan")), VALUE)],
+            [Paragraph(ctx.t("field.negativ.shape_sides"), LABEL), Paragraph(ctx.term("shape_sides", sj.get("negativ_shape_sides")), VALUE)],
+            [Paragraph(ctx.t("field.negativ.shape_bottom"), LABEL), Paragraph(ctx.term("shape_bottom", sj.get("negativ_shape_bottom")), VALUE)],
         ]
     elif subtype == "structure":
         rows = [
-            [Paragraph(ctx.t("field.structure.structure_typ"), LABEL), Paragraph(_v(sj.get("structure_typ")), VALUE)],
-            [Paragraph(ctx.t("field.structure.construction_typ"), LABEL), Paragraph(_v(sj.get("structure_construction_typ")), VALUE)],
-            [Paragraph(ctx.t("field.structure.basic_material"), LABEL), Paragraph(_v(sj.get("structure_basic_material")), VALUE)],
+            [Paragraph(ctx.t("field.structure.structure_typ"), LABEL), Paragraph(ctx.term("structure_typ", sj.get("structure_typ")), VALUE)],
+            [Paragraph(ctx.t("field.structure.construction_typ"), LABEL), Paragraph(ctx.term("construction_typ", sj.get("structure_construction_typ")), VALUE)],
+            [Paragraph(ctx.t("field.structure.basic_material"), LABEL), Paragraph(ctx.term("basic_material", sj.get("structure_basic_material")), VALUE)],
             [Paragraph(ctx.t("field.structure.length_m"), LABEL), Paragraph(_v(sj.get("structure_length_m")), VALUE)],
             [Paragraph(ctx.t("field.structure.width_m"), LABEL), Paragraph(_v(sj.get("structure_width_m")), VALUE)],
         ]

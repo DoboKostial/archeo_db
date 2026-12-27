@@ -8,8 +8,11 @@
   function initLinkPicker(picker) {
     const source = qs(picker.dataset.linkSource);
     const local = source.tagName === "SELECT";
-    const prefix = picker.dataset.linkKind === "section" ? "Section "
-      : picker.dataset.linkKind === "polygon" ? "" : "SU ";
+    const i18n = window.ArcheoI18n;
+    const suLabel = i18n?.term("entity", "su_abbr") || "SU";
+    const sectionLabel = i18n?.term("entity", "section") || "Section";
+    const prefix = picker.dataset.linkKind === "section" ? sectionLabel + " "
+      : picker.dataset.linkKind === "polygon" ? "" : suLabel + " ";
     const input = picker.querySelector("[data-link-search]");
     const suggestions = picker.querySelector("[data-link-suggestions]");
     const chips = picker.querySelector("[data-link-selected]");
@@ -88,7 +91,12 @@
         button.tabIndex = -1;
         button.setAttribute("role", "option");
         button.setAttribute("aria-selected", "false");
-        button.textContent = item.text;
+        if (item.type && i18n) {
+          const typeLabel = i18n.term("sj_typ", item.type);
+          button.textContent = `${suLabel} ${item.id} (${typeLabel})` + (item.description ? ` - ${item.description}` : "");
+        } else {
+          button.textContent = item.text;
+        }
         button.addEventListener("pointerdown", event => event.preventDefault());
         button.addEventListener("click", () => add(item));
         suggestions.appendChild(button);
@@ -249,7 +257,7 @@
       if (!Array.isArray(values)) return;
       const select = qs(id);
       select.replaceChildren();
-      if (id === "edit_author") select.add(new Option("-- choose --", ""));
+      if (id === "edit_author") select.add(new Option(window.ArcheoI18n?.t("common.choose") || "-- choose --", ""));
       values.forEach(value => select.add(new Option(value, value)));
     }
 

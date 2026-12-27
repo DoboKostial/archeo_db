@@ -1,11 +1,10 @@
 {
-  "common.reports": "Report: a destra seleziona la lingua del report.",
+  "common.reports": "Report",
   "common.language": "Lingua",
   "common.generate_pdf": "Genera PDF",
   "common.generated_on": "Generato",
   "common.database": "Database",
   "common.user": "Utente",
-
   "header.sj_list.title": "Elenco delle unità stratigrafiche",
   "header.action": "Azione",
   "header.database": "Database",
@@ -58,7 +57,6 @@
   "field.structure.length_m": "Struttura – lunghezza (m)",
   "field.structure.width_m": "Struttura – larghezza (m)",
   "field.structure.height_m": "Struttura – altezza (m)",
-
   "header.polygon_list.title": "Elenco dei poligoni",
   "report.polygon_cards.title": "Report dei poligoni",
   "report.polygon_cards.description": "1 poligono = 1 pagina A4 (collegamenti a punti geodetici e documentazione)",
@@ -79,7 +77,6 @@
   "field.polygon.bindings_bottom": "Collegamenti BOTTOM (punti)",
   "field.polygon.sj_links": "Unità stratigrafiche",
   "field.polygon.sj_count": "Numero di unità stratigrafiche",
-
   "header.objects_list.title": "Elenco degli oggetti",
   "report.objects_cards.title": "Report degli oggetti",
   "report.objects_cards.description": "1 oggetto = 1 pagina A4 (unità stratigrafiche raggruppate sotto l'oggetto)",
@@ -99,7 +96,6 @@
   "section.object.media": "Documentazione grafica",
   "common.no_image": "Nessuna immagine",
   "common.via_sj": "tramite unità stratigrafica",
-
   "header.sections_list.title": "Elenco delle sezioni",
   "report.sections_cards.title": "Report delle sezioni",
   "report.sections_cards.description": "1 sezione = 1 pagina A4",
@@ -111,7 +107,6 @@
   "field.section.sj_nr": "Numero di unità stratigrafiche tagliate dalla sezione",
   "field.section.sj_list": "Unità stratigrafiche",
   "section.section.media": "Documentazione grafica",
-
   "report.finds_table.title": "Reperti",
   "report.finds_table.description": "Catalogo incrementale con anteprime della documentazione grafica",
   "field.find.id": "Reperto",
@@ -122,7 +117,6 @@
   "field.find.polygon": "Poligono",
   "field.find.geopt": "Punto",
   "field.find.description": "Descrizione",
-
   "report.samples_table.title": "Campioni",
   "report.samples_table.description": "Elenco dei campioni",
   "field.sample.id": "Campione",
@@ -131,7 +125,6 @@
   "field.sample.polygon": "Poligono",
   "field.sample.geopt": "Punto",
   "field.sample.description": "Descrizione",
-
   "report.geopts_table.title": "Punti geodetici",
   "report.geopts_table.description": "Esportazione tabellare di tab_geopts",
   "field.geopts.srid": "SRID/EPSG",
@@ -142,7 +135,6 @@
   "field.geopt.h": "h",
   "field.geopt.code": "codice",
   "field.geopt.notes": "nota",
-
   "report.photos_table.title": "Documentazione fotografica",
   "report.photos_table.description": "Report tabellare con anteprime e collegamenti",
   "field.photo.thumb": "Anteprima",
@@ -157,7 +149,6 @@
   "field.photo.links_find": "Reperti",
   "field.photo.links_sample": "Campioni",
   "field.photo.file_size": "Dimensione file",
-
   "report.photograms_table.title": "Report dei fotogrammi",
   "report.photograms_table.description": "Report tabellare con anteprime e dettagli",
   "field.photogram.thumb": "Anteprima",
@@ -173,7 +164,6 @@
   "field.photogram.links_section": "Sezioni",
   "field.photogram.links_polygon": "Poligoni",
   "field.photogram.geopt_ranges": "Intervallo dei punti di rilievo",
-
   "report.drawings_table.title": "Elenco dei disegni",
   "report.drawings_table.description": "Report tabellare con anteprime",
   "field.drawing.thumb": "Anteprima",
@@ -184,7 +174,6 @@
   "field.drawing.notes": "Note",
   "field.drawing.links_sj": "Unità stratigrafiche",
   "field.drawing.links_section": "Sezioni",
-
   "report.sketches_table.title": "Elenco degli schizzi",
   "report.sketches_table.description": "Panoramica tabellare con anteprime",
   "field.sketch.thumb": "Anteprima",

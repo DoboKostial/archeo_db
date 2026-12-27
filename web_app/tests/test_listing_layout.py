@@ -74,7 +74,7 @@ def _context(count=0):
 
 def test_navigation_has_viewport_and_accessible_collapse_toggle(app):
     with app.test_request_context():
-        html = render_template("base.html", user_email="user@example.invalid", user_role="archeolog")
+        html = render_template("base.html", user_email="user@example.invalid", user_name="Test User", user_role="archeolog")
     elements = _Markup(html).elements
     viewport = next(attrs for tag, attrs in elements if tag == "meta" and attrs.get("name") == "viewport")
     assert viewport["content"] == "width=device-width, initial-scale=1"
@@ -91,6 +91,11 @@ def test_navigation_has_viewport_and_accessible_collapse_toggle(app):
     assert 'class="nav-link text-warning"' in html
     assert 'class="nav-link nav-admin-link"' in html
     assert 'dropdown-menu dropdown-menu-dark' in html
+    assert 'Logged: user@example.invalid' in html
+    assert 'Logged: Test User' not in html
+    assert 'class="btn btn-outline-light btn-sm dropdown-toggle account-menu-trigger"' in html
+    assert html.count('href="/profile"') == 1
+    assert html.count('href="/logout"') == 1
     for endpoint in ("su.add_su", "polygons.polygons", "sections.sections", "reports.reports"):
         with app.test_request_context():
             assert f'href="{url_for(endpoint)}"' in html
@@ -130,14 +135,14 @@ def test_tablet_navigation_and_deposit_color_in_browser(app, tmp_path):
     static = Path(app.static_folder)
     with app.test_request_context("/add-sj"):
         html = render_template("add_su.html", **context)
-        for name in ("bootstrap.bundle.min.js", "su_edit.js", "su.js", "su_attributes.js", "list_table.js", "spatial.js"):
-            # Match cache-busted URLs as rendered, while keeping all browser traffic local.
-            for tag, attrs in _Markup(html).elements:
-                src = attrs.get("src", "")
-                if tag == "script" and src.split("?")[0] == url_for("static", filename="js/" + name):
-                    uri = (static / "js" / name).as_uri()
-                    html = html.replace(src, uri)
-                    assets[name] = uri
+        # Match cache-busted URLs as rendered, while keeping all browser traffic local.
+        for tag, attrs in _Markup(html).elements:
+            src = attrs.get("src", "")
+            if tag == "script" and src.startswith("/static/js/"):
+                name = src.split("?")[0].rsplit("/", 1)[-1]
+                uri = (static / "js" / name).as_uri()
+                html = html.replace(src, uri)
+                assets[name] = uri
     html = "\n".join(line for line in html.splitlines() if "<link " not in line and "unpkg.com" not in line)
     styles = (static / "css/bootstrap.min.css").read_text() + (static / "css/custom.css").read_text()
     setup = """<script>
@@ -184,11 +189,34 @@ def test_tablet_navigation_and_deposit_color_in_browser(app, tmp_path):
             const adminStyle=win.getComputedStyle(menu.querySelector('.nav-admin-link'));
             check(adminStyle.color==='rgb(255, 82, 82)' && Number(adminStyle.fontWeight)>=700, 'Admin not vivid red and bold '+width);
             doc.getElementById('navMediaDropdown').click(); await sleep(50);
-            for(const link of menu.querySelectorAll('.dropdown-item')) {
+            for(const link of doc.getElementById('navMediaDropdown').nextElementSibling.querySelectorAll('.dropdown-item')) {
               const bounds=link.getBoundingClientRect();
               check(bounds.width>0 && bounds.left>=0 && bounds.right<=width+1, 'Media link clipped '+width);
             }
             doc.getElementById('navMediaDropdown').click();
+            const language=menu.querySelector('.language-selector');
+            const flagTrigger=language.querySelector('.language-flag-trigger');
+            check(flagTrigger.querySelector('img').getAttribute('src').endsWith('/GB.png'),'Wrong active flag '+width);
+            flagTrigger.click(); await sleep(50);
+            const flagMenu=language.querySelector('.language-flag-menu');
+            const flags=flagMenu.querySelectorAll('button[name="language"]');
+            const flagBounds=flagMenu.getBoundingClientRect();
+            check(win.getComputedStyle(flagMenu).display==='grid' && flags.length===20,'Flag grid did not open '+width);
+            check(flagBounds.left>=0 && flagBounds.right<=width+1,'Flag grid clipped '+width);
+            check(flagMenu.querySelector('[aria-current=true]').value==='en','Wrong current language '+width);
+            let chosen=null;
+            language.addEventListener('submit',event=>{event.preventDefault();chosen=event.submitter.value;});
+            flagMenu.querySelector('[value="uk"]').click();
+            check(chosen==='uk','Wrong language form submission '+width);
+            if(flagMenu.classList.contains('show')) flagTrigger.click();
+            const account=menu.querySelector('.account-menu');
+            const accountTrigger=account.querySelector('.account-menu-trigger');
+            check(accountTrigger.textContent.trim()==='Logged: user@example.invalid','Account label incorrect '+width);
+            accountTrigger.click(); await sleep(50);
+            const accountBounds=account.querySelector('.dropdown-menu').getBoundingClientRect();
+            check(accountBounds.left>=0 && accountBounds.right<=width+1,'Account menu clipped '+width);
+            check([...account.querySelectorAll('a')].map(a=>a.textContent.trim()).join('|')==='Profile|Log out','Account menu incorrect '+width);
+            accountTrigger.click();
             const type=doc.getElementById('sj_typ'); type.value='deposit';
             type.dispatchEvent(new win.Event('change'));
             const input=doc.getElementById('deposit_color');
@@ -319,7 +347,7 @@ def test_shared_assets_use_updated_cache_version(app):
     with app.test_request_context():
         for template in ("polygons", "add_su", "objects", "sections"):
             html = render_template(f"{template}.html", **_context(1))
-            assert "css/custom.css?v=negative-dimensions-1" in html
+            assert "css/custom.css?v=localization-flags-1" in html
             assert "js/list_table.js?v=list-layout-2" in html
 
 

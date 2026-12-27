@@ -159,7 +159,7 @@ def generate_photograms_table_pdf(ctx: ReportContext, payload: dict) -> bytes:
         data.append([
             thumb,
             Paragraph(pid, CELL),
-            Paragraph(_v(p.get("photogram_typ")), CELL),
+            Paragraph(ctx.term("photogram_typ", p.get("photogram_typ")), CELL),
             Paragraph(_v(p.get("datum")), CELL),
             Paragraph(_fmt_size(p.get("file_size")), CELL),
             Paragraph(_v(p.get("ref_sketch")), CELL),

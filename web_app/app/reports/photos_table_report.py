@@ -161,7 +161,7 @@ def generate_photos_table_pdf(ctx: ReportContext, payload: dict) -> bytes:
         data.append([
             thumb,
             Paragraph(pid, CELL),
-            Paragraph(_v(p.get("photo_typ")), CELL),
+            Paragraph(ctx.term("photo_typ", p.get("photo_typ")), CELL),
             Paragraph(_v(p.get("datum")), CELL),
             Paragraph(_v(p.get("author")), CELL),
             Paragraph(_truncate(_v(p.get("notes")), 140), CELL),

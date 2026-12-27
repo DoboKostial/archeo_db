@@ -1,19 +1,19 @@
 {% from "macros/list_table.html" import column_header %}
 {% set columns = [
-  ('id_sj', 'ID', 'number'), ('sj_typ', 'Type', 'text'),
-  ('description', 'Description', 'text'), ('interpretation', 'Interpretation', 'text'),
-  ('author', 'Author', 'text'), ('recorded', 'Recorded', 'text'),
-  ('docu_plan', 'Plan documented', 'text'), ('docu_vertical', 'Vertical documented', 'text'),
-  ('excav_extent', 'Excavation extent (%)', 'number'), ('ref_object', 'Object', 'number'),
-  ('deposit_typ', 'Deposit type', 'text'), ('color', 'Color', 'text'),
-  ('boundary_visibility', 'Boundary visibility', 'text'), ('deposit_structure', 'Deposit structure', 'text'),
-  ('compactness', 'Compactness', 'text'), ('deposit_removed', 'Deposit removed', 'text'),
-  ('negativ_typ', 'Negative type', 'text'), ('ident_niveau_cut', 'Identified niveau cut', 'text'),
-  ('shape_plan', 'Shape in plan', 'text'), ('shape_sides', 'Shape of sides', 'text'),
-  ('shape_bottom', 'Shape of bottom', 'text'), ('structure_typ', 'Structure type', 'text'),
-  ('construction_typ', 'Construction type', 'text'), ('binder', 'Binder', 'text'),
-  ('basic_material', 'Basic material', 'text'), ('length_m', 'Length (m)', 'number'),
-  ('width_m', 'Width (m)', 'number'), ('height_m', 'Height (m)', 'number'),
+  ('id_sj', 'ID', 'number'), ('sj_typ', ui_t('common.type'), 'text'),
+  ('description', ui_t('common.description'), 'text'), ('interpretation', ui_t('common.interpretation'), 'text'),
+  ('author', ui_t('common.author'), 'text'), ('recorded', ui_t('common.recorded'), 'text'),
+  ('docu_plan', ui_t('su.docu_plan'), 'text'), ('docu_vertical', ui_t('su.docu_vertical'), 'text'),
+  ('excav_extent', ui_t('su.excav_extent'), 'number'), ('ref_object', term('entity', 'object'), 'number'),
+  ('deposit_typ', ui_t('su.deposit_type'), 'text'), ('color', ui_t('common.color'), 'text'),
+  ('boundary_visibility', ui_t('su.boundary_visibility'), 'text'), ('deposit_structure', ui_t('su.deposit_structure'), 'text'),
+  ('compactness', ui_t('su.compactness'), 'text'), ('deposit_removed', ui_t('su.deposit_removed'), 'text'),
+  ('negativ_typ', ui_t('su.negative_type'), 'text'), ('ident_niveau_cut', ui_t('su.ident_niveau_cut'), 'text'),
+  ('shape_plan', ui_t('su.shape_plan'), 'text'), ('shape_sides', ui_t('su.shape_sides'), 'text'),
+  ('shape_bottom', ui_t('su.shape_bottom'), 'text'), ('structure_typ', ui_t('su.structure_type'), 'text'),
+  ('construction_typ', ui_t('su.construction_type'), 'text'), ('binder', ui_t('su.binder'), 'text'),
+  ('basic_material', ui_t('su.basic_material'), 'text'), ('length_m', ui_t('su.length') ~ ' (m)', 'number'),
+  ('width_m', ui_t('su.width') ~ ' (m)', 'number'), ('height_m', ui_t('su.height') ~ ' (m)', 'number'),
   ('negative_length_m', 'Negative length (m)', 'number'),
   ('negative_width_m', 'Negative width (m)', 'number'),
   ('negative_depth_m', 'Negative depth (m)', 'number')
@@ -23,20 +23,20 @@
   <div class="modal-dialog modal-fullscreen">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="suAttributesTitle">All SU attributes</h5>
+        <h5 class="modal-title" id="suAttributesTitle">{{ ui_t('su.all_attributes') }}</h5>
         <button type="button" id="suAttributesResetTable" class="polygon-column-button ms-2"
-                title="Clear filters and sorting" aria-label="Clear attribute filters and sorting" disabled>
+                title="{{ ui_t('common.clear_filters') }}" aria-label="{{ ui_t('common.clear_filters') }}" disabled>
           <span class="polygon-list-icon polygon-icon-reset" aria-hidden="true"></span>
         </button>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ ui_t('common.close') }}"></button>
       </div>
       <div class="modal-body d-flex flex-column overflow-hidden">
         <div id="suAttributesLoading" role="status" hidden>
-          <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Loading SU attributes...
+          <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>{{ ui_t('su.attributes_loading') }}
         </div>
         <div id="suAttributesError" class="alert alert-danger" role="alert" hidden>
           <span data-attributes-error></span>
-          <button type="button" class="btn btn-sm btn-outline-danger ms-2" data-attributes-retry>Retry</button>
+          <button type="button" class="btn btn-sm btn-outline-danger ms-2" data-attributes-retry>{{ ui_t('common.retry') }}</button>
         </div>
         <div id="suAttributesContent" class="d-flex flex-column flex-grow-1 overflow-hidden" hidden>
           <div class="su-attributes-scroll flex-grow-1 border">
@@ -50,7 +50,7 @@
               </thead>
               <tbody id="suAttributesTableBody">
                 <tr id="suAttributesNoMatches" hidden>
-                  <td colspan="{{ columns|length }}" class="text-center text-muted py-3">No SUs match the filters.</td>
+                  <td colspan="{{ columns|length }}" class="text-center text-muted py-3">{{ ui_t('su.no_matches') }}</td>
                 </tr>
               </tbody>
             </table>
@@ -64,7 +64,7 @@
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.close') }}</button>
       </div>
     </div>
   </div>

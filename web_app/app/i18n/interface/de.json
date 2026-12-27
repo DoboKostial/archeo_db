@@ -1,11 +1,10 @@
 {
-  "common.reports": "Berichte: rechts die Berichtssprache auswählen.",
+  "common.reports": "Berichte",
   "common.language": "Sprache",
   "common.generate_pdf": "PDF erzeugen",
   "common.generated_on": "Erstellt am",
   "common.database": "Datenbank",
   "common.user": "Benutzer",
-
   "header.sj_list.title": "Liste der stratigraphischen Einheiten",
   "header.action": "Aktion",
   "header.database": "Datenbank",
@@ -58,7 +57,6 @@
   "field.structure.length_m": "Struktur – Länge (m)",
   "field.structure.width_m": "Struktur – Breite (m)",
   "field.structure.height_m": "Struktur – Höhe (m)",
-
   "header.polygon_list.title": "Polygonliste",
   "report.polygon_cards.title": "Polygonbericht",
   "report.polygon_cards.description": "1 Polygon = 1 A4-Seite (Verknüpfungen zu Vermessungspunkten und Dokumentation)",
@@ -79,7 +77,6 @@
   "field.polygon.bindings_bottom": "Verknüpfungen BOTTOM (Punkte)",
   "field.polygon.sj_links": "Stratigraphische Einheiten",
   "field.polygon.sj_count": "Anzahl der stratigraphischen Einheiten",
-
   "header.objects_list.title": "Objektliste",
   "report.objects_cards.title": "Objektbericht",
   "report.objects_cards.description": "1 Objekt = 1 A4-Seite (stratigraphische Einheiten unter dem Objekt gruppiert)",
@@ -99,7 +96,6 @@
   "section.object.media": "Grafische Dokumentation",
   "common.no_image": "Kein Bild",
   "common.via_sj": "über die stratigraphische Einheit",
-
   "header.sections_list.title": "Schnittliste",
   "report.sections_cards.title": "Schnittbericht",
   "report.sections_cards.description": "1 Schnitt = 1 A4-Seite",
@@ -111,7 +107,6 @@
   "field.section.sj_nr": "Anzahl der vom Schnitt geschnittenen stratigraphischen Einheiten",
   "field.section.sj_list": "Stratigraphische Einheiten",
   "section.section.media": "Grafische Dokumentation",
-
   "report.finds_table.title": "Funde",
   "report.finds_table.description": "Zuwachskatalog mit Vorschauen der grafischen Dokumentation",
   "field.find.id": "Fund",
@@ -122,7 +117,6 @@
   "field.find.polygon": "Polygon",
   "field.find.geopt": "Punkt",
   "field.find.description": "Beschreibung",
-
   "report.samples_table.title": "Proben",
   "report.samples_table.description": "Probenliste",
   "field.sample.id": "Probe",
@@ -131,7 +125,6 @@
   "field.sample.polygon": "Polygon",
   "field.sample.geopt": "Punkt",
   "field.sample.description": "Beschreibung",
-
   "report.geopts_table.title": "Vermessungspunkte",
   "report.geopts_table.description": "Tabellarischer Export von tab_geopts",
   "field.geopts.srid": "SRID/EPSG",
@@ -142,7 +135,6 @@
   "field.geopt.h": "h",
   "field.geopt.code": "Code",
   "field.geopt.notes": "Notiz",
-
   "report.photos_table.title": "Fotodokumentation",
   "report.photos_table.description": "Tabellarischer Bericht mit Vorschaubildern und Verknüpfungen",
   "field.photo.thumb": "Vorschau",
@@ -157,7 +149,6 @@
   "field.photo.links_find": "Funde",
   "field.photo.links_sample": "Proben",
   "field.photo.file_size": "Dateigröße",
-
   "report.photograms_table.title": "Fotogramm-Bericht",
   "report.photograms_table.description": "Tabellarischer Bericht mit Vorschaubildern und Details",
   "field.photogram.thumb": "Vorschau",
@@ -173,7 +164,6 @@
   "field.photogram.links_section": "Schnitte",
   "field.photogram.links_polygon": "Polygone",
   "field.photogram.geopt_ranges": "Bereich der Messpunkte",
-
   "report.drawings_table.title": "Zeichnungsliste",
   "report.drawings_table.description": "Tabellarischer Bericht mit Vorschaubildern",
   "field.drawing.thumb": "Vorschau",
@@ -184,7 +174,6 @@
   "field.drawing.notes": "Notizen",
   "field.drawing.links_sj": "Stratigraphische Einheiten",
   "field.drawing.links_section": "Schnitte",
-
   "report.sketches_table.title": "Skizzenliste",
   "report.sketches_table.description": "Tabellarische Übersicht mit Vorschaubildern",
   "field.sketch.thumb": "Vorschau",
