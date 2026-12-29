@@ -50,7 +50,6 @@ requirements.txt
 6. runs locally (flask run or python run.py)
 7. config.py is modified for your needs
 
-... or just simply use deploy script deploy_webapp_archeodb.sh
 
 
 <h2>Versioning and releases</h2>
@@ -61,3 +60,18 @@ A three-number versioning scheme (num.num.num) is used, where:
 3. The third number represents minor changes (small functional additions, fixes for reported issues, etc.).
 
 The application version is always specified in `config_template`.
+
+<h2>Language support, i18n, archaeology terminology and thesaurus</h2>
+
+Currently the ArcheoDb is localised to 20 languages (ENG default). If You love to have Your language support, please create terminology glossary here - https://github.com/DoboKostial/archeo_db/tree/master/web_app/app/i18n/ (inspect the structure logic of this folder)
+
+For terminology used in this app I refer to following thesauri and sources:
+
+1. https://harrismatrix.com/
+2. http://www.heritagedata.org/
+3. https://teater.aiscr.cz/
+4. https://www.getty.edu/research/tools/vocabularies/aat/
+5. https://pactols.frantiq.fr/
+6. https://cidoc-crm.org/
+7. https://github.com/ICCD-MiBACT
+8. https://vast-lab.org/en/progetti/ariadne/

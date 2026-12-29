@@ -27,7 +27,7 @@
           arrowIcon: {{ url_for('static', filename='icons/lucide/arrow-up.svg') | tojson }}
         };
       </script>
-      <script src="{{ url_for('static', filename='js/entity_navigation.js', v='entity-navigation-1') }}"></script>
+      <script src="{{ url_for('static', filename='js/entity_navigation.js', v='su-localization-2') }}"></script>
     {% endif %}
 
     {% block head %}{% endblock %}
@@ -81,8 +81,8 @@
           structureGlossariesUrl: {{ url_for('su.structure_glossaries') | tojson }}
         };
       </script>
-      <script src="{{ url_for('static', filename='js/su_edit.js', v='structure-glossaries-1') }}"></script>
-      <script src="{{ url_for('static', filename='js/structure_glossaries.js', v='1') }}"></script>
+      <script src="{{ url_for('static', filename='js/su_edit.js', v='su-localization-2') }}"></script>
+      <script src="{{ url_for('static', filename='js/structure_glossaries.js', v='su-localization-2') }}"></script>
     {% endif %}
 
     {% block scripts %}{% endblock %}
@@ -95,7 +95,7 @@
           canWrite: {{ (g.user_role in ['archeolog','documentator'])|tojson }}
         };
       </script>
-      <script src="{{ url_for('static',filename='js/spatial.js',v='spatial-1') }}"></script>
+      <script src="{{ url_for('static',filename='js/spatial.js',v='su-localization-2') }}"></script>
     {% endif %}
 
 

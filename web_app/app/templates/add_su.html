@@ -23,7 +23,7 @@
 
 {% macro su_polygon_link(polygon) -%}
   <a href="{{ url_for('polygons.polygons', edit_polygon=polygon.name) }}">{{ polygon.name }}</a>
-  {%- if polygon.inherited %} <span class="text-muted">(inherited)</span>{% endif -%}
+  {%- if polygon.inherited %} <span class="text-muted">({{ ui_t("su.inherited") }})</span>{% endif -%}
 {%- endmacro %}
 
 {% macro su_list_overflow(label, kind, values, su) -%}
@@ -31,9 +31,9 @@
     <button type="button" class="btn btn-link p-0 align-baseline text-nowrap" style="font-size:inherit;"
             data-bs-toggle="modal" data-bs-target="#suItemsModal"
             data-items-template="su-items-{{ su.id }}-{{ kind }}"
-            data-items-title="{{ label }}: SU {{ su.id }} ({{ values|length }})"
-            title="Show all {{ label }} for SU {{ su.id }}"
-            aria-label="Show all {{ label }} for SU {{ su.id }}">+{{ values|length - 3 }}</button>
+            data-items-title="{{ ui_t('su.items_title',label=label,id=su.id,count=values|length) }}"
+            title="{{ ui_t('su.show_all_items',label=label,id=su.id) }}"
+            aria-label="{{ ui_t('su.show_all_items',label=label,id=su.id) }}">+{{ values|length - 3 }}</button>
     <template id="su-items-{{ su.id }}-{{ kind }}">
       <ul class="list-unstyled mb-0">
         {% for value in values %}
@@ -63,8 +63,8 @@
 
 {% block content %}
 <div class="alert alert-info" role="alert">
-  You are working on DB <strong>{{ selected_db }}</strong>.
-  Next free SU ID is <strong>{{ suggested_id }}</strong>.
+  {{ ui_t('common.database_working') }} <strong>{{ selected_db }}</strong>.
+  {{ ui_t('su.next_id') }} <strong>{{ suggested_id }}</strong>.
 </div>
 
 <div class="container mt-4">
@@ -152,28 +152,28 @@
                 <div class="excav-extent-actions"
                      data-choice-group
                      data-choice-target="excav_extent"
-                     aria-label="Quick excavation extent selection">
-                  <button type="button" class="negative-choice-btn excav-extent-btn" data-choice-value="0" title="0%" aria-label="Excavation extent 0%">
+                     aria-label="{{ ui_t('su.quick_excav_extent') }}">
+                  <button type="button" class="negative-choice-btn excav-extent-btn" data-choice-value="0" title="0%" aria-label="{{ ui_t('su.excav_extent_value', percent=0) }}">
                     <span class="negative-mini-icon extent-choice-icon extent-empty" aria-hidden="true">
                       <span class="extent-percent-label">0%</span>
                     </span>
                   </button>
-                  <button type="button" class="negative-choice-btn excav-extent-btn" data-choice-value="25" title="25%" aria-label="Excavation extent 25%">
+                  <button type="button" class="negative-choice-btn excav-extent-btn" data-choice-value="25" title="25%" aria-label="{{ ui_t('su.excav_extent_value', percent=25) }}">
                     <span class="negative-mini-icon extent-choice-icon extent-quarter" aria-hidden="true">
                       <span class="extent-percent-label">25%</span>
                     </span>
                   </button>
-                  <button type="button" class="negative-choice-btn excav-extent-btn" data-choice-value="50" title="50%" aria-label="Excavation extent 50%">
+                  <button type="button" class="negative-choice-btn excav-extent-btn" data-choice-value="50" title="50%" aria-label="{{ ui_t('su.excav_extent_value', percent=50) }}">
                     <span class="negative-mini-icon extent-choice-icon extent-half" aria-hidden="true">
                       <span class="extent-percent-label">50%</span>
                     </span>
                   </button>
-                  <button type="button" class="negative-choice-btn excav-extent-btn" data-choice-value="75" title="75%" aria-label="Excavation extent 75%">
+                  <button type="button" class="negative-choice-btn excav-extent-btn" data-choice-value="75" title="75%" aria-label="{{ ui_t('su.excav_extent_value', percent=75) }}">
                     <span class="negative-mini-icon extent-choice-icon extent-three-quarter" aria-hidden="true">
                       <span class="extent-percent-label">75%</span>
                     </span>
                   </button>
-                  <button type="button" class="negative-choice-btn excav-extent-btn" data-choice-value="100" title="100%" aria-label="Excavation extent 100%">
+                  <button type="button" class="negative-choice-btn excav-extent-btn" data-choice-value="100" title="100%" aria-label="{{ ui_t('su.excav_extent_value', percent=100) }}">
                     <span class="negative-mini-icon extent-choice-icon extent-full" aria-hidden="true">
                       <span class="extent-percent-label">100%</span>
                     </span>
@@ -394,15 +394,15 @@
               {{ structure_fields(values=form_data or {}) }}
               <div class="row g-2">
                 <div class="col-md-4">
-                  <label class="form-label">Length (m)</label>
+                  <label class="form-label">{{ ui_t('su.length') }} (m)</label>
                   <input type="number" step="0.01" class="form-control" name="length_m" value="{{ form_data.length_m if form_data else '' }}">
                 </div>
                 <div class="col-md-4">
-                  <label class="form-label">Width (m)</label>
+                  <label class="form-label">{{ ui_t('su.width') }} (m)</label>
                   <input type="number" step="0.01" class="form-control" name="width_m" value="{{ form_data.width_m if form_data else '' }}">
                 </div>
                 <div class="col-md-4">
-                  <label class="form-label">Height (m)</label>
+                  <label class="form-label">{{ ui_t('su.height') }} (m)</label>
                   <input type="number" step="0.01" class="form-control" name="height_m" value="{{ form_data.height_m if form_data else '' }}">
                 </div>
               </div>
@@ -411,8 +411,8 @@
           </fieldset>
 
           <fieldset class="border p-3 rounded-3 bg-white mb-3">
-            <legend class="w-auto px-2">Polygons</legend>
-            {% call link_picker('new_polygon_names', 'polygon', 'Polygons') %}
+            <legend class="w-auto px-2">{{ ui_t('common.polygons') }}</legend>
+            {% call link_picker('new_polygon_names', 'polygon', ui_t('common.polygons')) %}
               <select id="new_polygon_names" name="polygon_names" class="form-select" multiple size="5">
                 {% for p in polygons %}
                   <option value="{{ p }}" {% if p in form_data.get('polygon_names', []) %}selected{% endif %}>{{ p }}</option>
@@ -421,11 +421,11 @@
             {% endcall %}
           </fieldset>
           <fieldset class="border p-3 rounded-3 bg-white">
-            <legend class="w-auto px-2">Sections</legend>
-            {% call link_picker('new_section_ids', 'section', 'Sections') %}
+            <legend class="w-auto px-2">{{ ui_t('common.sections') }}</legend>
+            {% call link_picker('new_section_ids', 'section', ui_t('common.sections')) %}
               <select id="new_section_ids" name="section_ids" class="form-select" multiple size="5">
                 {% for section in section_choices %}
-                  <option value="{{ section.id }}" {% if section.id|string in form_data.get('section_ids', []) %}selected{% endif %}>Section {{ section.id }} ({{ term('section_type', section.type) }}){{ ' - ' ~ section.description if section.description else '' }}</option>
+                  <option value="{{ section.id }}" {% if section.id|string in form_data.get('section_ids', []) %}selected{% endif %}>{{ term('entity','section') }} {{ section.id }} ({{ term('section_type', section.type) }}){{ ' - ' ~ section.description if section.description else '' }}</option>
                 {% endfor %}
               </select>
             {% endcall %}
@@ -436,20 +436,20 @@
         <div class="col-lg-4">
           <fieldset class="border p-3 rounded-3 bg-white mb-3">
             <div data-new-su-fills="negative" hidden>
-              <label class="form-label" for="new_fill_ids">Is filled by (deposit / structure SU IDs)</label>
+              <label class="form-label" for="new_fill_ids">{{ ui_t('su.filled_by') }}</label>
               <input class="form-control" id="new_fill_ids" name="fill_ids" placeholder="101, 102" value="{{ form_data.fill_ids if form_data else '' }}" disabled>
             </div>
             <div data-new-su-fills="fill" hidden>
-              <label class="form-label" for="new_negative_ids">Fills negatives (SU IDs)</label>
+              <label class="form-label" for="new_negative_ids">{{ ui_t('su.fills_negatives') }}</label>
               <input class="form-control" id="new_negative_ids" name="negative_ids" placeholder="100, 200" value="{{ form_data.negative_ids if form_data else '' }}" disabled>
             </div>
           </fieldset>
           <fieldset class="border p-3 rounded-3 bg-white">
-            <legend class="w-auto px-2">Stratigraphic relations</legend>
+            <legend class="w-auto px-2">{{ ui_t('su.relations') }}</legend>
 
 
             <div class="mb-3">
-              <label class="form-label">Below (SU IDs)</label>
+              <label class="form-label">{{ ui_t('su.below') }}</label>
               <div class="row g-2">
                 <div class="col-6">
                   <input type="number" class="form-control" name="below_1" placeholder="ID" value="{{ form_data.below_1 if form_data else '' }}">
@@ -462,13 +462,13 @@
 
 
             <div class="mb-3">
-              <label class="form-label">Equal (=)</label>
+              <label class="form-label">{{ ui_t('su.equal') }}</label>
               <input type="number" class="form-control" name="equal" placeholder="ID" value="{{ form_data.equal if form_data else '' }}">
             </div>
 
 
             <div class="mb-3">
-              <label class="form-label">Above (SU IDs)</label>
+              <label class="form-label">{{ ui_t('su.above') }}</label>
               <div class="row g-2">
                 <div class="col-6">
                   <input type="number" class="form-control" name="above_1" placeholder="ID" value="{{ form_data.above_1 if form_data else '' }}">
@@ -483,13 +483,13 @@
 
 
             <small class="text-muted">
-              Stored exactly as entered (>, <, =). There is no FK to tab_sj.
+              {{ ui_t('su.relations_note') }}
             </small>
           </fieldset>
         </div>
 
         <div class="col-12 text-center mt-2">
-          <button type="submit" class="btn btn-primary btn-lg">Save SU</button>
+          <button type="submit" class="btn btn-primary btn-lg">{{ ui_t('su.save') }}</button>
         </div>
 
       </div>
@@ -501,17 +501,17 @@
        2) ATTACH GRAPHIC DOCUMENTATION (selected existing SU)
        =========================================================== -->
   <fieldset class="border p-3 rounded-3 bg-success-subtle mt-4">
-    <legend class="w-auto px-2">Attach graphic documentation</legend>
+    <legend class="w-auto px-2">{{ ui_t('su.attach_media') }}</legend>
 
     <!-- SU selector (single input with dynamic suggestions) -->
     <div class="row g-2 align-items-end mb-3">
       <div class="col-12 position-relative">
-        <label class="form-label">Select SU</label>
+        <label class="form-label">{{ ui_t('su.select_existing') }}</label>
 
         <input id="suMediaInput"
                type="text"
                class="form-control"
-               placeholder="Start typing SU ID..."
+               placeholder="{{ ui_t('su.search_id') }}"
                autocomplete="off">
 
         <div id="suSuggestions"
@@ -527,7 +527,7 @@
           {% endfor %}
         </datalist>
 
-        <div class="form-text">Pick an existing SU first — uploads will attach to it.</div>
+        <div class="form-text">{{ ui_t('su.pick_existing') }}</div>
       </div>
 
       <div class="col-12">
@@ -541,20 +541,20 @@
     <!-- Action buttons -->
     <div class="d-flex gap-2 flex-wrap">
       <button type="button" class="btn btn-primary suDocBtn" data-bs-toggle="modal" data-bs-target="#modalPhotos">
-        Upload photos
+        {{ ui_t('media.upload_photos') }}
       </button>
       <button type="button" class="btn btn-secondary suDocBtn" data-bs-toggle="modal" data-bs-target="#modalSketches">
-        Upload sketches
+        {{ ui_t('media.upload_sketches') }}
       </button>
       <button type="button" class="btn btn-info suDocBtn" data-bs-toggle="modal" data-bs-target="#modalDrawings">
-        Upload drawings
+        {{ ui_t('media.upload_drawings') }}
       </button>
       <button type="button" class="btn btn-warning suDocBtn" data-bs-toggle="modal" data-bs-target="#modalPhotograms">
-        Upload photograms
+        {{ ui_t('media.upload_photograms') }}
       </button>
     </div>
 
-    <small class="text-muted d-block mt-2">Allowed: .jpeg .jpg .png .tiff .pdf</small>
+    <small class="text-muted d-block mt-2">{{ ui_t('media.allowed') }}</small>
   </fieldset>
 
   <!-- ===========================================================
@@ -592,7 +592,7 @@
               <th scope="col" style="min-width:180px;" data-column="description" aria-sort="none">{{ su_column_header(ui_t('common.description'), "description", "su") }}</th>
               <th scope="col" data-column="recorded" aria-sort="none">{{ su_column_header(ui_t('common.recorded'), "recorded", "su") }}</th>
               <th scope="col" style="min-width:160px;" data-column="author" aria-sort="none">{{ su_column_header(ui_t('common.author'), "author", "su") }}</th>
-              <th scope="col" style="min-width:140px;" data-column="polygon" aria-sort="none">{{ su_column_header("Polygon", "polygon", "su") }}</th>
+              <th scope="col" style="min-width:140px;" data-column="polygon" aria-sort="none">{{ su_column_header(term('entity', 'polygon'), "polygon", "su") }}</th>
               <th scope="col" style="min-width:250px;" data-column="documentation" aria-sort="none">{{ su_column_header(ui_t('su.documented_by'), "documentation", "su") }}</th>
               <th scope="col">{{ ui_t('su.has_geometry') }}</th>
                 <th scope="col" class="text-end">{{ ui_t('common.action') }}</th>
@@ -608,22 +608,22 @@
                 <td title="{{ su.desc }}" data-search-value="{{ su.desc }}">{{ (su.desc[:120] ~ ('…' if su.desc|length > 120 else '')) if su.desc else '—' }}</td>
                 <td class="text-nowrap" data-search-value="{{ su.recorded }}">{{ su.recorded if su.recorded else '—' }}</td>
                 <td class="text-break" data-search-value="{{ su.author }}">{{ su.author if su.author else '—' }}</td>
-                <td class="small text-break" data-search-value="{% for polygon in su.polygon_memberships %}{{ polygon.name }}{{ ' (inherited)' if polygon.inherited }}{{ ', ' if not loop.last }}{% endfor %}">
+                <td class="small text-break" data-search-value="{% for polygon in su.polygon_memberships %}{{ polygon.name }}{{ ' (' ~ ui_t('su.inherited') ~ ')' if polygon.inherited }}{{ ', ' if not loop.last }}{% endfor %}">
                   {% if su.polygon_memberships %}
                     {% for polygon in su.polygon_memberships[:3] %}
                       {{ su_polygon_link(polygon) }}{{ ', ' if not loop.last }}
                     {% endfor %}
-                    {{ su_list_overflow("Polygons", "polygons", su.polygon_memberships, su) }}
+                    {{ su_list_overflow(ui_t('common.polygons'), "polygons", su.polygon_memberships, su) }}
                   {% else %}<span class="text-muted">—</span>{% endif %}
                 </td>
-                <td class="small" data-search-value="Photos ({{ docs.photos|join(', ') if docs.photos else '0' }}) Photograms ({{ docs.photograms|join(', ') if docs.photograms else '0' }}) Drawings ({{ docs.drawings|join(', ') if docs.drawings else '0' }}) Sketches ({{ docs.sketches|join(', ') if docs.sketches else '0' }})">
+                <td class="small" data-search-value="{{ ui_t('media.photos') }} ({{ docs.photos|join(', ') if docs.photos else '0' }}) {{ ui_t('media.photograms') }} ({{ docs.photograms|join(', ') if docs.photograms else '0' }}) {{ ui_t('media.drawings') }} ({{ docs.drawings|join(', ') if docs.drawings else '0' }}) {{ ui_t('media.sketches') }} ({{ docs.sketches|join(', ') if docs.sketches else '0' }})">
                   <div>
-                    {{ su_doc_group("Photos", "photos", docs.photos, su) }}
-                    {{ su_doc_group("Photograms", "photograms", docs.photograms, su) }}
+                    {{ su_doc_group(ui_t('media.photos'), "photos", docs.photos, su) }}
+                    {{ su_doc_group(ui_t('media.photograms'), "photograms", docs.photograms, su) }}
                   </div>
                   <div>
-                    {{ su_doc_group("Drawings", "drawings", docs.drawings, su) }}
-                    {{ su_doc_group("Sketches", "sketches", docs.sketches, su) }}
+                    {{ su_doc_group(ui_t('media.drawings'), "drawings", docs.drawings, su) }}
+                    {{ su_doc_group(ui_t('media.sketches'), "sketches", docs.sketches, su) }}
                   </div>
                 </td>
                 <td>{{ geometry_status('su', su.id) }}</td>
@@ -657,7 +657,7 @@
       <div id="suPaginationWrap"
            class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
         <div id="suPaginationSummary" class="text-muted small"></div>
-        <nav aria-label="Existing SUs pagination">
+        <nav aria-label="{{ ui_t('su.pagination') }}">
           <ul id="suPagination" class="pagination pagination-sm mb-0"></ul>
         </nav>
       </div>
@@ -690,10 +690,10 @@
       <div class="modal-body">
         <input type="hidden" name="id_sj" id="deleteSuIdHidden" value="">
         <p class="mb-0">
-          Are you sure you want to delete SU <strong id="deleteSuIdPreview">—</strong>?
+          {{ ui_t('su.delete_confirm') }} <strong id="deleteSuIdPreview">—</strong>?
         </p>
         <small class="text-muted">
-          Stratigraphy relations and links should be removed by FK cascades (per your DDL change).
+          {{ ui_t('su.delete_note') }}
         </small>
       </div>
       <div class="modal-footer">
@@ -714,24 +714,25 @@
   <div class="modal-dialog modal-lg">
     <form id="formPhotos" method="post" enctype="multipart/form-data" class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">Upload photos to SU</h5>
+        <h5 class="modal-title">{{ ui_t('media.upload_photos_su') }}</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ ui_t('common.close') }}"></button>
       </div>
 
       <div class="modal-body">
         <div id="filesPhotos" class="mb-3">
-          <label class="form-label">Files</label>
+          <label class="form-label">{{ ui_t('common.files') }}</label>
           <input type="file" name="files" class="form-control mb-2" accept=".jpeg,jpg,png,tiff,svg,pdf" multiple>
         </div>
-        <button type="button" class="btn btn-sm btn-outline-secondary mb-3" onclick="addFileInput('filesPhotos')">+ add files input</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary mb-3" onclick="addFileInput('filesPhotos')">{{ ui_t('common.add_file_input') }}</button>
 
         <div class="row g-2">
           <div class="col-md-4">
-            <label class="form-label">Photo type</label>
-            <input type="text" name="photo_typ" class="form-control" required>
+            <label class="form-label" for="su_upload_photo_type">{{ ui_t('media.photo_type') }}</label>
+            <input type="text" name="photo_typ" id="su_upload_photo_type" class="form-control" required>
+            {{ term_preview('su_upload_photo_type', 'photo_typ') }}
           </div>
           <div class="col-md-4">
-            <label class="form-label">Date</label>
+            <label class="form-label">{{ ui_t('common.date') }}</label>
             <input type="date" name="datum" class="form-control" required>
           </div>
           <div class="col-md-4">
@@ -739,16 +740,16 @@
             <input type="email" name="author" class="form-control" value="{{ user_email }}" data-default-author required>
           </div>
           <div class="col-12">
-            <label class="form-label">Notes</label>
+            <label class="form-label">{{ ui_t('common.notes') }}</label>
             <input type="text" name="notes" class="form-control">
           </div>
         </div>
       </div>
 
       <div class="modal-footer">
-        <span class="text-muted me-auto">SU ID: <span id="suIdPreviewPhotos"></span></span>
+        <span class="text-muted me-auto">{{ ui_t('su.id') }}: <span id="suIdPreviewPhotos"></span></span>
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.cancel') }}</button>
-        <button type="submit" class="btn btn-primary">Upload</button>
+        <button type="submit" class="btn btn-primary">{{ ui_t('common.upload') }}</button>
       </div>
     </form>
   </div>
@@ -760,41 +761,42 @@
   <div class="modal-dialog modal-lg">
     <form id="formSketches" method="post" enctype="multipart/form-data" class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">Upload sketches to SU</h5>
+        <h5 class="modal-title">{{ ui_t('media.upload_sketches_su') }}</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ ui_t('common.close') }}"></button>
       </div>
 
       <div class="modal-body">
         <div id="filesSketches" class="mb-3">
-          <label class="form-label">Files</label>
+          <label class="form-label">{{ ui_t('common.files') }}</label>
           <input type="file" name="files" class="form-control mb-2" accept=".jpeg,jpg,png,tiff,svg,pdf" multiple>
         </div>
-        <button type="button" class="btn btn-sm btn-outline-secondary mb-3" onclick="addFileInput('filesSketches')">+ add files input</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary mb-3" onclick="addFileInput('filesSketches')">{{ ui_t('common.add_file_input') }}</button>
 
         <div class="row g-2">
           <div class="col-md-4">
-            <label class="form-label">Sketch type</label>
-            <input type="text" name="sketch_typ" class="form-control" required>
+            <label class="form-label" for="su_upload_sketch_type">{{ ui_t('media.sketch_type') }}</label>
+            <input type="text" name="sketch_typ" id="su_upload_sketch_type" class="form-control" required>
+            {{ term_preview('su_upload_sketch_type', 'sketch_typ') }}
           </div>
           <div class="col-md-4">
             <label class="form-label">{{ ui_t('su.author_email') }}</label>
             <input type="email" name="author" class="form-control" value="{{ user_email }}" data-default-author required>
           </div>
           <div class="col-md-4">
-            <label class="form-label">Date (optional)</label>
+            <label class="form-label">{{ ui_t('common.date_optional') }}</label>
             <input type="date" name="datum" class="form-control">
           </div>
           <div class="col-12">
-            <label class="form-label">Notes</label>
+            <label class="form-label">{{ ui_t('common.notes') }}</label>
             <input type="text" name="notes" class="form-control">
           </div>
         </div>
       </div>
 
       <div class="modal-footer">
-        <span class="text-muted me-auto">SU ID: <span id="suIdPreviewSketches"></span></span>
+        <span class="text-muted me-auto">{{ ui_t('su.id') }}: <span id="suIdPreviewSketches"></span></span>
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.cancel') }}</button>
-        <button type="submit" class="btn btn-primary">Upload</button>
+        <button type="submit" class="btn btn-primary">{{ ui_t('common.upload') }}</button>
       </div>
     </form>
   </div>
@@ -806,16 +808,16 @@
   <div class="modal-dialog modal-lg">
     <form id="formDrawings" method="post" enctype="multipart/form-data" class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">Upload drawings to SU</h5>
+        <h5 class="modal-title">{{ ui_t('media.upload_drawings_su') }}</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ ui_t('common.close') }}"></button>
       </div>
 
       <div class="modal-body">
         <div id="filesDrawings" class="mb-3">
-          <label class="form-label">Files</label>
+          <label class="form-label">{{ ui_t('common.files') }}</label>
           <input type="file" name="files" class="form-control mb-2" accept=".jpeg,jpg,png,tiff,svg,pdf" multiple>
         </div>
-        <button type="button" class="btn btn-sm btn-outline-secondary mb-3" onclick="addFileInput('filesDrawings')">+ add files input</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary mb-3" onclick="addFileInput('filesDrawings')">{{ ui_t('common.add_file_input') }}</button>
 
         <div class="row g-2">
           <div class="col-md-6">
@@ -823,20 +825,20 @@
             <input type="email" name="author" class="form-control" value="{{ user_email }}" data-default-author required>
           </div>
           <div class="col-md-6">
-            <label class="form-label">Date</label>
+            <label class="form-label">{{ ui_t('common.date') }}</label>
             <input type="date" name="datum" class="form-control" required>
           </div>
           <div class="col-12">
-            <label class="form-label">Notes</label>
+            <label class="form-label">{{ ui_t('common.notes') }}</label>
             <input type="text" name="notes" class="form-control">
           </div>
         </div>
       </div>
 
       <div class="modal-footer">
-        <span class="text-muted me-auto">SU ID: <span id="suIdPreviewDrawings"></span></span>
+        <span class="text-muted me-auto">{{ ui_t('su.id') }}: <span id="suIdPreviewDrawings"></span></span>
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.cancel') }}</button>
-        <button type="submit" class="btn btn-primary">Upload</button>
+        <button type="submit" class="btn btn-primary">{{ ui_t('common.upload') }}</button>
       </div>
     </form>
   </div>
@@ -848,41 +850,42 @@
   <div class="modal-dialog modal-lg">
     <form id="formPhotograms" method="post" enctype="multipart/form-data" class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">Upload photograms to SU</h5>
+        <h5 class="modal-title">{{ ui_t('media.upload_photograms_su') }}</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ ui_t('common.close') }}"></button>
       </div>
 
       <div class="modal-body">
         <div id="filesPhotograms" class="mb-3">
-          <label class="form-label">Files</label>
+          <label class="form-label">{{ ui_t('common.files') }}</label>
           <input type="file" name="files" class="form-control mb-2" accept=".jpeg,jpg,png,tiff,svg,pdf" multiple>
         </div>
-        <button type="button" class="btn btn-sm btn-outline-secondary mb-3" onclick="addFileInput('filesPhotograms')">+ add files input</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary mb-3" onclick="addFileInput('filesPhotograms')">{{ ui_t('common.add_file_input') }}</button>
 
         <div class="row g-2">
           <div class="col-md-6">
-            <label class="form-label">Photogram type</label>
-            <input type="text" name="photogram_typ" class="form-control" required>
+            <label class="form-label" for="su_upload_photogram_type">{{ ui_t('media.photogram_type') }}</label>
+            <input type="text" name="photogram_typ" id="su_upload_photogram_type" class="form-control" required>
+            {{ term_preview('su_upload_photogram_type', 'photogram_typ') }}
           </div>
           <div class="col-md-6">
-            <label for="suPhotogramDate" class="form-label">Date</label>
+            <label for="suPhotogramDate" class="form-label">{{ ui_t('common.date') }}</label>
             <input type="date" name="datum" id="suPhotogramDate" class="form-control" value="{{ today_iso }}" required>
           </div>
           <div class="col-md-6">
-            <label class="form-label">Ref. sketch (optional)</label>
-            <input type="text" name="ref_sketch" class="form-control" placeholder="id_sketch">
+            <label class="form-label">{{ ui_t('media.ref_sketch') }}</label>
+            <input type="text" name="ref_sketch" class="form-control" placeholder="{{ ui_t('media.sketch_id') }}">
           </div>
           <div class="col-12">
-            <label class="form-label">Notes</label>
+            <label class="form-label">{{ ui_t('common.notes') }}</label>
             <input type="text" name="notes" class="form-control">
           </div>
         </div>
       </div>
 
       <div class="modal-footer">
-        <span class="text-muted me-auto">SU ID: <span id="suIdPreviewPhotograms"></span></span>
+        <span class="text-muted me-auto">{{ ui_t('su.id') }}: <span id="suIdPreviewPhotograms"></span></span>
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.cancel') }}</button>
-        <button type="submit" class="btn btn-primary">Upload</button>
+        <button type="submit" class="btn btn-primary">{{ ui_t('common.upload') }}</button>
       </div>
     </form>
   </div>
@@ -895,7 +898,7 @@
     <div class="modal-content">
 
       <div class="modal-header">
-        <h5 class="modal-title">Help: New stratigraphic unit</h5>
+        <h5 class="modal-title">{{ ui_t('su.help_title') }}</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ ui_t('common.close') }}"></button>
       </div>
 
@@ -917,7 +920,7 @@
 <script>
   window.ArcheoDBOpenEditSuId = {{ open_edit_su_id|tojson }};
 </script>
-<script src="{{ url_for('static', filename='js/list_table.js', v='list-layout-2') }}"></script>
-<script src="{{ url_for('static', filename='js/su.js', v='su-create-links-1') }}"></script>
+<script src="{{ url_for('static', filename='js/list_table.js', v='su-localization-2') }}"></script>
+<script src="{{ url_for('static', filename='js/su.js', v='su-localization-2') }}"></script>
 <script src="{{ url_for('static', filename='js/su_attributes.js', v='su-attributes-1') }}"></script>
 {% endblock %}

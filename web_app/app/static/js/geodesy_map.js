@@ -101,7 +101,7 @@
     }
 
     if (!res.ok) {
-      throw new Error(data?.error || data?.description || text || `Request failed (${res.status})`);
+      throw new Error(data?.error || data?.description || text || window.ArcheoI18n.t('geodesy_map.request_failed_arg1', {arg1: res.status}));
     }
 
     return data || {};
@@ -177,8 +177,8 @@
         layer.bindPopup(`
           <div>
             <strong>ID:</strong> ${escapeHtml(p.id_pts)}<br>
-            <strong>Code:</strong> ${escapeHtml(p.code)}<br>
-            <strong>Notes:</strong> ${escapeHtml(p.notes)}
+            <strong>${window.ArcheoI18n.html('geodesy_map.code')}</strong> ${escapeHtml(p.code)}<br>
+            <strong>${window.ArcheoI18n.html('media.notes')}</strong> ${escapeHtml(p.notes)}
           </div>
         `);
       }
@@ -201,7 +201,7 @@
       style: () => ({ weight: 2, fillOpacity: 0.05 }),
       onEachFeature: (feature, layer) => {
         const name = feature?.properties?.polygon_name || "";
-        layer.bindPopup(`<strong>Polygon:</strong> ${escapeHtml(name)}`);
+        layer.bindPopup(`<strong>${window.ArcheoI18n.html('polygons.polygon')}</strong> ${escapeHtml(name)}`);
       }
     }));
   }
@@ -229,9 +229,9 @@
       onEachFeature: (feature, layer) => {
         const p = feature?.properties || {};
         layer.bindPopup(`
-          <strong>Photo:</strong> ${escapeHtml(p.id_foto)}<br>
+          <strong>${window.ArcheoI18n.html('geodesy_map.photo')}</strong> ${escapeHtml(p.id_foto)}<br>
           ${escapeHtml(p.file_name)}<br>
-          alt: ${escapeHtml(p.gps_alt)}
+          ${window.ArcheoI18n.html('geodesy_map.alt')} ${escapeHtml(p.gps_alt)}
         `);
       }
     }));
@@ -277,7 +277,7 @@
       limit: modalPageSize
     });
     const data = await requestJson(`${EP.list}?${qs.toString()}`);
-    if (!data.ok) throw new Error(data.error || "list failed");
+    if (!data.ok) throw new Error(data.error || window.ArcheoI18n.t('geodesy_map.list_failed'));
 
     const tb = byId("geoptsTbody");
     tb.textContent = "";
@@ -295,8 +295,8 @@
       appendTextCell(tr, r.notes);
 
       const actions = document.createElement("td");
-      actions.appendChild(actionButton("Edit", "edit", r.id_pts, "btn btn-sm btn-outline-primary me-1"));
-      actions.appendChild(actionButton("Delete", "del", r.id_pts, "btn btn-sm btn-outline-danger"));
+      actions.appendChild(actionButton(window.ArcheoI18n.t('common.edit'), "edit", r.id_pts, "btn btn-sm btn-outline-primary me-1"));
+      actions.appendChild(actionButton(window.ArcheoI18n.t('common.delete'), "del", r.id_pts, "btn btn-sm btn-outline-danger"));
       tr.appendChild(actions);
       tb.appendChild(tr);
     }
@@ -305,8 +305,8 @@
     const totalPages = Number(data.total_pages) || 1;
     const first = total ? ((modalPage - 1) * modalPageSize) + 1 : 0;
     const last = total ? first + (data.rows || []).length - 1 : 0;
-    byId("geoptsPageSummary").textContent = total ? `Showing ${first}-${last} of ${total}` : "0 points";
-    byId("geoptsPageLabel").textContent = `Page ${modalPage} of ${totalPages}`;
+    byId("geoptsPageSummary").textContent = total ? window.ArcheoI18n.t('list.showing', {start: first, end: last, count: total}) : window.ArcheoI18n.t('geodesy.0_points');
+    byId("geoptsPageLabel").textContent = window.ArcheoI18n.t('geodesy_map.page_arg1_of_arg2', {arg1: modalPage, arg2: totalPages});
     byId("btnGeoptsPrev").disabled = modalPage <= 1;
     byId("btnGeoptsNext").disabled = modalPage >= totalPages;
   }
@@ -324,9 +324,9 @@
   }
 
   async function doDelete(id) {
-    if (!confirm(`Delete point ID ${id}?`)) return;
+    if (!confirm(window.ArcheoI18n.t('geodesy_map.delete_point_id_arg1', {arg1: id}))) return;
     const data = await requestJson(`${EP.delBase}/${id}`, { method: "POST" });
-    if (!data.ok) throw new Error(data.error || "delete failed");
+    if (!data.ok) throw new Error(data.error || window.ArcheoI18n.t('geodesy_map.delete_failed'));
     await modalReload();
     await reloadAll();
   }
@@ -363,7 +363,7 @@
     });
 
     if (!data.ok) {
-      showEditError(new Error(data.error || "update failed"), "Update failed.");
+      showEditError(new Error(data.error || window.ArcheoI18n.t('geodesy_map.update_failed')), window.ArcheoI18n.t('archeo_objects_edit.update_failed'));
       return;
     }
 
@@ -434,7 +434,7 @@
       if (action === "del") {
         await doDelete(id).catch((error) => {
           console.error(error);
-          alert(error?.message || "Delete failed.");
+          alert(error?.message || window.ArcheoI18n.t('archeo_objects_edit.delete_failed'));
         });
         return;
       }
@@ -451,7 +451,7 @@
     byId("btnSaveEdit")?.addEventListener("click", () => {
       saveEdit().catch((error) => {
         console.error(error);
-        showEditError(error, "Update failed.");
+        showEditError(error, window.ArcheoI18n.t('archeo_objects_edit.update_failed'));
       });
     });
   }

@@ -1,31 +1,28 @@
 <p>
-  Import a CSV or TXT file containing one geodetic point per row. The expected
-  column order is <code>id_pts, x, y, h, code, notes</code>. The point code and
-  notes are optional. Coordinates must use the project SRID shown in the form.
+  {{ ui_t('help.geodesy.import_a_csv_or_txt_file_containing_one_geodetic_point') }} <code>id_pts, x, y, h, code, notes</code>{{ ui_t('help.geodesy.the_point_code_and_notes_are_optional_coordinates_must_use') }}
 </p>
 
-<p class="mb-2"><strong>Point codes</strong></p>
+<p class="mb-2"><strong>{{ ui_t('help.geodesy.point_codes') }}</strong></p>
 <div class="table-responsive">
   <table class="table table-sm table-striped align-middle">
     <thead>
-      <tr><th>Code</th><th>Meaning</th></tr>
+      <tr><th>{{ ui_t('common.code') }}</th><th>{{ ui_t('geometry.meaning') }}</th></tr>
     </thead>
     <tbody>
-      <tr><td><code>SU</code></td><td>Tracking boundaries of a stratigraphic unit</td></tr>
-      <tr><td><code>FX</code></td><td>Fix, for example a nail</td></tr>
-      <tr><td><code>EP</code></td><td>Excavation polygon</td></tr>
-      <tr><td><code>FO</code></td><td>Photogrammetric point</td></tr>
-      <tr><td><code>NI</code></td><td>Nivelation for making surfaces</td></tr>
-      <tr><td><code>PF</code></td><td>Point field for total station stationing</td></tr>
-      <tr><td><code>FI</code></td><td>Point for precise finds measuring</td></tr>
-      <tr><td><code>PR</code></td><td>Direct profile measuring</td></tr>
-      <tr><td><code>SP</code></td><td>Special meaning, described freely in notes</td></tr>
+      <tr><td><code>SU</code></td><td>{{ term('geopt_code', 'SU') }}</td></tr>
+      <tr><td><code>FX</code></td><td>{{ term('geopt_code', 'FX') }}</td></tr>
+      <tr><td><code>EP</code></td><td>{{ term('geopt_code', 'EP') }}</td></tr>
+      <tr><td><code>FO</code></td><td>{{ term('geopt_code', 'FO') }}</td></tr>
+      <tr><td><code>NI</code></td><td>{{ term('geopt_code', 'NI') }}</td></tr>
+      <tr><td><code>PF</code></td><td>{{ term('geopt_code', 'PF') }}</td></tr>
+      <tr><td><code>FI</code></td><td>{{ ui_t('help.geodesy.point_for_precise_finds_measuring') }}</td></tr>
+      <tr><td><code>PR</code></td><td>{{ ui_t('help.geodesy.direct_profile_measuring') }}</td></tr>
+      <tr><td><code>SP</code></td><td>{{ term('geopt_code', 'SP') }}</td></tr>
     </tbody>
   </table>
 </div>
 
 <p class="mb-0">
-  Supported delimiters are comma, semicolon and whitespace. A header row is
-  optional. Empty lines and lines beginning with <code>#</code> or <code>//</code>
-  are ignored.
+  {{ ui_t('help.geodesy.supported_delimiters_are_comma_semicolon_and_whitespace_a_header_row') }} <code>#</code> {{ ui_t('help.geodesy.or') }} <code>//</code>
+  {{ ui_t('help.geodesy.are_ignored') }}
 </p>

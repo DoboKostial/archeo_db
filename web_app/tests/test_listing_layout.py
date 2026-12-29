@@ -1,16 +1,22 @@
 from html.parser import HTMLParser
+from html import unescape
+from importlib import resources
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import threading
+from string import Formatter
 
 import pytest
 from flask import Flask, g, render_template, url_for
 from werkzeug.serving import make_server
 
 from app.routes.su import _su_row_to_dict
+from app.i18n.translator import Translator
+from app.i18n.web import LANGUAGE_COOKIE
 
 
 class _Markup(HTMLParser):
@@ -343,12 +349,72 @@ def test_inventory_names_and_striped_tables(app, template, headings):
     assert all("table-striped" in classes for classes in parsed.tables)
 
 
+@pytest.mark.parametrize("language", Translator().get_language_specs())
+def test_all_web_pages_have_language_catalogs_and_localized_controls(app, language):
+    translator = Translator()
+    directory = resources.files("app.i18n").joinpath("interface")
+    reference = json.loads(directory.joinpath("en.json").read_text(encoding="utf-8"))
+    catalog = json.loads(directory.joinpath(f"{language}.json").read_text(encoding="utf-8"))
+    assert reference.keys() <= catalog.keys()
+    for key, source in reference.items():
+        value = catalog[key]
+        assert isinstance(value, str) and value.strip(), key
+        expected = {field for _, field, _, _ in Formatter().parse(source) if field}
+        actual = {field for _, field, _, _ in Formatter().parse(value) if field}
+        if key == "geometry.bulk_confirm":
+            expected.discard("kind")
+            actual.discard("kind")
+        assert actual == expected, key
+
+    templates = {
+        "index": "dashboard.choose_the_database_to_work_with",
+        "admin": "admin.existing_users",
+        "polygons": "polygons.define_polygon_manualy",
+        "sections": "sections.section_metadata",
+        "objects": "object.new_archaeological_object",
+        "list_objects": "object.existing_archaeological_objects",
+        "finds_samples": "finds.save_find",
+        "geodesy": "geodesy.geodesy_import_points",
+        "photos": "media.photo_metadata",
+        "photograms": "media.upload_photograms",
+        "sketches": "media.sketch_metadata",
+        "drawings": "media.drawing_metadata",
+        "analyze": "analyze.run_checks",
+        "harrismatrix": "harrismatrix.generate_harris_matrix",
+        "reports": "common.reports",
+        "login": "auth.sign_in",
+        "profile": "auth.change_password",
+        "forgot_password": "auth.forgotten_password",
+        "reset_password": "auth.reset_password",
+    }
+    context = _context(1)
+    context.update(user_name="Test User", user_email="author@example.invalid", user_role="archeolog",
+                   db_sizes=[], mobile_api_base_url=None, selected_db_bad_checks=None,
+                   reports=[], t=lambda key, **kwargs: translator.t(key, language, **kwargs),
+                   token="test-token", email="author@example.invalid", sj_type_counts=[],
+                   total_sj_count=1, object_count=0, sj_without_relation=1,
+                   photo_typ_choices=["vertical"], photogram_typ_choices=["stereo"],
+                   sketch_typ_choices=["sketch"], find_types=["ceramics"], sample_types=["archaeobotany"])
+    with app.test_request_context(headers={"Cookie": f"{LANGUAGE_COOKIE}={language}"}):
+        for template, key in templates.items():
+            html = render_template(f"{template}.html", **context)
+            assert f'<html lang="{language}" dir="{translator.get_language_specs()[language].direction}">' in html
+            visible_html = unescape(re.sub(r"<script\b[^>]*>.*?</script>|<!--.*?-->", "", html, flags=re.S))
+            assert catalog[key] in visible_html, (template, key)
+            if template == "photos":
+                assert 'value="vertical"' in html
+                assert translator.term("photo_typ", "vertical", language) in visible_html
+            if template == "finds_samples":
+                assert 'value="ceramics"' in html
+                assert translator.term("find_type", "ceramics", language) in visible_html
+
+
 def test_shared_assets_use_updated_cache_version(app):
     with app.test_request_context():
         for template in ("polygons", "add_su", "objects", "sections"):
             html = render_template(f"{template}.html", **_context(1))
             assert "css/custom.css?v=localization-flags-1" in html
-            assert "js/list_table.js?v=list-layout-2" in html
+            assert "js/list_table.js?v=su-localization-2" in html
 
 
 UPLOAD_AUTHOR_MODALS = [

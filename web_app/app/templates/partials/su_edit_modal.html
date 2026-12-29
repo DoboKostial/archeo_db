@@ -49,28 +49,28 @@
                   <div class="excav-extent-actions"
                        data-choice-group
                        data-choice-target="edit_excav_extent"
-                       aria-label="Quick excavation extent selection">
-                    <button type="button" class="negative-choice-btn excav-extent-btn" data-choice-value="0" title="0%" aria-label="Excavation extent 0%">
+                       aria-label="{{ ui_t('su.quick_excav_extent') }}">
+                    <button type="button" class="negative-choice-btn excav-extent-btn" data-choice-value="0" title="0%" aria-label="{{ ui_t('su.excav_extent_value', percent=0) }}">
                       <span class="negative-mini-icon extent-choice-icon extent-empty" aria-hidden="true">
                         <span class="extent-percent-label">0%</span>
                       </span>
                     </button>
-                    <button type="button" class="negative-choice-btn excav-extent-btn" data-choice-value="25" title="25%" aria-label="Excavation extent 25%">
+                    <button type="button" class="negative-choice-btn excav-extent-btn" data-choice-value="25" title="25%" aria-label="{{ ui_t('su.excav_extent_value', percent=25) }}">
                       <span class="negative-mini-icon extent-choice-icon extent-quarter" aria-hidden="true">
                         <span class="extent-percent-label">25%</span>
                       </span>
                     </button>
-                    <button type="button" class="negative-choice-btn excav-extent-btn" data-choice-value="50" title="50%" aria-label="Excavation extent 50%">
+                    <button type="button" class="negative-choice-btn excav-extent-btn" data-choice-value="50" title="50%" aria-label="{{ ui_t('su.excav_extent_value', percent=50) }}">
                       <span class="negative-mini-icon extent-choice-icon extent-half" aria-hidden="true">
                         <span class="extent-percent-label">50%</span>
                       </span>
                     </button>
-                    <button type="button" class="negative-choice-btn excav-extent-btn" data-choice-value="75" title="75%" aria-label="Excavation extent 75%">
+                    <button type="button" class="negative-choice-btn excav-extent-btn" data-choice-value="75" title="75%" aria-label="{{ ui_t('su.excav_extent_value', percent=75) }}">
                       <span class="negative-mini-icon extent-choice-icon extent-three-quarter" aria-hidden="true">
                         <span class="extent-percent-label">75%</span>
                       </span>
                     </button>
-                    <button type="button" class="negative-choice-btn excav-extent-btn" data-choice-value="100" title="100%" aria-label="Excavation extent 100%">
+                    <button type="button" class="negative-choice-btn excav-extent-btn" data-choice-value="100" title="100%" aria-label="{{ ui_t('su.excav_extent_value', percent=100) }}">
                       <span class="negative-mini-icon extent-choice-icon extent-full" aria-hidden="true">
                         <span class="extent-percent-label">100%</span>
                       </span>
@@ -219,15 +219,15 @@
                 {{ structure_fields(prefix='edit_') }}
                 <div class="row g-2">
                   <div class="col-md-4">
-                    <label class="form-label">Length</label>
+                    <label class="form-label">{{ ui_t('su.length') }}</label>
                     <input type="number" step="0.01" class="form-control" name="length_m" id="edit_length_m">
                   </div>
                   <div class="col-md-4">
-                    <label class="form-label">Width</label>
+                    <label class="form-label">{{ ui_t('su.width') }}</label>
                     <input type="number" step="0.01" class="form-control" name="width_m" id="edit_width_m">
                   </div>
                   <div class="col-md-4">
-                    <label class="form-label">Height</label>
+                    <label class="form-label">{{ ui_t('su.height') }}</label>
                     <input type="number" step="0.01" class="form-control" name="height_m" id="edit_height_m">
                   </div>
                 </div>
@@ -237,8 +237,8 @@
 
           <div class="col-lg-4">
             <fieldset class="border p-3 rounded-3 bg-light mb-3">
-              <legend class="float-none w-auto px-2">Polygons</legend>
-              {% call link_picker('edit_polygon_names', 'polygon', 'Polygons') %}
+              <legend class="float-none w-auto px-2">{{ ui_t('common.polygons') }}</legend>
+              {% call link_picker('edit_polygon_names', 'polygon', ui_t('common.polygons')) %}
               <select id="edit_polygon_names" name="polygon_names" class="form-select" multiple size="8">
                 {% for p in polygons %}
                   <option value="{{ p }}">{{ p }}</option>
@@ -248,30 +248,30 @@
             </fieldset>
 
             <fieldset class="border p-3 rounded-3 bg-light mb-3">
-              <legend class="float-none w-auto px-2">Negative fills</legend>
+              <legend class="float-none w-auto px-2">{{ ui_t('su.negative_fills') }}</legend>
               <div data-edit-su-fills="negative" hidden>
-                {% call link_picker('edit_fill_ids', 'fill', 'Is filled by (deposit / structure SU IDs)') %}
+                {% call link_picker('edit_fill_ids', 'fill', ui_t('su.filled_by')) %}
                 <input class="form-control" id="edit_fill_ids" name="fill_ids" placeholder="101, 102" disabled>
                 {% endcall %}
               </div>
               <div data-edit-su-fills="fill" hidden>
-                {% call link_picker('edit_negative_ids', 'negative', 'Fills negatives (SU IDs)') %}
+                {% call link_picker('edit_negative_ids', 'negative', ui_t('su.fills_negatives')) %}
                 <input class="form-control" id="edit_negative_ids" name="negative_ids" placeholder="100, 200" disabled>
                 {% endcall %}
               </div>
             </fieldset>
             <fieldset class="border p-3 rounded-3 bg-light">
-              <legend class="float-none w-auto px-2">Stratigraphic relations</legend>
+              <legend class="float-none w-auto px-2">{{ ui_t('su.relations') }}</legend>
               <div class="mb-2">
-                <label class="form-label">Below (SU IDs)</label>
+                <label class="form-label">{{ ui_t('su.below') }}</label>
                 <input type="text" class="form-control" id="edit_below_ids" name="below_ids" placeholder="1, 2">
               </div>
               <div class="mb-2">
-                <label class="form-label">Equal (=)</label>
+                <label class="form-label">{{ ui_t('su.equal') }}</label>
                 <input type="text" class="form-control" id="edit_equal_ids" name="equal_ids" placeholder="1, 2">
               </div>
               <div>
-                <label class="form-label">Above (SU IDs)</label>
+                <label class="form-label">{{ ui_t('su.above') }}</label>
                 <input type="text" class="form-control" id="edit_above_ids" name="above_ids" placeholder="1, 2">
               </div>
             </fieldset>

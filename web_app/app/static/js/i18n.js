@@ -10,6 +10,11 @@
       return text.replace(/\{(\w+)\}/g, (match, name) =>
         Object.hasOwn(params, name) ? String(params[name]) : match);
     },
+    html(key, params = {}) {
+      return this.t(key, params).replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[char]);
+    },
     term(domain, value) {
       if (value == null) return "";
       const key = `${domain}.${value}`;

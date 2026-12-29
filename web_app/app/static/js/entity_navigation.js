@@ -1,6 +1,7 @@
 /* Record navigation shared by entity editors; no saves or page redirects. */
 (function () {
   "use strict";
+  const t = (key, fallback, params = {}) => window.ArcheoI18n?.t(key, params) ?? fallback;
   const config = window.ArcheoEntityNavigationConfig || {};
   const registrations = new WeakMap();
 
@@ -21,7 +22,7 @@
     const toolbar = document.createElement("div");
     toolbar.className = "entity-navigation me-auto";
     toolbar.setAttribute("role", "group");
-    toolbar.setAttribute("aria-label", "Navigate records");
+    toolbar.setAttribute("aria-label", t("record_nav.navigate", "Navigate records"));
     const buttons = new Map();
     [-10, -1, 1, 10].forEach(step => {
       const button = document.createElement("button");
@@ -29,7 +30,14 @@
       button.className = "btn btn-sm btn-outline-secondary entity-navigation-button";
       button.dataset.entityStep = step;
       button.disabled = true;
-      button.title = `${step < 0 ? "Previous" : "Next"} ${Math.abs(step)} record${Math.abs(step) > 1 ? "s" : ""}`;
+      const count = Math.abs(step);
+      if (step < 0) {
+        button.title = count === 1 ? t("record_nav.previous_one", "Previous 1 record")
+          : t("record_nav.previous_many", `Previous ${count} records`, {count});
+      } else {
+        button.title = count === 1 ? t("record_nav.next_one", "Next 1 record")
+          : t("record_nav.next_many", `Next ${count} records`, {count});
+      }
       button.setAttribute("aria-label", button.title);
       for (let i = 0; i < (Math.abs(step) === 10 ? 2 : 1); i++) {
         const icon = document.createElement("img");
@@ -76,14 +84,14 @@
           headers: { Accept: "application/json" }, credentials: "same-origin",
           signal: controller.signal
         });
-        if (!response.ok) throw new Error("Navigation unavailable.");
+        if (!response.ok) throw new Error(t("record_nav.unavailable", "Navigation unavailable."));
         const data = await response.json();
         if (requestVersion !== version) return;
-        if (String(data.id) !== String(current)) throw new Error("Navigation unavailable.");
+        if (String(data.id) !== String(current)) throw new Error(t("record_nav.unavailable", "Navigation unavailable."));
         targets = data.targets || {};
       } catch (error) {
         if (requestVersion === version && error.name !== "AbortError") {
-          status.textContent = "Navigation unavailable. Reopen this editor to retry.";
+          status.textContent = t("record_nav.retry", "Navigation unavailable. Reopen this editor to retry.");
         }
       } finally {
         if (requestVersion === version) render();
@@ -94,7 +102,7 @@
       const target = targets[step];
       if (moving || target == null || modal.getAttribute("aria-busy") === "true") return;
       if (baseline !== snapshot(modal) &&
-          !window.confirm("Discard unsaved changes and open another record?")) return;
+          !window.confirm(t("record_nav.discard", "Discard unsaved changes and open another record?"))) return;
       moving = true;
       render();
       const locked = Array.from(modal.querySelectorAll(
@@ -105,7 +113,7 @@
         await open(target);
         modal.querySelector(".modal-body")?.scrollTo(0, 0);
       } catch (_error) {
-        status.textContent = "Unable to open record. Please try again.";
+        status.textContent = t("record_nav.open_failed", "Unable to open record. Please try again.");
       } finally {
         locked.forEach(([el, inert]) => { el.inert = inert; });
         moving = false;

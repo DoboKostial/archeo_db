@@ -67,7 +67,7 @@ def reports():
 
     except Exception as e:
         logger.error(f"[{selected_db}] Error while loading /reports: {e}")
-        flash("Error while loading Reports.", "danger")
+        flash(ui_t('reports.error_while_loading_reports'), "danger")
         # Keep the app responsive; return an empty page with flashed message
         return render_template(
             "reports.html",
@@ -111,12 +111,12 @@ def generate_report(report_id: str):
 
     except KeyError as e:
         logger.error(f"[{selected_db}] Report '{report_id}' not found: {e}")
-        flash("Unknown report type.", "danger")
+        flash(ui_t('reports.unknown_report_type'), "danger")
         return abort(404)
 
     except Exception as e:
         logger.error(f"[{selected_db}] Error while generating report '{report_id}': {e}")
-        flash("Error while generating report PDF.", "danger")
+        flash(ui_t('reports.error_while_generating_report_pdf'), "danger")
         return redirect(url_for("reports.reports"))
 
 
@@ -151,12 +151,12 @@ def export_excel(export_id: str):
 
     except KeyError as e:
         logger.error(f"[{selected_db}] Unknown export id '{export_id}': {e}")
-        flash("Unknown export type.", "warning")
+        flash(ui_t('reports.unknown_export_type'), "warning")
         return redirect(url_for("reports.reports"))
 
     except Exception:
         logger.exception(f"[{selected_db}] Excel export error ({export_id})")
-        flash("Error while generating Excel export.", "danger")
+        flash(ui_t('reports.error_while_generating_excel_export'), "danger")
         return redirect(url_for("reports.reports"))
 
 
@@ -191,10 +191,10 @@ def export_sql(export_id: str):
 
     except KeyError as e:
         logger.error(f"[{selected_db}] Unknown export id '{export_id}': {e}")
-        flash("Unknown export type.", "warning")
+        flash(ui_t('reports.unknown_export_type'), "warning")
         return redirect(url_for("reports.reports"))
 
     except Exception:
         logger.exception(f"[{selected_db}] SQL export error ({export_id})")
-        flash("Error while generating SQL export.", "danger")
+        flash(ui_t('reports.error_while_generating_sql_export'), "danger")
         return redirect(url_for("reports.reports"))

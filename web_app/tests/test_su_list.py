@@ -1,11 +1,17 @@
 from datetime import date
+from html import unescape
 from html.parser import HTMLParser
+from importlib import resources
 import json
+import re
+from string import Formatter
 
 import pytest
 from flask import url_for
 
 from app.routes import su as su_routes
+from app.i18n.translator import Translator
+from app.i18n.web import CLIENT_MESSAGE_KEYS, LANGUAGE_COOKIE
 
 
 @pytest.mark.parametrize("direct, parents, expected", [
@@ -165,6 +171,71 @@ def test_empty_su_list_renders_without_table(client, monkeypatch):
     assert response.status_code == 200
     assert "No SUs stored yet." in response.get_data(as_text=True)
     assert 'id="suTable"' not in response.get_data(as_text=True)
+
+
+def test_su_page_localizes_controls_and_shared_geometry_actions(client, monkeypatch):
+    client.set_cookie(LANGUAGE_COOKIE, "cs")
+    _prepare(client, monkeypatch, [_row()], {})
+    response = client.get("/add-su")
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    visible_html = re.sub(r"<script\b[^>]*>.*?</script>|<!--.*?-->", "", html, flags=re.S)
+    for label in (
+        "Stratigrafické vztahy", "Pod (ID SJ)", "Totožná (=)", "Nad (ID SJ)",
+        "Uložit SJ", "Připojit grafickou dokumentaci", "Nahrát fotografie",
+        "Přepočítat geometrie (všechny)", "Zobrazit vše na mapě", "Definovat geometrii",
+        "Fotografie (0)", "Nápověda: Nová stratigrafická jednotka",
+    ):
+        assert label in visible_html
+    for label in (
+        "Stratigraphic relations", "Below (SU IDs)", "Save SU",
+        "Attach graphic documentation", "Upload photos", "Recalculate geometries (all)",
+        "Show all on map", "Define geometry",
+    ):
+        assert label not in visible_html
+    assert _ListMarkup(html).payloads[0]["typ"] == "deposit"
+
+
+@pytest.mark.parametrize("language", Translator().get_language_specs())
+def test_su_interface_catalog_is_complete_and_rendered(client, monkeypatch, language):
+    directory = resources.files("app.i18n").joinpath("interface")
+    reference = json.loads(directory.joinpath("en.json").read_text(encoding="utf-8"))
+    catalog = json.loads(directory.joinpath(f"{language}.json").read_text(encoding="utf-8"))
+    report_keys = {
+        "common.reports", "common.generate_pdf", "common.export_excel", "common.export_sql",
+        "common.generated_on", "common.more", "common.page", "common.no_media",
+        "common.no_image", "common.via_sj", "media.photos.title", "media.drawings.title",
+        "media.sketches.title", "media.photograms.title",
+    }
+    namespaces = ("common.", "nav.", "su.", "media.", "geometry.", "glossary.", "list.", "record_nav.")
+    keys = {key for key in reference if key.startswith(namespaces)} - report_keys
+    assert keys <= catalog.keys()
+
+    for key in keys:
+        assert isinstance(catalog[key], str) and catalog[key].strip(), key
+        expected = {field for _, field, _, _ in Formatter().parse(reference[key]) if field}
+        actual = {field for _, field, _, _ in Formatter().parse(catalog[key]) if field}
+        if key == "geometry.bulk_confirm":
+            expected.discard("kind")
+            actual.discard("kind")
+        assert actual == expected, key
+
+    client.set_cookie(LANGUAGE_COOKIE, language)
+    _prepare(client, monkeypatch, [_row()], {})
+    response = client.get("/add-sj")
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    spec = Translator().get_language_specs()[language]
+    assert f'<html lang="{language}" dir="{spec.direction}">' in html
+    client_catalog = json.loads(re.search(r"window\.ArcheoI18nCatalogs = (.*?);\s*</script>", html, re.S).group(1))
+    for key in CLIENT_MESSAGE_KEYS:
+        if not key.startswith("auth."):
+            assert client_catalog["interface"][key] == catalog[key], key
+    visible_html = unescape(re.sub(r"<script\b[^>]*>.*?</script>|<!--.*?-->", "", html, flags=re.S))
+    for key in ("su.relations", "su.save", "su.attach_media", "media.upload_photos",
+                "geometry.recalculate_all", "geometry.show_all", "geometry.define", "su.help_title"):
+        assert catalog[key] in visible_html, key
+    assert _ListMarkup(html).payloads[0]["typ"] == "deposit"
 
 
 def test_su_list_requires_selected_database(client, monkeypatch):

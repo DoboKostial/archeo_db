@@ -1,20 +1,20 @@
 {% extends "base.html" %}
 {% block content %}
 
-<h4>Existing users</h4>
+<h4>{{ ui_t('admin.existing_users') }}</h4>
 {% if not gis_available %}
-<div class="alert alert-warning">GIS access is unavailable until the auth database migration is applied.</div>
+<div class="alert alert-warning">{{ ui_t('admin.gis_access_is_unavailable_until_the_auth_database_migration_is') }}</div>
 {% endif %}
 <table class="table table-striped">
   <thead>
     <tr>
-      <th>Name</th>
-      <th>Email</th>
-      <th>Role</th>
-      <th>Status</th>
-      <th>GIS access</th>
-      <th>Last login</th>
-      <th>Action</th>
+      <th>{{ ui_t('common.name') }}</th>
+      <th>{{ ui_t('common.email') }}</th>
+      <th>{{ ui_t('admin.role') }}</th>
+      <th>{{ ui_t('admin.status') }}</th>
+      <th>{{ ui_t('auth.gis_access') }}</th>
+      <th>{{ ui_t('auth.last_login') }}</th>
+      <th>{{ ui_t('common.action') }}</th>
     </tr>
   </thead>
   <tbody>
@@ -22,9 +22,9 @@
       <tr>
         <td>{{ name }}</td>
         <td>{{ mail }}</td>
-        <td>{{ role }}</td>
-        <td>{{ "Active" if enabled else "Disabled" }}</td>
-        <td>{{ ("Enabled" if gis_enabled else "Disabled") if gis_available else "Not configured" }}</td>
+        <td>{{ term('group_role', role) }}</td>
+        <td>{{ ui_t('admin.active') if enabled else ui_t('admin.disabled') }}</td>
+        <td>{{ (ui_t('admin.enabled') if gis_enabled else ui_t('admin.disabled')) if gis_available else ui_t('admin.not_configured') }}</td>
         <td>{{ last_login.strftime('%Y-%m-%d') if last_login else "—" }}</td>
         <td>
           <div class="d-flex flex-wrap gap-2">
@@ -33,25 +33,25 @@
             class="btn btn-sm btn-outline-primary"
             data-bs-toggle="modal"
             data-bs-target="#editUserModal{{ loop.index }}"
-          >Edit</button>
+          >{{ ui_t('common.edit') }}</button>
           {% if gis_available %}
           <form method="POST" action="{{ url_for('admin.set_gis_access') }}" class="d-inline">
             <input type="hidden" name="mail" value="{{ mail }}">
             <input type="hidden" name="action" value="{{ 'revoke' if gis_enabled else 'grant' }}">
             <button type="submit" class="btn btn-sm btn-outline-info">
-              {{ 'Revoke GIS access' if gis_enabled else 'Grant GIS access' }}
+              {{ ui_t('admin.revoke_gis_access') if gis_enabled else ui_t('admin.grant_gis_access') }}
             </button>
           </form>
           {% endif %}
           {% if enabled %}
             <form method="POST" action="{{ url_for('admin.disable_user') }}" class="d-inline">
               <input type="hidden" name="mail" value="{{ mail }}">
-              <button type="submit" class="btn btn-sm btn-warning">Deactivate</button>
+              <button type="submit" class="btn btn-sm btn-warning">{{ ui_t('admin.deactivate') }}</button>
             </form>
           {% else %}
             <form method="POST" action="{{ url_for('admin.enable_user') }}" class="d-inline">
               <input type="hidden" name="mail" value="{{ mail }}">
-              <button type="submit" class="btn btn-sm btn-success">Activate</button>
+              <button type="submit" class="btn btn-sm btn-success">{{ ui_t('admin.activate') }}</button>
             </form>
           {% endif %}
           </div>
@@ -68,19 +68,19 @@
       <div class="modal-content">
         <form method="POST" action="{{ url_for('admin.edit_user') }}">
           <div class="modal-header">
-            <h5 class="modal-title">Edit user</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <h5 class="modal-title">{{ ui_t('admin.edit_user') }}</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ ui_t('common.close') }}"></button>
           </div>
           <div class="modal-body">
             <input type="hidden" name="mail" value="{{ mail }}">
             <div class="mb-3">
-              <label class="form-label">Email</label>
+              <label class="form-label">{{ ui_t('common.email') }}</label>
               <input type="email" class="form-control" value="{{ mail }}" disabled>
-              <div class="form-text">Email is the user identifier and cannot be changed.</div>
+              <div class="form-text">{{ ui_t('admin.email_is_the_user_identifier_and_cannot_be_changed') }}</div>
             </div>
             <div class="mb-3">
               <label for="edit-user-name-{{ loop.index }}" class="form-label">
-                Name <span class="required-marker" aria-hidden="true">*</span>
+                {{ ui_t('common.name') }} <span class="required-marker" aria-hidden="true">*</span>
               </label>
               <input
                 type="text"
@@ -94,7 +94,7 @@
             </div>
             <div class="mb-3">
               <label for="edit-user-role-{{ loop.index }}" class="form-label">
-                Role <span class="required-marker" aria-hidden="true">*</span>
+                {{ ui_t('admin.role') }} <span class="required-marker" aria-hidden="true">*</span>
               </label>
               <select
                 class="form-select"
@@ -103,19 +103,19 @@
                 required
               >
                 {% if role not in user_roles %}
-                  <option value="" selected disabled>Current role: {{ role }} (select a replacement)</option>
+                  <option value="" selected disabled>{{ ui_t('admin.current_role_arg1_select_a_replacement', arg1=term('group_role', role)) }}</option>
                 {% endif %}
                 {% for role_option in user_roles %}
                   <option value="{{ role_option }}" {% if role == role_option %}selected{% endif %}>
-                    {{ role_option }}
+                    {{ term('group_role', role_option) }}
                   </option>
                 {% endfor %}
               </select>
             </div>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn btn-primary">Save changes</button>
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ ui_t('common.cancel') }}</button>
+            <button type="submit" class="btn btn-primary">{{ ui_t('common.save_changes') }}</button>
           </div>
         </form>
       </div>
@@ -124,11 +124,11 @@
 {% endfor %}
 
 <!-- pagination controls -->
-<nav aria-label="User pagination">
+<nav aria-label="{{ ui_t('admin.user_pagination') }}">
   <ul class="pagination">
     {% if page > 1 %}
       <li class="page-item">
-        <a class="page-link" href="{{ url_for('admin.admin', page=page-1) }}">Previous</a>
+        <a class="page-link" href="{{ url_for('admin.admin', page=page-1) }}">{{ ui_t('common.previous') }}</a>
       </li>
     {% endif %}
     {% for p in range(1, total_pages + 1) %}
@@ -138,7 +138,7 @@
     {% endfor %}
     {% if page < total_pages %}
       <li class="page-item">
-        <a class="page-link" href="{{ url_for('admin.admin', page=page+1) }}">Next</a>
+        <a class="page-link" href="{{ url_for('admin.admin', page=page+1) }}">{{ ui_t('common.next') }}</a>
       </li>
     {% endif %}
   </ul>
@@ -147,37 +147,37 @@
 <br>
 <hr>
 
-<h4>Add new user</h4>
+<h4>{{ ui_t('admin.add_new_user') }}</h4>
 <form method="POST" action="{{ url_for('admin.add_user') }}">
   <div class="mb-3">
-    <label for="name" class="form-label">Name <span class="required-marker" aria-hidden="true">*</span></label>
+    <label for="name" class="form-label">{{ ui_t('common.name') }} <span class="required-marker" aria-hidden="true">*</span></label>
     <input type="text" class="form-control" id="name" name="name" maxlength="150" required>
   </div>
   <div class="mb-3">
-    <label for="mail" class="form-label">Email <span class="required-marker" aria-hidden="true">*</span></label>
+    <label for="mail" class="form-label">{{ ui_t('common.email') }} <span class="required-marker" aria-hidden="true">*</span></label>
     <input type="email" class="form-control" id="mail" name="mail" maxlength="63" required>
   </div>
   <div class="mb-3">
-    <label for="group_role" class="form-label">Role <span class="required-marker" aria-hidden="true">*</span></label>
+    <label for="group_role" class="form-label">{{ ui_t('admin.role') }} <span class="required-marker" aria-hidden="true">*</span></label>
     <select class="form-select" id="group_role" name="group_role" required>
       {% for role_option in user_roles %}
-        <option value="{{ role_option }}">{{ role_option }}</option>
+        <option value="{{ role_option }}">{{ term('group_role', role_option) }}</option>
       {% endfor %}
     </select>
   </div>
-  <button type="submit" class="btn btn-success">Create user</button>
+  <button type="submit" class="btn btn-success">{{ ui_t('admin.create_user') }}</button>
 </form>
 
 <hr>
 
-<h3>Existing terrain databases</h3>
+<h3>{{ ui_t('admin.existing_terrain_databases') }}</h3>
 <table class="table table-striped table-bordered">
   <thead>
     <tr>
-      <th>DB name</th>
-      <th>DB size</th>
+      <th>{{ ui_t('admin.db_name') }}</th>
+      <th>{{ ui_t('admin.db_size') }}</th>
       <th>SRID/EPSG</th>
-      <th>DB Action</th>
+      <th>{{ ui_t('admin.db_action') }}</th>
     </tr>
   </thead>
   <tbody>
@@ -187,7 +187,7 @@
         <td>{{ (size / 1024 / 1024) | round(2) }} MB</td>
         <td>
           {% if srid == 'mixed' %}
-            <span class="badge text-bg-warning">mixed</span>
+            <span class="badge text-bg-warning">{{ ui_t('admin.mixed') }}</span>
           {% elif srid %}
             EPSG:{{ srid }}
           {% else %}
@@ -197,15 +197,15 @@
         <td>
           <form method="POST" action="{{ url_for('admin.backup_database') }}" style="display: inline;">
             <input type="hidden" name="dbname" value="{{ dbname }}">
-            <button type="submit" class="btn btn-sm btn-secondary">Backup</button>
+            <button type="submit" class="btn btn-sm btn-secondary">{{ ui_t('admin.backup') }}</button>
           </form>
 
           <form method="POST"
                 action="{{ url_for('admin.delete_database') }}"
                 style="display: inline;"
-                onsubmit="return confirm('Are You sure to delete DB {{ dbname }}? This is NOT REVERTIBLE');">
+                onsubmit="return confirm(window.ArcheoI18n.t('admin.are_you_sure_to_delete_db_arg1_this_is_not', {arg1: {{ dbname|tojson|forceescape }}}));">
             <input type="hidden" name="dbname" value="{{ dbname }}">
-            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+            <button type="submit" class="btn btn-sm btn-danger">{{ ui_t('common.delete') }}</button>
           </form>
         </td>
       </tr>
@@ -213,11 +213,11 @@
   </tbody>
 </table>
 
-<h4>Create new terrain database</h4>
+<h4>{{ ui_t('admin.create_new_terrain_database') }}</h4>
 <form method="POST" action="{{ url_for('admin.create_database') }}" class="mb-4">
   <div class="row g-2">
     <div class="col-md-6">
-      <input type="text" name="dbname" class="form-control" placeholder="E.g. 004_Troy" required>
+      <input type="text" name="dbname" class="form-control" placeholder="{{ ui_t('admin.e_g_004_troy') }}" required>
     </div>
 
     <div class="col-md-4">
@@ -229,12 +229,12 @@
         <option value="3857">Web Mercator (EPSG:3857)</option>
         <option value="3035">ETRS89 / LAEA Europe (EPSG:3035)</option>
         <option value="32643">UTM zone 43N (EPSG:32643)</option>
-        <option value="other">Other…</option>
+        <option value="other">{{ ui_t('admin.other') }}</option>
       </select>
     </div>
 
     <div class="col-md-2">
-      <button type="submit" class="btn btn-success">Create database</button>
+      <button type="submit" class="btn btn-success">{{ ui_t('admin.create_database') }}</button>
     </div>
   </div>
 </form>
@@ -245,8 +245,8 @@
     <div class="modal-content">
 
       <div class="modal-header">
-        <h5 class="modal-title">Select SRID (search in spatial_ref_sys)</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h5 class="modal-title">{{ ui_t('admin.select_srid_search_in_spatial_ref_sys') }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ ui_t('common.close') }}"></button>
       </div>
 
       <div class="modal-body">
@@ -254,10 +254,10 @@
           <input id="sridSearchInput"
                  type="text"
                  class="form-control"
-                 placeholder="Type EPSG code (e.g. 5514) or name (e.g. Krovak, UTM, WGS)..."
+                 placeholder="{{ ui_t('admin.type_epsg_code_e_g_5514_or_name_e_g') }}"
                  autocomplete="off">
           <div class="form-text">
-            Search is performed in <code>terrain_db_template.spatial_ref_sys</code>.
+            {{ ui_t('admin.search_is_performed_in') }} <code>terrain_db_template.spatial_ref_sys</code>.
           </div>
         </div>
 
@@ -266,7 +266,7 @@
       </div>
 
       <div class="modal-footer">
-        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ ui_t('common.close') }}</button>
       </div>
 
     </div>
@@ -312,7 +312,7 @@ window.addEventListener('load', function () {
   function renderResults(items) {
     resultsEl.innerHTML = '';
     if (!items.length) {
-      resultsEl.innerHTML = '<div class="text-muted small">No results.</div>';
+      resultsEl.innerHTML = `<div class="text-muted small">${window.ArcheoI18n.html('admin.no_results')}</div>`;
       return;
     }
     for (const it of items) {
@@ -341,10 +341,10 @@ window.addEventListener('load', function () {
       const resp = await fetch(`/admin/srid/search?q=${encodeURIComponent(qq)}`);
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const data = await resp.json();
-      statusEl.textContent = data.length ? `Found ${data.length} result(s).` : 'No results.';
+      statusEl.textContent = data.length ? window.ArcheoI18n.t('admin.found_arg1_result_s', {arg1: data.length}) : window.ArcheoI18n.t('admin.no_results');
       renderResults(data);
     } catch (e) {
-      statusEl.textContent = 'Search failed.';
+      statusEl.textContent = window.ArcheoI18n.t('su.link_search_failed');
       resultsEl.innerHTML = '';
     }
   }

@@ -7,6 +7,7 @@ from flask import url_for
 
 from app.database import get_terrain_connection
 from app.logger import logger
+from app.i18n.web import ui_t
 from app.queries import (
     rule_geopts_outside_srid_envelope_sql,
     rule_objects_without_su_sql,
@@ -61,7 +62,7 @@ def _link(kind: str, value: Any) -> str | None:
 
 def _format_value(value: Any) -> str:
     if isinstance(value, bool):
-        return "yes" if value else "no"
+        return ui_t("common.yes") if value else ui_t("common.no")
     if isinstance(value, (list, tuple)):
         return ", ".join(str(v) for v in value)
     if value is None or value == "":
@@ -293,13 +294,85 @@ RULES: list[Rule] = [
         "module": "geodesy.geodesy",
     },
 ]
+_RULE_LABELS = {
+    'BOTTOM geom': 'analyze.bottom_geom',
+    'BOTTOM range': 'analyze.bottom_range',
+    'Deposits with missing attributes': 'analyze.deposits_with_missing_attributes',
+    'Drawing': 'field.drawing.id',
+    'Edit SU': 'su.edit',
+    'Edit drawing': 'analyze.edit_drawing',
+    'Edit object': 'object.edit_object',
+    'Edit photo': 'media.edit_photo',
+    'Edit photogram': 'media.edit_photogram',
+    'Edit point': 'geodesy.edit_point',
+    'Edit polygon': 'polygons.edit_polygon',
+    'Edit polygon A': 'analyze.edit_polygon_a',
+    'Edit polygon B': 'analyze.edit_polygon_b',
+    'Edit section': 'sections.edit_section',
+    'Edit sketch': 'media.edit_sketch',
+    'Geodesy': 'analyze.geodesy',
+    'Geodetic points outside SRID envelope': 'analyze.geodetic_points_outside_srid_envelope',
+    'Graphic Documentation': 'analyze.graphic_documentation',
+    'H': 'analyze.h',
+    'Missing attributes': 'analyze.missing_attributes',
+    'Missing points': 'analyze.missing_points',
+    'Negative SUs without recorded fills - please check': 'analyze.negative_sus_without_recorded_fills_please_check',
+    'Negatives with missing attributes': 'analyze.negatives_with_missing_attributes',
+    'Object': 'field.object.id',
+    'Objects': 'harrismatrix.objects',
+    'Objects without linked SUs': 'analyze.objects_without_linked_sus',
+    'Open module': 'analyze.open_module',
+    'Orphan drawings': 'analyze.orphan_drawings',
+    'Orphan photograms': 'analyze.orphan_photograms',
+    'Orphan photos': 'analyze.orphan_photos',
+    'Orphan sketches': 'analyze.orphan_sketches',
+    'Outside area': 'analyze.outside_area',
+    'Photo': 'field.photo.id',
+    'Photogram': 'field.photogram.id',
+    'Plan': 'analyze.plan',
+    'Point': 'analyze.point',
+    'Polygon': 'field.sample.polygon',
+    'Polygon A': 'analyze.polygon_a',
+    'Polygon B': 'analyze.polygon_b',
+    'Polygon BOTTOM edge lies outside TOP edge': 'analyze.polygon_bottom_edge_lies_outside_top_edge',
+    'Polygon ranges reference missing geodetic points': 'analyze.polygon_ranges_reference_missing_geodetic_points',
+    'Polygons': 'common.polygons',
+    'Polygons missing TOP/BOTTOM edge geometry': 'analyze.polygons_missing_top_bottom_edge_geometry',
+    'Polygons without linked SUs': 'analyze.polygons_without_linked_sus',
+    'Reason': 'analyze.reason',
+    'SRID': 'field.section.srid',
+    'SU': 'common.su',
+    'SUs with unknown excavation extent': 'analyze.sus_with_unknown_excavation_extent',
+    'SUs without any graphic documentation': 'analyze.sus_without_any_graphic_documentation',
+    'SUs without any stratigraphic relation': 'analyze.sus_without_any_stratigraphic_relation',
+    'SUs without linked polygon': 'analyze.sus_without_linked_polygon',
+    'SUs without plan or vertical documentation (NO/NO)': 'analyze.sus_without_plan_or_vertical_documentation_no_no',
+    'Same-level polygons overlap': 'analyze.same_level_polygons_overlap',
+    'Section': 'field.section.id',
+    'Sections': 'common.sections',
+    'Sections without any graphic documentation': 'analyze.sections_without_any_graphic_documentation',
+    'Sections without linked SUs': 'analyze.sections_without_linked_sus',
+    'Side': 'analyze.side',
+    'Sketch': 'field.sketch.id',
+    'Stratigraphic Units': 'analyze.stratigraphic_units',
+    'Structures with missing attributes': 'analyze.structures_with_missing_attributes',
+    'TOP geom': 'analyze.top_geom',
+    'TOP range': 'analyze.top_range',
+    'Vertical': 'analyze.vertical',
+    'X': 'field.geopt.x',
+    'Y': 'field.geopt.y',
+}
+
+
+def _label(text: str) -> str:
+    return ui_t(_RULE_LABELS[text])
 
 
 def _build_issue(rule: Rule, row: tuple[Any, ...]) -> dict[str, Any]:
     columns = rule["columns"]
     row_map = {key: row[idx] if idx < len(row) else None for idx, (key, _label) in enumerate(columns)}
     fields = [
-        {"key": key, "label": label, "value": row_map.get(key), "display": _format_value(row_map.get(key))}
+        {"key": key, "label": _label(label), "value": row_map.get(key), "display": _format_value(row_map.get(key))}
         for key, label in columns
     ]
 
@@ -308,7 +381,7 @@ def _build_issue(rule: Rule, row: tuple[Any, ...]) -> dict[str, Any]:
         value = row_map.get(column)
         url = _link(kind, value)
         if url:
-            links.append({"label": f"{label} {_format_value(value)}", "url": url, "kind": kind, "id": value})
+            links.append({"label": f"{_label(label)} {_format_value(value)}", "url": url, "kind": kind, "id": value})
 
     summary = ", ".join(field["display"] for field in fields if field["display"] != "—")
     return {"summary": summary, "fields": fields, "links": links}
@@ -318,7 +391,7 @@ def _module_link(rule: Rule) -> dict[str, str] | None:
     endpoint = rule.get("module")
     if not endpoint:
         return None
-    return {"label": "Open module", "url": url_for(endpoint)}
+    return {"label": _label("Open module"), "url": url_for(endpoint)}
 
 
 def run_analyze_checks(selected_db: str) -> dict[str, Any]:
@@ -329,9 +402,9 @@ def run_analyze_checks(selected_db: str) -> dict[str, Any]:
         with conn.cursor() as cur:
             for rule in RULES:
                 result = {
-                    "category": rule["category"],
+                    "category": _label(rule["category"]),
                     "code": rule["code"],
-                    "title": rule["title"],
+                    "title": _label(rule["title"]),
                     "severity": rule.get("severity", "error"),
                     "count": 0,
                     "issues": [],
@@ -352,7 +425,7 @@ def run_analyze_checks(selected_db: str) -> dict[str, Any]:
                 flat_results.append(result)
                 category = grouped.setdefault(
                     rule["category"],
-                    {"name": rule["category"], "checks": [], "bad_checks": 0, "issue_count": 0},
+                    {"name": _label(rule["category"]), "checks": [], "bad_checks": 0, "issue_count": 0},
                 )
                 category["checks"].append(result)
                 if result["error"] or result["count"] > 0:

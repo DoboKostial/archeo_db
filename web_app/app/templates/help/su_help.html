@@ -1,33 +1,31 @@
       <div class="modal-body">
         <p>
-          This form creates a new stratigraphic unit (SU) in <code>tab_sj</code> and its type-specific table
-          (<code>tab_sj_deposit</code>, <code>tab_sj_negativ</code>, or <code>tab_sj_structure</code>).
+          {{ ui_t('su.help_create') }}
         </p>
 
-        <h6>Polygons</h6>
+        <h6>{{ ui_t('common.polygons') }}</h6>
         <p>
-          You can attach the SU to one or more excavation polygons. Start typing a polygon name,
-          pick it from suggestions and click <strong>Add</strong>.
+          {{ ui_t('su.help_polygons') }}
         </p>
 
-        <h6>Stratigraphic relations</h6>
+        <h6>{{ ui_t('su.relations') }}</h6>
         <ul class="mb-0">
-          <li><code>&gt;</code> means: current SU is above the referenced SU.</li>
-          <li><code>&lt;</code> meas: current SU is below the referenced SU.</li>
-          <li><code>=</code> means: units are equal (same context).</li>
+          <li><code>&gt;</code> {{ ui_t('su.help_above') }}</li>
+          <li><code>&lt;</code> {{ ui_t('su.help_below') }}</li>
+          <li><code>=</code> {{ ui_t('su.help_equal') }}</li>
         </ul>
 
 
 <div class="mt-3">
-  <p class="mb-2"><strong>Figures</strong></p>
+  <p class="mb-2"><strong>{{ ui_t('su.help_figures') }}</strong></p>
 
   <div class="row g-2">
     <div class="col-md-4">
       <figure class="mb-0">
         <img src="{{ url_for('static', filename='images/SU_deposit.jpg') }}"
              class="img-fluid rounded border"
-             alt="Standard deposit example">
-        <figcaption class="small text-muted mt-1">Fig. 01: SU deposit - geom. definition.</figcaption>
+             alt="{{ ui_t('su.help_deposit_alt') }}">
+        <figcaption class="small text-muted mt-1">{{ ui_t('su.help_deposit') }}</figcaption>
       </figure>
     </div>
 
@@ -35,8 +33,8 @@
       <figure class="mb-0">
         <img src="{{ url_for('static', filename='images/SU_negativ.jpg') }}"
              class="img-fluid rounded border"
-             alt="Standard negative example">
-        <figcaption class="small text-muted mt-1">Fig. 02: SU negativ - geom. definition.</figcaption>
+             alt="{{ ui_t('su.help_negative_alt') }}">
+        <figcaption class="small text-muted mt-1">{{ ui_t('su.help_negative') }}</figcaption>
       </figure>
     </div>
 
@@ -44,8 +42,8 @@
       <figure class="mb-0">
         <img src="{{ url_for('static', filename='images/SU_structure.jpg') }}"
              class="img-fluid rounded border"
-             alt="Standard structure example">
-        <figcaption class="small text-muted mt-1">Fig. 03: SU structure - geom. definition.</figcaption>
+             alt="{{ ui_t('su.help_structure_alt') }}">
+        <figcaption class="small text-muted mt-1">{{ ui_t('su.help_structure') }}</figcaption>
       </figure>
     </div>
   </div>
@@ -53,9 +51,8 @@
 
         <hr>
 
-        <h6>Attach graphic documentation</h6>
+        <h6>{{ ui_t('su.attach_media') }}</h6>
         <p class="mb-0">
-          Media upload is independent from creating a new SU. Select an existing SU first, then upload photos,
-          sketches, drawings or photograms. Uploaded files are stored on filesystem and linked in M:N tables.
+          {{ ui_t('su.help_media') }}
         </p>
       </div>

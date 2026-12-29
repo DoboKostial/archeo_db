@@ -1,21 +1,20 @@
 <p>
-  Upload imports measured points from a TXT/CSV file into <code>tab_geopts</code>, creates bindings (ranges)
-  for the selected side (TOP or BOTTOM) and rebuilds polygon geometry.
+  {{ ui_t('help.polygons_upload.upload_imports_measured_points_from_a_txt_csv_file_into') }} <code>tab_geopts</code>{{ ui_t('help.polygons_upload.creates_bindings_ranges_for_the_selected_side_top_or_bottom') }}
 </p>
 
-<p class="mb-2"><strong>Expected file format</strong></p>
+<p class="mb-2"><strong>{{ ui_t('help.polygons_upload.expected_file_format') }}</strong></p>
 <pre class="mb-3">id_pts,x,y,h,code,polygon_name
 1,-544022.67,-1144012.81,556.1,VP,sonda1
 2,-544016.67,-1144022.81,567.1,VP,sonda1</pre>
 
 <ul>
-  <li><strong>polygon_name</strong> is taken from the last column (e.g., <code>sonda1</code>).</li>
-  <li><strong>Source EPSG</strong> is used to transform XY into the project SRID.</li>
-  <li><strong>Imported side</strong> decides whether ranges are saved to TOP or BOTTOM bindings.</li>
+  <li><strong>polygon_name</strong> {{ ui_t('help.polygons_upload.is_taken_from_the_last_column_e_g') }} <code>sonda1</code>).</li>
+  <li><strong>{{ ui_t('common.source_epsg') }}</strong> {{ ui_t('help.polygons_upload.is_used_to_transform_xy_into_the_project_srid') }}</li>
+  <li><strong>{{ ui_t('common.imported_side') }}</strong> {{ ui_t('help.polygons_upload.decides_whether_ranges_are_saved_to_top_or_bottom_bindings') }}</li>
 </ul>
 
-<p class="mb-2"><strong>Notes</strong></p>
+<p class="mb-2"><strong>{{ ui_t('common.notes') }}</strong></p>
 <ul class="mb-0">
-  <li>Bindings are created automatically from consecutive <code>id_pts</code> blocks in the file.</li>
-  <li>If the same <code>id_pts</code> already exists in <code>tab_geopts</code>, it is updated.</li>
+  <li>{{ ui_t('help.polygons_upload.bindings_are_created_automatically_from_consecutive') }} <code>id_pts</code> {{ ui_t('help.polygons_upload.blocks_in_the_file') }}</li>
+  <li>{{ ui_t('help.polygons_upload.if_the_same') }} <code>id_pts</code> {{ ui_t('help.polygons_upload.already_exists_in') }} <code>tab_geopts</code>{{ ui_t('help.polygons_upload.it_is_updated') }}</li>
 </ul>

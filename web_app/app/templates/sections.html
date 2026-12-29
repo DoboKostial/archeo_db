@@ -1,7 +1,8 @@
 {% from 'macros/geometry.html' import actions as geometry_actions, button as geometry_button, status as geometry_status %}
 {# app/templates/sections.html #}
 {% extends "base.html" %}
-{% block title %}Sections{% endblock %}
+{% from 'macros/term_preview.html' import term_preview %}
+{% block title %}{{ ui_t('common.sections') }}{% endblock %}
 {% from "macros/list_table.html" import column_header, su_links, items_modal %}
 
 {% macro section_doc_link(kind, value) -%}
@@ -30,8 +31,8 @@
                 data-bs-toggle="modal" data-bs-target="#sectionsItemsModal"
                 data-items-template="sections-items-{{ section_id }}-{{ kind }}"
                 data-items-title="{{ label }}: Section {{ section_id }} ({{ values|length }})"
-                title="Show all {{ label }} for Section {{ section_id }}"
-                aria-label="Show all {{ label }} for Section {{ section_id }}">+{{ values|length - 3 }}</button>
+                title="{{ ui_t('sections.show_all_arg1_for_section_arg2', arg1=label, arg2=section_id) }}"
+                aria-label="{{ ui_t('sections.show_all_arg1_for_section_arg2', arg1=label, arg2=section_id) }}">+{{ values|length - 3 }}</button>
         <template id="sections-items-{{ section_id }}-{{ kind }}">
           <ul class="list-unstyled mb-0">
             {% for value in values %}
@@ -49,18 +50,18 @@
 
 {% macro cut_su_picker(select_id, size, heading_class="") -%}
   <div data-cut-su-picker>
-    <label for="{{ select_id }}" class="form-label {{ heading_class }}" data-su-picker-label>Select cut stratigraphic units</label>
+    <label for="{{ select_id }}" class="form-label {{ heading_class }}" data-su-picker-label>{{ ui_t('sections.select_cut_stratigraphic_units') }}</label>
     <div data-su-enhanced hidden>
       <div class="position-relative">
         <input id="{{ select_id }}Search" type="search" class="form-control" data-su-search
-               placeholder="SU ID" role="combobox" aria-autocomplete="list" aria-expanded="false"
+               placeholder="{{ ui_t('su.id') }}" role="combobox" aria-autocomplete="list" aria-expanded="false"
                aria-controls="{{ select_id }}Suggestions" aria-describedby="{{ select_id }}Status"
                autocomplete="off" {% if not sj_ids %}disabled{% endif %}>
         <div id="{{ select_id }}Suggestions" class="list-group position-absolute w-100 shadow-sm overflow-auto"
-             style="z-index:1060; max-height:14rem;" data-su-suggestions role="listbox" aria-label="Matching SUs" hidden></div>
+             style="z-index:1060; max-height:14rem;" data-su-suggestions role="listbox" aria-label="{{ ui_t('sections.matching_sus') }}" hidden></div>
       </div>
       <div class="form-text" data-su-matches role="status"></div>
-      <ul class="list-unstyled d-flex flex-wrap gap-2 mt-2 mb-0" data-su-selected aria-label="Selected SUs"></ul>
+      <ul class="list-unstyled d-flex flex-wrap gap-2 mt-2 mb-0" data-su-selected aria-label="{{ ui_t('sections.selected_sus') }}"></ul>
     </div>
     <select class="form-select" name="ref_sj[]" id="{{ select_id }}" multiple size="{{ size }}"
             aria-describedby="{{ select_id }}Status">
@@ -74,7 +75,7 @@
 
 {% block content %}
 <div class="alert alert-info" role="alert">
-  You are working with database <strong>{{ selected_db }}</strong>.
+  {{ ui_t('common.you_are_working_with_database') }} <strong>{{ selected_db }}</strong>.
 </div>
 
 <div class="container mt-3">
@@ -90,56 +91,56 @@
 
         <!-- Title + help button aligned in one row -->
         <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-          <h4 class="mb-0">Section metadata</h4>
+          <h4 class="mb-0">{{ ui_t('sections.section_metadata') }}</h4>
           <button type="button"
                   class="btn btn-sm btn-outline-secondary"
                   data-bs-toggle="modal"
                   data-bs-target="#helpSectionDefinition"
-                  title="Help">
+                  title="{{ ui_t('common.help') }}">
             ?
           </button>
         </div>
 
         <div class="row g-2">
           <div class="col-md-4">
-            <label class="form-label">Section ID</label>
+            <label class="form-label">{{ ui_t('su.linked_section') }}</label>
             <input type="number" class="form-control" name="id_section" required>
           </div>
 
           <div class="col-md-4">
-            <label class="form-label">Section type</label>
+            <label class="form-label">{{ ui_t('sections.section_type') }}</label>
             <select name="section_type" class="form-select" required>
-              <option value="" selected disabled>-- select --</option>
-              <option value="standard">standard</option>
-              <option value="cumulative">cumulative</option>
-              <option value="synthetic">synthetic</option>
-              <option value="other">other</option>
+              <option value="" selected disabled>{{ ui_t('common.select') }}</option>
+              <option value="standard">{{ term('section_type', 'standard') }}</option>
+              <option value="cumulative">{{ term('section_type', 'cumulative') }}</option>
+              <option value="synthetic">{{ term('section_type', 'synthetic') }}</option>
+              <option value="other">{{ term('section_type', 'other') }}</option>
             </select>
           </div>
 
           <div class="col-md-4">
-            <label class="form-label">Description</label>
-            <input type="text" class="form-control" name="description" placeholder="optional">
+            <label class="form-label">{{ ui_t('common.description') }}</label>
+            <input type="text" class="form-control" name="description" placeholder="{{ ui_t('common.optional') }}">
           </div>
         </div>
 
-        <h6 class="mt-3 mb-2">Section line points (optional)</h6>
+        <h6 class="mt-3 mb-2">{{ ui_t('sections.section_line_points_optional') }}</h6>
         <div class="row g-2">
           <div class="col-sm-6">
-            <label for="sectionPointFrom" class="form-label">FROM (point ID)</label>
+            <label for="sectionPointFrom" class="form-label">{{ ui_t('sections.from_point_id') }}</label>
             <input type="number" class="form-control" id="sectionPointFrom" name="point_from" step="1">
           </div>
           <div class="col-sm-6">
-            <label for="sectionPointTo" class="form-label">TO (point ID)</label>
+            <label for="sectionPointTo" class="form-label">{{ ui_t('sections.to_point_id') }}</label>
             <input type="number" class="form-control" id="sectionPointTo" name="point_to" step="1">
           </div>
         </div>
         <div class="form-check mt-3">
           <input class="form-check-input" type="checkbox" name="replace_geometry" value="yes" id="replaceSectionGeometry">
-          <label class="form-check-label" for="replaceSectionGeometry">Allow replacing existing geometry edits and changing their source method to measured points.</label>
+          <label class="form-check-label" for="replaceSectionGeometry">{{ ui_t('common.allow_replacing_existing_geometry_edits_and_changing_their_source_method') }}</label>
         </div>
         <div class="mt-3">
-          <button type="submit" class="btn btn-primary">Save</button>
+          <button type="submit" class="btn btn-primary">{{ ui_t('common.save') }}</button>
         </div>
 
       </div>
@@ -159,7 +160,7 @@
   function confirmManualSectionRebuild(form) {
     return !form.elements.point_from.value.trim() || !form.elements.point_to.value.trim() ||
       !form.elements.replace_geometry.checked || window.confirm(
-        'Rebuild the section line from measured points? Existing GIS edits will be overwritten and their source method will change to measured points.'
+        window.ArcheoI18n.t('sections.rebuild_the_section_line_from_measured_points_existing_gis_edits')
       );
   }
 </script>
@@ -169,7 +170,7 @@
 
   <!-- Row 2: Attach graphic documentation -->
   <fieldset class="border p-3 bg-success-subtle mt-4">
-    <legend class="w-auto px-2">Attach graphic documentation</legend>
+    <legend class="w-auto px-2">{{ ui_t('su.attach_media') }}</legend>
 
     <!-- Authors datalist -->
     <datalist id="authors-list">
@@ -180,9 +181,9 @@
 
     <div class="row g-2 align-items-end mb-3">
       <div class="col-md-6">
-        <label class="form-label">Select section</label>
+        <label class="form-label">{{ ui_t('sections.select_section_2') }}</label>
         <select id="secDocSelect" class="form-select">
-          <option value="" selected>-- select section --</option>
+          <option value="" selected>{{ ui_t('sections.select_section') }}</option>
           {% for s in sections %}
             <option value="{{ s.id }}">{{ s.id }}</option>
           {% endfor %}
@@ -190,7 +191,7 @@
       </div>
       <div class="col-md-6">
         <div class="alert alert-light border mb-0 py-2">
-          <span class="text-muted">Selected:</span>
+          <span class="text-muted">{{ ui_t('common.selected_2') }}</span>
           <strong id="secDocSelectedLabel" class="ms-1">—</strong>
         </div>
       </div>
@@ -199,23 +200,23 @@
     <div class="d-flex gap-2 flex-wrap">
       <button type="button" class="btn btn-primary secDocBtn"
               data-bs-toggle="modal" data-bs-target="#modalSecPhotos">
-        Upload photos
+        {{ ui_t('media.upload_photos') }}
       </button>
       <button type="button" class="btn btn-secondary secDocBtn"
               data-bs-toggle="modal" data-bs-target="#modalSecSketches">
-        Upload sketches
+        {{ ui_t('media.upload_sketches') }}
       </button>
       <button type="button" class="btn btn-warning secDocBtn"
               data-bs-toggle="modal" data-bs-target="#modalSecPhotograms">
-        Upload photograms
+        {{ ui_t('media.upload_photograms') }}
       </button>
       <button type="button" class="btn btn-dark secDocBtn"
               data-bs-toggle="modal" data-bs-target="#modalSecDrawings">
-        Upload drawings
+        {{ ui_t('media.upload_drawings') }}
       </button>
     </div>
 
-    <small class="text-muted d-block mt-2">Allowed: .jpeg .jpg .png .tiff .pdf</small>
+    <small class="text-muted d-block mt-2">{{ ui_t('media.allowed') }}</small>
   </fieldset>
 
   <!-- Row 3: Existing sections list + GLOBAL actions -->
@@ -226,10 +227,10 @@
         <!-- Header + global buttons -->
         <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
           <div class="d-flex align-items-center gap-2">
-            <h4 class="mb-0">Existing sections</h4>
+            <h4 class="mb-0">{{ ui_t('sections.existing_sections') }}</h4>
             {% if sections %}
               <button type="button" id="sectionsResetTable" class="polygon-column-button"
-                      title="Clear filters and sorting" aria-label="Clear filters and sorting" disabled>
+                      title="{{ ui_t('common.clear_filters') }}" aria-label="{{ ui_t('common.clear_filters') }}" disabled>
                 <span class="polygon-list-icon polygon-icon-reset" aria-hidden="true"></span>
               </button>
             {% endif %}
@@ -246,13 +247,13 @@
               <thead class="table-light">
                 <tr>
                   <th scope="col" style="width:44px;" data-column="id" data-sort-type="number" aria-sort="none">{{ column_header("ID", "id", "sections") }}</th>
-                  <th scope="col" style="width:140px;" data-column="type" aria-sort="none">{{ column_header("Type", "type", "sections") }}</th>
-                  <th scope="col" style="min-width:180px;" data-column="description" aria-sort="none">{{ column_header("Description", "description", "sections") }}</th>
-                  <th scope="col" class="text-end" style="width:150px;" data-column="ranges" aria-sort="none">{{ column_header("POINT RANGES", "ranges", "sections") }}</th>
-                  <th scope="col" style="min-width:160px;" data-column="sus" aria-sort="none">{{ column_header("SUs cut", "sus", "sections") }}</th>
-                  <th scope="col" style="min-width:280px;" data-column="documentation" aria-sort="none">{{ column_header("Is documented by:", "documentation", "sections") }}</th>
-                  <th scope="col">Has geometry</th>
-                <th scope="col" class="text-end" style="width:170px;">ACTIONS</th>
+                  <th scope="col" style="width:140px;" data-column="type" aria-sort="none">{{ column_header(ui_t('common.type'), "type", "sections") }}</th>
+                  <th scope="col" style="min-width:180px;" data-column="description" aria-sort="none">{{ column_header(ui_t('common.description'), "description", "sections") }}</th>
+                  <th scope="col" class="text-end" style="width:150px;" data-column="ranges" aria-sort="none">{{ column_header(ui_t('sections.point_ranges'), "ranges", "sections") }}</th>
+                  <th scope="col" style="min-width:160px;" data-column="sus" aria-sort="none">{{ column_header(ui_t('sections.sus_cut'), "sus", "sections") }}</th>
+                  <th scope="col" style="min-width:280px;" data-column="documentation" aria-sort="none">{{ column_header(ui_t('su.documented_by'), "documentation", "sections") }}</th>
+                  <th scope="col">{{ ui_t('su.has_geometry') }}</th>
+                <th scope="col" class="text-end" style="width:170px;">{{ ui_t('common.actions_2') }}</th>
                 </tr>
               </thead>
               <tbody id="sectionsTableBody">
@@ -267,18 +268,18 @@
                 {% set docs = s.documented_by %}
                 <tr data-list-row>
                   <td>{{ s.id }}</td>
-                  <td>{{ s.type }}</td>
+                  <td data-sort-value="{{ term('section_type', s.type) }}" data-search-value="{{ s.type }} {{ term('section_type', s.type) }}">{{ term('section_type', s.type) }}</td>
                   <td class="text-break" data-search-value="{{ s.description or '' }}">{{ s.description or '—' }}</td>
                   <td class="text-break" data-search-value="{{ s.ranges if s.ranges and s.ranges != '—' else '' }}">{{ s.ranges }}</td>
-                  <td data-search-value="{{ s.sj_ids|join(', ') }}">{{ su_links(s.sj_ids, s.id, "sections", "Section") }}</td>
+                  <td data-search-value="{{ s.sj_ids|join(', ') }}">{{ su_links(s.sj_ids, s.id, "sections", ui_t('field.section.id')) }}</td>
                   <td class="small" data-search-value="Photos ({{ docs.photos|join(', ') if docs.photos else '0' }}) Photograms ({{ docs.photograms|join(', ') if docs.photograms else '0' }}) Drawings ({{ docs.drawings|join(', ') if docs.drawings else '0' }}) Sketches ({{ docs.sketches|join(', ') if docs.sketches else '0' }})">
                     <div>
-                      {{ section_doc_group("Photos", "photos", docs.photos, s.id) }}
-                      {{ section_doc_group("Photograms", "photograms", docs.photograms, s.id) }}
+                      {{ section_doc_group(ui_t('media.photos'), "photos", docs.photos, s.id) }}
+                      {{ section_doc_group(ui_t('media.photograms'), "photograms", docs.photograms, s.id) }}
                     </div>
                     <div>
-                      {{ section_doc_group("Drawings", "drawings", docs.drawings, s.id) }}
-                      {{ section_doc_group("Sketches", "sketches", docs.sketches, s.id) }}
+                      {{ section_doc_group(ui_t('media.drawings'), "drawings", docs.drawings, s.id) }}
+                      {{ section_doc_group(ui_t('media.sketches'), "sketches", docs.sketches, s.id) }}
                     </div>
                   </td>
 
@@ -291,33 +292,33 @@
                               data-bs-toggle="modal"
                               data-bs-target="#editSectionModal"
                               data-section='{{ edit_payload|tojson }}'>
-                        Edit
+                        {{ ui_t('common.edit') }}
                       </button>
                       <button type="button"
                               class="btn btn-sm btn-outline-danger"
                               data-bs-toggle="modal"
                               data-bs-target="#deleteSectionModal"
                               data-id-section="{{ s.id }}">
-                        Delete
+                        {{ ui_t('common.delete') }}
                       </button>
                     </div>
                   </td>
                 </tr>
                 {% endfor %}
                 <tr id="sectionsNoMatches" hidden>
-                  <td colspan="8" class="text-center text-muted py-3">No sections match the filters.</td>
+                  <td colspan="8" class="text-center text-muted py-3">{{ ui_t('sections.no_sections_match_the_filters') }}</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <div id="sectionsPaginationWrap" class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
             <div id="sectionsPaginationSummary" class="text-muted small"></div>
-            <nav aria-label="Existing sections pagination">
+            <nav aria-label="{{ ui_t('sections.existing_sections_pagination') }}">
               <ul id="sectionsPagination" class="pagination pagination-sm mb-0"></ul>
             </nav>
           </div>
         {% else %}
-          <p class="text-muted mb-0">No sections stored yet.</p>
+          <p class="text-muted mb-0">{{ ui_t('sections.no_sections_stored_yet') }}</p>
         {% endif %}
       </div>
     </div>
@@ -330,7 +331,7 @@
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
       <form class="modal-content" method="POST" action="{{ url_for('sections.edit_section_manual') }}">
         <div class="modal-header">
-          <h5 class="modal-title">Edit section <span id="editSectionTitle">—</span></h5>
+          <h5 class="modal-title">{{ ui_t('sections.edit_section') }} <span id="editSectionTitle">—</span></h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
 
@@ -339,23 +340,23 @@
 
           <div class="row g-2">
             <div class="col-md-4">
-              <label class="form-label">Section ID</label>
+              <label class="form-label">{{ ui_t('su.linked_section') }}</label>
               <input type="number" class="form-control" id="editSectionIdDisplay" disabled>
             </div>
 
             <div class="col-md-4">
-              <label class="form-label">Section type</label>
+              <label class="form-label">{{ ui_t('sections.section_type') }}</label>
               <select name="section_type" class="form-select" id="editSectionType" required>
-                <option value="standard">standard</option>
-                <option value="cumulative">cumulative</option>
-                <option value="synthetic">synthetic</option>
-                <option value="other">other</option>
+                <option value="standard">{{ term('section_type', 'standard') }}</option>
+                <option value="cumulative">{{ term('section_type', 'cumulative') }}</option>
+                <option value="synthetic">{{ term('section_type', 'synthetic') }}</option>
+                <option value="other">{{ term('section_type', 'other') }}</option>
               </select>
             </div>
 
             <div class="col-md-4">
-              <label class="form-label">Description</label>
-              <input type="text" class="form-control" name="description" id="editSectionDescription" placeholder="optional">
+              <label class="form-label">{{ ui_t('common.description') }}</label>
+              <input type="text" class="form-control" name="description" id="editSectionDescription" placeholder="{{ ui_t('common.optional') }}">
             </div>
           </div>
 
@@ -365,8 +366,8 @@
         </div>
 
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save changes</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.cancel') }}</button>
+          <button type="submit" class="btn btn-primary">{{ ui_t('common.save_changes') }}</button>
         </div>
       </form>
     </div>
@@ -380,7 +381,7 @@
       const navigation = window.ArcheoEntityNavigation?.register('editSectionModal', 'section', id => {
         const button = Array.from(document.querySelectorAll('[data-section]'))
           .find(btn => String(JSON.parse(btn.dataset.section).id) === String(id));
-        if (!button) throw new Error('Section not found. Reload the page.');
+        if (!button) throw new Error(window.ArcheoI18n.t('sections.section_not_found_reload_the_page'));
         populateSection(JSON.parse(button.dataset.section));
       });
       function populateSection(section) {
@@ -440,7 +441,7 @@
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title">Sections map view</h5>
+          <h5 class="modal-title">{{ ui_t('sections.sections_map_view') }}</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
 
@@ -448,12 +449,12 @@
           <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
             <div class="form-check form-switch mb-0">
               <input class="form-check-input" type="checkbox" id="chkSectionsPolygons">
-              <label class="form-check-label" for="chkSectionsPolygons">polygons</label>
+              <label class="form-check-label" for="chkSectionsPolygons">{{ ui_t('sections.polygons') }}</label>
             </div>
             <div class="d-flex align-items-center flex-wrap gap-3 small">
-              <span><span class="d-inline-block rounded-circle me-1" style="width:10px;height:10px;background:#0f766e;"></span>sections</span>
-              <span><span class="d-inline-block rounded-circle me-1" style="width:10px;height:10px;background:#1f77b4;"></span>polygon TOP</span>
-              <span><span class="d-inline-block rounded-circle me-1" style="width:10px;height:10px;background:#d62728;"></span>polygon BOTTOM</span>
+              <span><span class="d-inline-block rounded-circle me-1" style="width:10px;height:10px;background:#0f766e;"></span>{{ ui_t('sections.sections') }}</span>
+              <span><span class="d-inline-block rounded-circle me-1" style="width:10px;height:10px;background:#1f77b4;"></span>{{ ui_t('sections.polygon_top') }}</span>
+              <span><span class="d-inline-block rounded-circle me-1" style="width:10px;height:10px;background:#d62728;"></span>{{ ui_t('sections.polygon_bottom') }}</span>
             </div>
           </div>
 
@@ -462,7 +463,7 @@
 
         <div class="modal-footer">
           <span class="text-muted me-auto" id="sectionsMapStatus">—</span>
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.close') }}</button>
         </div>
       </div>
     </div>
@@ -557,7 +558,7 @@
 
     async function addPolygonLayersToSectionsMap(map, overlays, bounds) {
       const resp = await fetch('{{ url_for("polygons.polygons_geojson") }}?mode=all', { cache: 'no-store' });
-      if (!resp.ok) throw new Error('Failed to fetch polygons geojson');
+      if (!resp.ok) throw new Error(window.ArcheoI18n.t('polygons.failed_to_fetch_polygons_geojson'));
 
       const data = await resp.json();
       const topCollection = polygonFeatureCollection(data.top || [], 'top');
@@ -567,7 +568,7 @@
         style: { color: '#1f77b4', weight: 3, fillOpacity: 0.05 },
         onEachFeature: (feature, layer) => {
           const name = escapeMapHtml(feature.properties.name || '');
-          layer.bindPopup(`<strong>${name}</strong><br><small>TOP</small>`);
+          layer.bindPopup(`<strong>${name}</strong><br><small>${window.ArcheoI18n.html('polygons.top')}</small>`);
         }
       }).addTo(map);
 
@@ -575,12 +576,12 @@
         style: { color: '#d62728', weight: 3, fillOpacity: 0.05 },
         onEachFeature: (feature, layer) => {
           const name = escapeMapHtml(feature.properties.name || '');
-          layer.bindPopup(`<strong>${name}</strong><br><small>BOTTOM</small>`);
+          layer.bindPopup(`<strong>${name}</strong><br><small>${window.ArcheoI18n.html('polygons.bottom')}</small>`);
         }
       }).addTo(map);
 
-      overlays['Polygons TOP'] = _sectionsMapLayers.polygonTop;
-      overlays['Polygons BOTTOM'] = _sectionsMapLayers.polygonBottom;
+      overlays[window.ArcheoI18n.t('sections.polygons_top')] = _sectionsMapLayers.polygonTop;
+      overlays[window.ArcheoI18n.t('sections.polygons_bottom')] = _sectionsMapLayers.polygonBottom;
       addLayerBounds(bounds, _sectionsMapLayers.polygonTop);
       addLayerBounds(bounds, _sectionsMapLayers.polygonBottom);
 
@@ -600,8 +601,8 @@
 
       const sectionsResp = await fetch('{{ url_for("sections.sections_geojson") }}', { cache: 'no-store' });
       if (!sectionsResp.ok) {
-        statusEl.textContent = 'Failed to load sections.';
-        throw new Error('Failed to fetch sections geojson');
+        statusEl.textContent = window.ArcheoI18n.t('sections.failed_to_load_sections');
+        throw new Error(window.ArcheoI18n.t('sections.failed_to_fetch_sections_geojson'));
       }
 
       const sectionsData = await sectionsResp.json();
@@ -613,7 +614,7 @@
         style: { color: '#0f766e', weight: 4, opacity: 0.95 },
         onEachFeature: (feature, layer) => {
           const id = escapeMapHtml(feature.properties.id || '');
-          layer.bindPopup(`<strong>Section ${id}</strong>`);
+          layer.bindPopup(`<strong>${window.ArcheoI18n.html('media.section_arg1', {arg1: id})}</strong>`);
         }
       }).addTo(map);
 
@@ -637,11 +638,11 @@
 
       const sectionsCount = sectionsCollection.features.length;
       if (polygonLoadFailed) {
-        statusEl.textContent = `Sections: ${sectionsCount}; polygons failed to load.`;
+        statusEl.textContent = window.ArcheoI18n.t('sections.sections_arg1_polygons_failed_to_load', {arg1: sectionsCount});
       } else if (showPolygons) {
-        statusEl.textContent = `Sections: ${sectionsCount}; polygons TOP: ${polygonCounts.top}, BOTTOM: ${polygonCounts.bottom}.`;
+        statusEl.textContent = window.ArcheoI18n.t('sections.sections_arg1_polygons_top_arg2_bottom_arg3', {arg1: sectionsCount, arg2: polygonCounts.top, arg3: polygonCounts.bottom});
       } else {
-        statusEl.textContent = sectionsCount ? `Sections: ${sectionsCount}.` : 'No sections to display.';
+        statusEl.textContent = sectionsCount ? window.ArcheoI18n.t('sections.sections_arg1', {arg1: sectionsCount}) : window.ArcheoI18n.t('sections.no_sections_to_display');
       }
     }
 
@@ -674,7 +675,7 @@
             action="{{ url_for('sections.upload_section_media', media_type='photos') }}"
             enctype="multipart/form-data">
         <div class="modal-header">
-          <h5 class="modal-title">Upload photos to section</h5>
+          <h5 class="modal-title">{{ ui_t('sections.upload_photos_to_section') }}</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
 
@@ -682,37 +683,38 @@
           <input type="hidden" name="id_section" class="secDocHidden" value="">
 
           <div id="filesSecPhotos" class="mb-3">
-            <label class="form-label">Files</label>
+            <label class="form-label">{{ ui_t('common.files') }}</label>
             <input type="file" name="files" class="form-control mb-2"
                    accept=".jpeg,.jpg,.png,.tiff,.pdf" multiple>
           </div>
           <button type="button" class="btn btn-sm btn-outline-secondary mb-3"
-                  onclick="addFileInput('filesSecPhotos')">+ add files input</button>
+                  onclick="addFileInput('filesSecPhotos')">{{ ui_t('common.add_file_input') }}</button>
 
           <div class="row g-2">
             <div class="col-md-4">
-              <label class="form-label">Photo type *</label>
-              <input type="text" name="photo_typ" class="form-control" required>
+              <label class="form-label">{{ ui_t('sections.photo_type') }}</label>
+              <input type="text" name="photo_typ" class="form-control" required id="sections_media_photo_typ_1">
+            {{ term_preview('sections_media_photo_typ_1', 'photo_typ') }}
             </div>
             <div class="col-md-4">
-              <label class="form-label">Date *</label>
+              <label class="form-label">{{ ui_t('sections.date') }}</label>
               <input type="date" name="datum" class="form-control" required>
             </div>
             <div class="col-md-4">
-              <label class="form-label">Author (email) *</label>
+              <label class="form-label">{{ ui_t('sections.author_email') }}</label>
               <input type="email" name="author" class="form-control" list="authors-list" value="{{ user_email }}" data-default-author required>
             </div>
             <div class="col-12">
-              <label class="form-label">Notes</label>
+              <label class="form-label">{{ ui_t('common.notes') }}</label>
               <input type="text" name="notes" class="form-control">
             </div>
           </div>
         </div>
 
         <div class="modal-footer">
-          <span class="text-muted me-auto">Section: <span class="secDocPreview"></span></span>
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Upload</button>
+          <span class="text-muted me-auto">{{ ui_t('sections.section') }} <span class="secDocPreview"></span></span>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.cancel') }}</button>
+          <button type="submit" class="btn btn-primary">{{ ui_t('common.upload') }}</button>
         </div>
       </form>
     </div>
@@ -726,7 +728,7 @@
             action="{{ url_for('sections.upload_section_media', media_type='sketches') }}"
             enctype="multipart/form-data">
         <div class="modal-header">
-          <h5 class="modal-title">Upload sketches to section</h5>
+          <h5 class="modal-title">{{ ui_t('sections.upload_sketches_to_section') }}</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
 
@@ -734,37 +736,38 @@
           <input type="hidden" name="id_section" class="secDocHidden" value="">
 
           <div id="filesSecSketches" class="mb-3">
-            <label class="form-label">Files</label>
+            <label class="form-label">{{ ui_t('common.files') }}</label>
             <input type="file" name="files" class="form-control mb-2"
                    accept=".jpeg,.jpg,.png,.tiff,.pdf" multiple>
           </div>
           <button type="button" class="btn btn-sm btn-outline-secondary mb-3"
-                  onclick="addFileInput('filesSecSketches')">+ add files input</button>
+                  onclick="addFileInput('filesSecSketches')">{{ ui_t('common.add_file_input') }}</button>
 
           <div class="row g-2">
             <div class="col-md-4">
-              <label class="form-label">Sketch type *</label>
-              <input type="text" name="sketch_typ" class="form-control" required>
+              <label class="form-label">{{ ui_t('sections.sketch_type') }}</label>
+              <input type="text" name="sketch_typ" class="form-control" required id="sections_media_sketch_typ_2">
+            {{ term_preview('sections_media_sketch_typ_2', 'sketch_typ') }}
             </div>
             <div class="col-md-4">
-              <label class="form-label">Author (email) *</label>
+              <label class="form-label">{{ ui_t('sections.author_email') }}</label>
               <input type="email" name="author" class="form-control" list="authors-list" value="{{ user_email }}" data-default-author required>
             </div>
             <div class="col-md-4">
-              <label class="form-label">Date</label>
+              <label class="form-label">{{ ui_t('common.date') }}</label>
               <input type="date" name="datum" class="form-control">
             </div>
             <div class="col-12">
-              <label class="form-label">Notes</label>
+              <label class="form-label">{{ ui_t('common.notes') }}</label>
               <input type="text" name="notes" class="form-control">
             </div>
           </div>
         </div>
 
         <div class="modal-footer">
-          <span class="text-muted me-auto">Section: <span class="secDocPreview"></span></span>
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Upload</button>
+          <span class="text-muted me-auto">{{ ui_t('sections.section') }} <span class="secDocPreview"></span></span>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.cancel') }}</button>
+          <button type="submit" class="btn btn-primary">{{ ui_t('common.upload') }}</button>
         </div>
       </form>
     </div>
@@ -778,7 +781,7 @@
             action="{{ url_for('sections.upload_section_media', media_type='photograms') }}"
             enctype="multipart/form-data">
         <div class="modal-header">
-          <h5 class="modal-title">Upload photograms to section</h5>
+          <h5 class="modal-title">{{ ui_t('sections.upload_photograms_to_section') }}</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
 
@@ -786,37 +789,38 @@
           <input type="hidden" name="id_section" class="secDocHidden" value="">
 
           <div id="filesSecPhotograms" class="mb-3">
-            <label class="form-label">Files</label>
+            <label class="form-label">{{ ui_t('common.files') }}</label>
             <input type="file" name="files" class="form-control mb-2"
                    accept=".jpeg,.jpg,.png,.tiff,.pdf" multiple>
           </div>
           <button type="button" class="btn btn-sm btn-outline-secondary mb-3"
-                  onclick="addFileInput('filesSecPhotograms')">+ add files input</button>
+                  onclick="addFileInput('filesSecPhotograms')">{{ ui_t('common.add_file_input') }}</button>
 
           <div class="row g-2">
             <div class="col-md-6">
-              <label class="form-label">Photogram type *</label>
-              <input type="text" name="photogram_typ" class="form-control" required>
+              <label class="form-label">{{ ui_t('sections.photogram_type') }}</label>
+              <input type="text" name="photogram_typ" class="form-control" required id="sections_media_photogram_typ_3">
+            {{ term_preview('sections_media_photogram_typ_3', 'photogram_typ') }}
             </div>
             <div class="col-md-6">
-              <label for="sectionPhotogramDate" class="form-label">Date</label>
+              <label for="sectionPhotogramDate" class="form-label">{{ ui_t('common.date') }}</label>
               <input type="date" name="datum" id="sectionPhotogramDate" class="form-control" value="{{ today_iso }}" required>
             </div>
             <div class="col-md-6">
-              <label class="form-label">Ref sketch (optional)</label>
+              <label class="form-label">{{ ui_t('common.ref_sketch_optional') }}</label>
               <input type="text" name="ref_sketch" class="form-control" placeholder="id_sketch">
             </div>
             <div class="col-12">
-              <label class="form-label">Notes</label>
+              <label class="form-label">{{ ui_t('common.notes') }}</label>
               <input type="text" name="notes" class="form-control">
             </div>
           </div>
         </div>
 
         <div class="modal-footer">
-          <span class="text-muted me-auto">Section: <span class="secDocPreview"></span></span>
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Upload</button>
+          <span class="text-muted me-auto">{{ ui_t('sections.section') }} <span class="secDocPreview"></span></span>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.cancel') }}</button>
+          <button type="submit" class="btn btn-primary">{{ ui_t('common.upload') }}</button>
         </div>
       </form>
     </div>
@@ -830,7 +834,7 @@
             action="{{ url_for('sections.upload_section_media', media_type='drawings') }}"
             enctype="multipart/form-data">
         <div class="modal-header">
-          <h5 class="modal-title">Upload drawings to section</h5>
+          <h5 class="modal-title">{{ ui_t('sections.upload_drawings_to_section') }}</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
 
@@ -838,33 +842,33 @@
           <input type="hidden" name="id_section" class="secDocHidden" value="">
 
           <div id="filesSecDrawings" class="mb-3">
-            <label class="form-label">Files</label>
+            <label class="form-label">{{ ui_t('common.files') }}</label>
             <input type="file" name="files" class="form-control mb-2"
                    accept=".jpeg,.jpg,.png,.tiff,.pdf" multiple>
           </div>
           <button type="button" class="btn btn-sm btn-outline-secondary mb-3"
-                  onclick="addFileInput('filesSecDrawings')">+ add files input</button>
+                  onclick="addFileInput('filesSecDrawings')">{{ ui_t('common.add_file_input') }}</button>
 
           <div class="row g-2">
             <div class="col-md-6">
-              <label class="form-label">Author (email) *</label>
+              <label class="form-label">{{ ui_t('sections.author_email') }}</label>
               <input type="email" name="author" class="form-control" list="authors-list" value="{{ user_email }}" data-default-author required>
             </div>
             <div class="col-md-6">
-              <label class="form-label">Date *</label>
+              <label class="form-label">{{ ui_t('sections.date') }}</label>
               <input type="date" name="datum" class="form-control" required>
             </div>
             <div class="col-12">
-              <label class="form-label">Notes</label>
+              <label class="form-label">{{ ui_t('common.notes') }}</label>
               <input type="text" name="notes" class="form-control">
             </div>
           </div>
         </div>
 
         <div class="modal-footer">
-          <span class="text-muted me-auto">Section: <span class="secDocPreview"></span></span>
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Upload</button>
+          <span class="text-muted me-auto">{{ ui_t('sections.section') }} <span class="secDocPreview"></span></span>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.cancel') }}</button>
+          <button type="submit" class="btn btn-primary">{{ ui_t('common.upload') }}</button>
         </div>
       </form>
     </div>
@@ -909,7 +913,7 @@
           const v = form.querySelector('.secDocHidden')?.value?.trim();
           if (!v) {
             e.preventDefault();
-            alert('Please select a section first.');
+            alert(window.ArcheoI18n.t('sections.please_select_a_section_first'));
           }
         });
       });
@@ -921,7 +925,7 @@
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title">Delete section</h5>
+          <h5 class="modal-title">{{ ui_t('sections.delete_section') }}</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
 
@@ -929,14 +933,14 @@
           <div class="modal-body">
             <input type="hidden" name="id_section" id="deleteSectionId">
             <p class="mb-0">
-              Do you really want to delete section <strong id="deleteSectionLabel"></strong>?
+              {{ ui_t('sections.do_you_really_want_to_delete_section') }} <strong id="deleteSectionLabel"></strong>?
             </p>
-            <small class="text-muted">All bindings and linked media will be deleted by cascade.</small>
+            <small class="text-muted">{{ ui_t('sections.all_bindings_and_linked_media_will_be_deleted_by_cascade') }}</small>
           </div>
 
           <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn btn-danger">Delete</button>
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.cancel') }}</button>
+            <button type="submit" class="btn btn-danger">{{ ui_t('common.delete') }}</button>
           </div>
         </form>
       </div>
@@ -961,14 +965,14 @@
   <div class="modal-dialog modal-lg modal-dialog-scrollable">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">Help: Section manual definition</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h5 class="modal-title">{{ ui_t('sections.help_section_manual_definition') }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ ui_t('common.close') }}"></button>
       </div>
       <div class="modal-body">
         {% include "help/sections_manual_help.html" %}
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.close') }}</button>
       </div>
     </div>
   </div>
@@ -976,7 +980,7 @@
 
 
 
-<script src="{{ url_for('static', filename='js/list_table.js', v='list-layout-2') }}"></script>
+<script src="{{ url_for('static', filename='js/list_table.js', v='su-localization-2') }}"></script>
 <script src="{{ url_for('static', filename='js/section_su_picker.js', v='section-su-picker-1') }}"></script>
 <script>
   document.addEventListener('DOMContentLoaded', () => {

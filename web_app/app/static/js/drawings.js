@@ -23,7 +23,7 @@
     const mode = container.dataset.mode || "multi";
     const endpoint = container.dataset.endpoint;
     const hiddenName = container.dataset.hiddenName;
-    const placeholder = container.dataset.placeholder || "Search...";
+    const placeholder = container.dataset.placeholder || window.ArcheoI18n.t('common.search');
 
     container.classList.add("position-relative");
 
@@ -83,7 +83,7 @@
         url.searchParams.set("page", "1");
 
         const resp = await fetch(url.toString(), { credentials: "same-origin" });
-        if (!resp.ok) throw new Error("search failed");
+        if (!resp.ok) throw new Error(window.ArcheoI18n.t('su.link_search_failed'));
         const data = await resp.json();
         const results = data.results || [];
 
@@ -145,8 +145,8 @@
       const id = inp.value;
       if (!grouped.has(name)) grouped.set(name, []);
       // simple labels; you can refine if you want
-      const text = (name === "ref_sj") ? `SU ${id}` :
-                   (name === "ref_section") ? `Section ${id}` :
+      const text = (name === "ref_sj") ? window.ArcheoI18n.t('common.su_number', {arg1: id}) :
+                   (name === "ref_section") ? window.ArcheoI18n.t('media.section_arg1', {arg1: id}) :
                    String(id);
       grouped.get(name).push({ id: String(id), text });
     });
@@ -174,7 +174,7 @@
       const row = el(`
         <div class="d-flex gap-2 mt-2">
           <input type="file" class="form-control" name="files" accept=".jpeg,.jpg,.png,.tiff,.svg,.pdf" required>
-          <button type="button" class="btn btn-outline-danger">Remove</button>
+          <button type="button" class="btn btn-outline-danger">${window.ArcheoI18n.html('media.remove')}</button>
         </div>
       `);
       row.querySelector("button").addEventListener("click", () => row.remove());
@@ -214,7 +214,7 @@
   if (bulkForm) bulkForm.addEventListener("submit", (ev) => {
     renderBulkSelected();
     const action = bulkForm.querySelector('[name="action"]')?.value || "";
-    if (action === "delete" && !window.confirm("Delete selected drawings? This cannot be undone.")) {
+    if (action === "delete" && !window.confirm(window.ArcheoI18n.t('media.delete_selected_drawings_this_cannot_be_undone'))) {
       ev.preventDefault();
     }
   });
@@ -239,7 +239,7 @@
     const version = ++editLoadVersion;
     const url = `/drawings/api/detail/${encodeURIComponent(idDrawing)}`;
     const resp = await fetch(url, { credentials: "same-origin" });
-    if (!resp.ok) throw new Error("Failed to load drawing.");
+    if (!resp.ok) throw new Error(window.ArcheoI18n.t('media.failed_to_load_drawing'));
     const data = await resp.json();
     if (version !== editLoadVersion) return;
 
@@ -262,8 +262,8 @@
       })));
     };
 
-    setMulti('.search-select[data-hidden-name="ref_sj"]', data.links.sj_ids, "SU");
-    setMulti('.search-select[data-hidden-name="ref_section"]', data.links.section_ids, "Section");
+    setMulti('.search-select[data-hidden-name="ref_sj"]', data.links.sj_ids, window.ArcheoI18n.t('common.su'));
+    setMulti('.search-select[data-hidden-name="ref_section"]', data.links.section_ids, window.ArcheoI18n.t('field.section.id'));
 
     bsEdit.show();
     navigation?.setCurrent(data.id_drawing);

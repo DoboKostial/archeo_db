@@ -36,6 +36,7 @@ polygons_bp = Blueprint('polygons', __name__)
 
 # Local mapping for polygon↔media link tables (so we don't touch media_map.py)
 from app.utils.media_map import MEDIA_TABLES, LINK_TABLES_POLYGON
+from app.i18n.web import ui_t
 
 MEDIA_DIRS = Config.MEDIA_DIRS  # {"photos": "photos", ...}
 ALLOWED_EXT = Config.ALLOWED_EXTENSIONS
@@ -116,7 +117,7 @@ def polygons():
             authors = [r[0] for r in cur.fetchall()]
     except Exception as e:
         logger.error(f"[{selected_db}] list polygons error: {e}")
-        flash('Error while loading polygons list.', 'danger')
+        flash(ui_t('polygons.error_while_loading_polygons_list'), 'danger')
     finally:
         conn.close()
 
@@ -135,7 +136,7 @@ def polygons():
 def _prep_ranges(arr_from, arr_to):
     """Validate and normalize ranges; returns list[(int from, int to)]."""
     if len(arr_from) != len(arr_to):
-        raise ValueError("Each range row must have BOTH FROM and TO.")
+        raise ValueError(ui_t('polygons.each_range_row_must_have_both_from_and_to'))
     out = []
     for f, t in zip(arr_from, arr_to):
         f = (f or "").strip()
@@ -143,10 +144,10 @@ def _prep_ranges(arr_from, arr_to):
         if not f and not t:
             continue
         if not f or not t:
-            raise ValueError("Each range row must have BOTH FROM and TO.")
+            raise ValueError(ui_t('polygons.each_range_row_must_have_both_from_and_to'))
         f_i = int(f); t_i = int(t)
         if f_i > t_i:
-            raise ValueError(f"Invalid range: {f_i} > {t_i}.")
+            raise ValueError(ui_t('polygons.invalid_range_arg1_arg2', arg1=f_i, arg2=t_i))
         out.append((f_i, t_i))
     return out
 
@@ -164,15 +165,15 @@ def new_polygon_manual():
 
     try:
         if not polygon_name:
-            raise ValueError("Polygon name is required.")
+            raise ValueError(ui_t('polygons.polygon_name_is_required'))
         if not allocation:
-            raise ValueError("Allocation reason is required.")
+            raise ValueError(ui_t('polygons.allocation_reason_is_required'))
 
         if allocation not in ALLOWED_ALLOCATIONS:
-            raise ValueError("Invalid allocation reason.")
+            raise ValueError(ui_t('polygons.invalid_allocation_reason'))
 
         if parent_name and parent_name == polygon_name:
-            raise ValueError("Parent polygon cannot be the same as polygon name.")
+            raise ValueError(ui_t('polygons.parent_polygon_cannot_be_the_same_as_polygon_name'))
 
         top_ranges = _prep_ranges(
             request.form.getlist('top_range_from[]'), request.form.getlist('top_range_to[]')
@@ -205,13 +206,13 @@ def new_polygon_manual():
                     cur.execute(spatial_build_sql(), (geometry_id, replace_geometry))
 
             conn.commit()
-            result = 'saved and geometry rebuilt' if top_ranges or bottom_ranges else 'saved'
-            flash(f'Polygon “{polygon_name}” {result}.', 'success')
+            result = ui_t("common.saved_rebuilt_state") if top_ranges or bottom_ranges else ui_t("common.saved_state")
+            flash(ui_t('polygons.polygon_arg1_arg2', arg1=polygon_name, arg2=result), 'success')
             logger.info(f'[{selected_db}] polygon "{polygon_name}" {result}.')
         except Exception as e:
             conn.rollback()
             logger.error(f'[{selected_db}] manual polygon create error: {e}')
-            flash(f'Error while saving polygon: {e}', 'danger')
+            flash(ui_t('polygons.error_while_saving_polygon_arg1', arg1=e), 'danger')
         finally:
             try:
                 conn.close()
@@ -221,7 +222,7 @@ def new_polygon_manual():
     except ValueError as ve:
         flash(str(ve), 'warning')
     except Exception as e:
-        flash(f'Unexpected error: {e}', 'danger')
+        flash(ui_t('polygons.unexpected_error_arg1', arg1=e), 'danger')
 
     return redirect(url_for('polygons.polygons'))
 
@@ -238,11 +239,11 @@ def edit_polygon():
 
     try:
         if not polygon_name:
-            raise ValueError("Polygon name is required.")
+            raise ValueError(ui_t('polygons.polygon_name_is_required'))
         if allocation not in ALLOWED_ALLOCATIONS:
-            raise ValueError("Invalid allocation reason.")
+            raise ValueError(ui_t('polygons.invalid_allocation_reason'))
         if parent_name and parent_name == polygon_name:
-            raise ValueError("Parent polygon cannot be the same as polygon name.")
+            raise ValueError(ui_t('polygons.parent_polygon_cannot_be_the_same_as_polygon_name'))
 
         conn = get_terrain_connection(selected_db)
         conn.autocommit = False
@@ -250,19 +251,19 @@ def edit_polygon():
             with conn.cursor() as cur:
                 cur.execute(polygon_exists_sql(), (polygon_name,))
                 if not cur.fetchone():
-                    raise ValueError(f'Polygon "{polygon_name}" not found.')
+                    raise ValueError(ui_t('polygons.polygon_arg1_not_found', arg1=polygon_name))
 
                 cur.execute(insert_polygon_manual_sql(), (polygon_name, parent_name, allocation, notes))
 
 
             conn.commit()
-            flash(f'Polygon "{polygon_name}" updated.', 'success')
+            flash(ui_t('polygons.polygon_arg1_updated', arg1=polygon_name), 'success')
             logger.info(f'[{selected_db}] polygon "{polygon_name}" metadata saved.')
             return redirect(url_for('polygons.polygons'))
         except Exception as e:
             conn.rollback()
             logger.error(f'[{selected_db}] polygon edit error: {e}')
-            flash(f'Error while editing polygon: {e}', 'danger')
+            flash(ui_t('polygons.error_while_editing_polygon_arg1', arg1=e), 'danger')
         finally:
             try:
                 conn.close()
@@ -272,7 +273,7 @@ def edit_polygon():
     except ValueError as ve:
         flash(str(ve), 'warning')
     except Exception as e:
-        flash(f'Unexpected error: {e}', 'danger')
+        flash(ui_t('polygons.unexpected_error_arg1', arg1=e), 'danger')
 
     return redirect(url_for('polygons.polygons', edit_polygon=polygon_name))
 
@@ -293,11 +294,11 @@ def upload_polygons():
     notes       = (request.form.get('notes') or '').strip()
 
     if not file or not epsg or side not in {"top", "bottom"}:
-        flash('You must select a file, EPSG and side (TOP/BOTTOM).', 'danger')
+        flash(ui_t('polygons.you_must_select_a_file_epsg_and_side_top_bottom'), 'danger')
         return redirect(url_for('polygons.polygons'))
 
     if allocation not in ALLOWED_ALLOCATIONS:
-        flash('Invalid allocation reason.', 'warning')
+        flash(ui_t('polygons.invalid_allocation_reason'), 'warning')
         return redirect(url_for('polygons.polygons'))
 
     epsg_code = int(epsg)
@@ -311,7 +312,7 @@ def upload_polygons():
         parsed = process_polygon_upload(file)
 
         if not parsed:
-            flash('No valid rows found in file.', 'warning')
+            flash(ui_t('polygons.no_valid_rows_found_in_file'), 'warning')
             return redirect(url_for('polygons.polygons'))
 
         with conn.cursor() as cur:
@@ -371,12 +372,12 @@ def upload_polygons():
             f"[{selected_db}] upload-polygons: polygons={polygons_done}, points={points_done}, "
             f"ranges={ranges_done}, source_epsg={epsg_code}, side={side}, target_srid={target_srid}"
         )
-        flash(f"Uploaded {polygons_done} polygon(s); inserted/updated {points_done} point(s).", 'success')
+        flash(ui_t('polygons.uploaded_arg1_polygon_s_inserted_updated_arg2_point_s', arg1=polygons_done, arg2=points_done), 'success')
 
     except Exception as e:
         conn.rollback()
         logger.error(f"[{selected_db}] polygon upload error: {e}")
-        flash(f'Error while uploading polygons: {str(e)}', 'danger')
+        flash(ui_t('polygons.error_while_uploading_polygons_arg1', arg1=str(e)), 'danger')
     finally:
         try:
             conn.close()
@@ -419,7 +420,7 @@ def polygons_geojson():
 
             if mode == 'one':
                 if not name:
-                    return jsonify({"error": "Missing 'name'"}), 400
+                    return jsonify({"error": ui_t('polygons.missing_name')}), 400
 
                 cur.execute("""
                     SELECT
@@ -431,7 +432,7 @@ def polygons_geojson():
                 """, (name,))
                 row = cur.fetchone()
                 if not row:
-                    return jsonify({"error": f"Polygon not found: {name}"}), 404
+                    return jsonify({"error": ui_t('polygons.polygon_not_found_arg1', arg1=name)}), 404
 
                 top = json.loads(row[1]) if row[1] else None
                 bottom = json.loads(row[2]) if row[2] else None
@@ -466,7 +467,7 @@ def delete_polygon():
     polygon_name = (request.form.get('polygon_name') or '').strip()
 
     if not polygon_name:
-        flash("Missing polygon name.", "warning")
+        flash(ui_t('polygons.missing_polygon_name'), "warning")
         return redirect(url_for('polygons.polygons'))
 
     conn = get_terrain_connection(selected_db)
@@ -478,7 +479,7 @@ def delete_polygon():
             cur.execute(get_polygon_parent_sql(), (polygon_name,))
             row = cur.fetchone()
             if not row:
-                flash(f'Polygon "{polygon_name}" not found.', "warning")
+                flash(ui_t('polygons.polygon_arg1_not_found', arg1=polygon_name), "warning")
                 conn.rollback()
                 return redirect(url_for('polygons.polygons'))
 
@@ -491,7 +492,7 @@ def delete_polygon():
             cur.execute(delete_polygon_sql(), (polygon_name,))
 
         conn.commit()
-        flash(f'Polygon "{polygon_name}" deleted. Children were re-linked to its parent.', "success")
+        flash(ui_t('polygons.polygon_arg1_deleted_children_were_re_linked_to_its_parent', arg1=polygon_name), "success")
         logger.info(
             f'[{selected_db}] polygon "{polygon_name}" deleted; children reparented to {parent_of_deleted!r}'
         )
@@ -499,7 +500,7 @@ def delete_polygon():
     except Exception as e:
         conn.rollback()
         logger.error(f'[{selected_db}] polygon delete error: {e}')
-        flash(f'Error while deleting polygon: {e}', "danger")
+        flash(ui_t('polygons.error_while_deleting_polygon_arg1', arg1=e), "danger")
     finally:
         try:
             conn.close()
@@ -515,7 +516,7 @@ def delete_polygon():
 @polygons_bp.route('/polygons/rebuild-all', methods=['POST'])
 @require_selected_db
 def rebuild_all_polygons():
-    flash('Use Rebuild geometry (all) in the listing and confirm replacing geometry edits.', 'warning')
+    flash(ui_t('polygons.use_rebuild_geometry_all_in_the_listing_and_confirm_replacing'), 'warning')
     return redirect(url_for('polygons.polygons'))
 
 
@@ -596,7 +597,7 @@ def download_polygons():
 
     except Exception as e:
         logger.error(f"[{selected_db}] SHP export error: {e}")
-        flash(f'Error while generating SHP: {str(e)}', 'danger')
+        flash(ui_t('polygons.error_while_generating_shp_arg1', arg1=str(e)), 'danger')
         return redirect(url_for('polygons.polygons'))
     finally:
         try:
@@ -613,22 +614,22 @@ def upload_polygon_media(media_type):
 
     # 1) validate media_type
     if media_type not in MEDIA_TABLES:
-        flash("Invalid media type.", "danger")
+        flash(ui_t('media.invalid_type'), "danger")
         return redirect(url_for("polygons.polygons"))
     if media_type not in LINK_TABLES_POLYGON:
-        flash("This media type is not supported for polygons.", "danger")
+        flash(ui_t('polygons.this_media_type_is_not_supported_for_polygons'), "danger")
         return redirect(url_for("polygons.polygons"))
 
     # 2) polygon_name (TEXT PK)
     polygon_name = (request.form.get("polygon_name") or "").strip()
     if not polygon_name:
-        flash("You must select a polygon first.", "warning")
+        flash(ui_t('polygons.you_must_select_a_polygon_first'), "warning")
         return redirect(url_for("polygons.polygons"))
 
     # 3) files input (name="files" multiple)
     files = request.files.getlist("files")
     if not files:
-        flash("No files provided.", "warning")
+        flash(ui_t('media.no_files'), "warning")
         return redirect(url_for("polygons.polygons"))
 
     # 4) verify polygon exists
@@ -637,7 +638,7 @@ def upload_polygon_media(media_type):
         with conn.cursor() as cur:
             cur.execute(polygon_exists_sql(), (polygon_name,))
             if not cur.fetchone():
-                flash(f'Polygon "{polygon_name}" not found.', "danger")
+                flash(ui_t('polygons.polygon_arg1_not_found', arg1=polygon_name), "danger")
                 return redirect(url_for("polygons.polygons"))
     finally:
         try:
@@ -662,7 +663,7 @@ def upload_polygon_media(media_type):
         author = (request.form.get("author") or "").strip() or None
         datum = (request.form.get("datum") or "").strip()
         if not datum:
-            flash("Photogram date is required.", "warning")
+            flash(ui_t('polygons.photogram_date_is_required'), "warning")
             return redirect(url_for("polygons.polygons"))
         ref_sketch = (request.form.get("ref_sketch") or "").strip() or None
         ref_photo_from = (request.form.get("ref_photo_from") or "").strip() or None
@@ -690,7 +691,7 @@ def upload_polygon_media(media_type):
             media_dir = Config.MEDIA_DIRS[media_type]
             final_path, thumb_path = storage.final_paths(Config.DATA_DIR, selected_db, media_dir, pk_name)
             if os.path.exists(final_path):
-                raise ValueError(f"File already exists: {pk_name}")
+                raise ValueError(ui_t('finds_samples.file_already_exists_arg1', arg1=pk_name))
 
             # D) move into place then MIME validate
             storage.move_into_place(tmp_path, final_path)
@@ -809,7 +810,7 @@ def upload_polygon_media(media_type):
             "warning" if ok else "danger"
         )
     else:
-        flash(f"Uploaded {ok} file(s).", "success")
+        flash(ui_t('finds_samples.uploaded_arg1_file_s', arg1=ok), "success")
 
     logger.info(f"[{selected_db}] polygon-media upload: polygon={polygon_name} type={media_type} ok={ok} failed={len(failed)}")
     return redirect(url_for("polygons.polygons"))

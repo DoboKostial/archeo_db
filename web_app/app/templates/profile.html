@@ -45,7 +45,7 @@
     <div class="card mb-4">
         <div class="card-header"><h5 class="mb-0">{{ ui_t('auth.gis_access') }}</h5></div>
         <div class="card-body">
-            <p>PostgreSQL login: <strong>{{ user_email }}</strong></p>
+            <p>{{ ui_t('auth.postgresql_login') }} <strong>{{ user_email }}</strong></p>
             <form id="gisPasswordForm">
                 <div class="mb-3">
                     <label for="gisAppPassword" class="form-label">{{ ui_t('auth.current_password') }}</label>
@@ -97,11 +97,11 @@ document.getElementById('passwordForm').addEventListener('submit', async functio
             document.getElementById('formMessage').innerText = data.message;
             document.getElementById('formError').innerText = '';
         } else {
-            document.getElementById('formError').innerText = data.error || 'Request failed.';
+            document.getElementById('formError').innerText = data.error || window.ArcheoI18n.t('auth.request_failed');
             document.getElementById('formMessage').innerText = '';
         }
     } catch (err) {
-        document.getElementById('formError').innerText = 'Error while changing password.';
+        document.getElementById('formError').innerText = window.ArcheoI18n.t('auth.error_while_changing_password');
     }
 });
 
@@ -122,10 +122,10 @@ if (gisPasswordForm) gisPasswordForm.addEventListener('submit', async function(e
         });
         const data = await response.json();
         document.getElementById('gisFormMessage').innerText = response.ok ? data.message : '';
-        document.getElementById('gisFormError').innerText = response.ok ? '' : (data.error || 'Request failed.');
+        document.getElementById('gisFormError').innerText = response.ok ? '' : (data.error || window.ArcheoI18n.t('auth.request_failed'));
         if (response.ok) gisPasswordForm.reset();
     } catch (err) {
-        document.getElementById('gisFormError').innerText = 'Error while changing GIS password.';
+        document.getElementById('gisFormError').innerText = window.ArcheoI18n.t('auth.error_while_changing_gis_password');
     }
 });
 </script>

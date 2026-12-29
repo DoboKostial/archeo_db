@@ -30,7 +30,7 @@
     const mode = container.dataset.mode || "multi";
     const endpoint = container.dataset.endpoint;
     const hiddenName = container.dataset.hiddenName;
-    const placeholder = container.dataset.placeholder || "Search...";
+    const placeholder = container.dataset.placeholder || window.ArcheoI18n.t('common.search');
 
     if (!endpoint || !hiddenName) return;
 
@@ -113,7 +113,7 @@
         url.searchParams.set("page", "1");
 
         const resp = await fetch(url.toString(), { credentials: "same-origin" });
-        if (!resp.ok) throw new Error("search failed");
+        if (!resp.ok) throw new Error(window.ArcheoI18n.t('su.link_search_failed'));
         const data = await resp.json();
         const results = data.results || [];
 
@@ -214,7 +214,7 @@
 
     const resp = await fetch(apiUrl, { headers: { "Accept": "application/json" } });
     if (!resp.ok) {
-      throw new Error("Failed to load photogram.");
+      throw new Error(window.ArcheoI18n.t('media.failed_to_load_photogram'));
     }
     const data = await resp.json();
     if (version !== editLoadVersion) return;
@@ -249,9 +249,9 @@
     setSingle("ref_photo_to", data.ref_photo_to || "");
 
     const links = data.links || {};
-    setMulti("ref_sj", links.sj_ids || [], "SU");
+    setMulti("ref_sj", links.sj_ids || [], window.ArcheoI18n.t('common.su'));
     setMulti("ref_polygon", links.polygon_names || [], "");
-    setMulti("ref_section", links.section_ids || [], "Section");
+    setMulti("ref_section", links.section_ids || [], window.ArcheoI18n.t('field.section.id'));
 
     modal.show();
     navigation?.setCurrent(id);
@@ -308,7 +308,7 @@
     bulkForm.addEventListener("submit", (ev) => {
       renderBulkSelected();
       const action = qs('[name="action"]', bulkForm)?.value || "";
-      if (action === "delete" && !window.confirm("Delete selected photograms? This cannot be undone.")) {
+      if (action === "delete" && !window.confirm(window.ArcheoI18n.t('media.delete_selected_photograms_this_cannot_be_undone'))) {
         ev.preventDefault();
       }
     });

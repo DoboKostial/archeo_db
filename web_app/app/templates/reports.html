@@ -4,14 +4,14 @@
 
 {% block content %}
 <div class="alert alert-info" role="alert">
-  You are working with database <strong>{{ selected_db }}</strong>.
+  {{ ui_t('common.you_are_working_with_database') }} <strong>{{ selected_db }}</strong>.
 </div>
 
 <h4 class="mb-3">{{ t("common.reports") }}</h4>
 
 {% if reports|length == 0 %}
   <div class="alert alert-secondary">
-    No reports available.
+    {{ ui_t('reports.no_reports_available') }}
   </div>
 {% else %}
   <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">

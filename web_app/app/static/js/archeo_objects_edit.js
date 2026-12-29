@@ -108,13 +108,13 @@
         const url = CFG.urlApiGetObjectBase.replace("/0", `/${id}`);
         const response = await fetch(url, { headers: { Accept: "application/json" } });
         const data = await response.json();
-        if (!response.ok) throw new Error(data.error || "Failed to load object.");
+        if (!response.ok) throw new Error(data.error || window.ArcheoI18n.t('archeo_objects_edit.failed_to_load_object'));
         if (version !== loadVersion) return;
         populateObject(data);
         setEditorEnabled(true);
         navigation?.setCurrent(data.id_object);
       } catch (error) {
-        if (version === loadVersion) showError(error.message || "Failed to load object.");
+        if (version === loadVersion) showError(error.message || window.ArcheoI18n.t('archeo_objects_edit.failed_to_load_object'));
       } finally {
         if (version === loadVersion) editModal.removeAttribute("aria-busy");
       }
@@ -174,10 +174,10 @@
             body: JSON.stringify({ id_object, object_typ, superior_object, notes, sj_ids, inhum_grave }),
           });
           const data = await response.json();
-          if (!response.ok) throw new Error(data.error || "Update failed.");
+          if (!response.ok) throw new Error(data.error || window.ArcheoI18n.t('archeo_objects_edit.update_failed'));
           window.location.reload();
         } catch (error) {
-          showError(error.message || "Update failed.");
+          showError(error.message || window.ArcheoI18n.t('archeo_objects_edit.update_failed'));
         } finally {
           saveEdit.disabled = false;
         }
@@ -207,7 +207,7 @@
 
         const data = await r.json();
         if (!r.ok) {
-          alert(data.error || "Delete failed.");
+          alert(data.error || window.ArcheoI18n.t('archeo_objects_edit.delete_failed'));
           return;
         }
 

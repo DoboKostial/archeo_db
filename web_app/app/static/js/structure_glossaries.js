@@ -1,5 +1,6 @@
 (function () {
   "use strict";
+  const t = (key, fallback, params = {}) => window.ArcheoI18n?.t(key, params) ?? fallback;
 
   document.addEventListener("DOMContentLoaded", () => {
     const modal = document.getElementById("structureGlossaryModal");
@@ -33,7 +34,7 @@
         const response = await fetch(endpoint, { credentials: "same-origin", signal: controller.signal,
           ...options, headers: { Accept: "application/json", ...options.headers } });
         const data = await response.json();
-        if (!response.ok) throw new Error(data.error || "Unable to access the glossary.");
+        if (!response.ok) throw new Error(data.error || t("glossary.access_failed", "Unable to access the glossary."));
         return data;
       } finally {
         clearTimeout(timeout);
@@ -45,14 +46,14 @@
       if (pending) return pending;
       pending = jsonRequest().then(data => {
         if (!data.choices || selects.some(select => !Array.isArray(data.choices[select.dataset.structureGlossary]))) {
-          throw new Error("Invalid glossary response.");
+          throw new Error(t("glossary.invalid_response", "Invalid glossary response."));
         }
         Object.entries(data.choices).forEach(([field, values]) => { choices[field] = values; });
         selects.forEach(select => render(select));
         loaded = true;
         status("");
       }).catch(() => {
-        status("Unable to load values. Select the field to retry.");
+        status(t("glossary.load_failed", "Unable to load values. Select the field to retry."));
       }).finally(() => { pending = null; });
       return pending;
     }
@@ -66,7 +67,8 @@
         opener = button;
         target = document.getElementById(button.dataset.defineStructure);
         parent = button.closest(".modal");
-        document.getElementById("structureGlossaryTitle").textContent = `Define ${button.dataset.glossaryLabel.toLowerCase()}`;
+        const label = button.dataset.glossaryLabel.toLowerCase();
+        document.getElementById("structureGlossaryTitle").textContent = t("glossary.define_named", `Define ${label}`, {label});
         document.getElementById("structureGlossaryLabel").textContent = button.dataset.glossaryLabel;
         input.maxLength = Number(button.dataset.glossaryLimit);
         input.value = "";
@@ -93,7 +95,7 @@
       if (saving || !target || !form.reportValidity()) return;
       const value = input.value.trim();
       if (!value) {
-        error.textContent = "Enter a glossary value.";
+        error.textContent = t("glossary.enter_value", "Enter a glossary value.");
         error.hidden = false;
         return;
       }
@@ -107,7 +109,7 @@
           headers: { "Content-Type": "application/json",
             "X-CSRFToken": document.querySelector('meta[name="csrf-token"]')?.content || "" },
           body: JSON.stringify({ field, value }) });
-        if (data.field !== field || typeof data.value !== "string") throw new Error("Invalid glossary response.");
+        if (data.field !== field || typeof data.value !== "string") throw new Error(t("glossary.invalid_response", "Invalid glossary response."));
         const values = choices[field] ||= [];
         if (!values.includes(data.value)) values.push(data.value);
         selects.filter(select => select.dataset.structureGlossary === field).forEach(select => render(select));
@@ -116,7 +118,7 @@
         saving = false;
         bootstrap.Modal.getOrCreateInstance(modal).hide();
       } catch (failure) {
-        error.textContent = failure.name === "AbortError" ? "Request timed out. Try again." : failure.message;
+        error.textContent = failure.name === "AbortError" ? t("glossary.timeout", "Request timed out. Try again.") : failure.message;
         error.hidden = false;
       } finally {
         saving = false;

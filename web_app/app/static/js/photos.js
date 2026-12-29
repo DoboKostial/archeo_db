@@ -27,7 +27,7 @@
     const mode = container.dataset.mode || "multi";
     const endpoint = container.dataset.endpoint;
     const hiddenName = container.dataset.hiddenName;
-    const placeholder = container.dataset.placeholder || "Search...";
+    const placeholder = container.dataset.placeholder || window.ArcheoI18n.t('common.search');
 
     container.classList.add("position-relative");
 
@@ -89,7 +89,7 @@
         url.searchParams.set("page", "1");
 
         const resp = await fetch(url.toString(), { credentials: "same-origin" });
-        if (!resp.ok) throw new Error("search failed");
+        if (!resp.ok) throw new Error(window.ArcheoI18n.t('su.link_search_failed'));
         const data = await resp.json();
         const results = data.results || [];
 
@@ -176,7 +176,7 @@
   if (bulkForm) bulkForm.addEventListener("submit", (ev) => {
     renderBulkSelected();
     const action = bulkForm.querySelector('[name="action"]')?.value || "";
-    if (action === "delete" && !window.confirm("Delete selected photos? This cannot be undone.")) {
+    if (action === "delete" && !window.confirm(window.ArcheoI18n.t('media.delete_selected_photos_this_cannot_be_undone'))) {
       ev.preventDefault();
     }
   });
@@ -201,7 +201,7 @@
     const version = ++editLoadVersion;
     const url = `/photos/api/detail/${encodeURIComponent(idPhoto)}`;
     const resp = await fetch(url, { credentials: "same-origin" });
-    if (!resp.ok) throw new Error("Failed to load photo.");
+    if (!resp.ok) throw new Error(window.ArcheoI18n.t('media.failed_to_load_photo'));
     const data = await resp.json();
     if (version !== editLoadVersion) return;
 
@@ -225,11 +225,11 @@
       ss._searchSelect.setMulti(values.map(v => ({ id: String(v), text: labelPrefix ? `${labelPrefix} ${v}` : String(v) })));
     };
 
-    setMulti('.search-select[data-hidden-name="ref_sj"]', data.links.sj_ids, "SU");
+    setMulti('.search-select[data-hidden-name="ref_sj"]', data.links.sj_ids, window.ArcheoI18n.t('common.su'));
     setMulti('.search-select[data-hidden-name="ref_polygon"]', data.links.polygon_names, "");
-    setMulti('.search-select[data-hidden-name="ref_section"]', data.links.section_ids, "Section");
-    setMulti('.search-select[data-hidden-name="ref_find"]', data.links.find_ids, "Find");
-    setMulti('.search-select[data-hidden-name="ref_sample"]', data.links.sample_ids, "Sample");
+    setMulti('.search-select[data-hidden-name="ref_section"]', data.links.section_ids, window.ArcheoI18n.t('field.section.id'));
+    setMulti('.search-select[data-hidden-name="ref_find"]', data.links.find_ids, window.ArcheoI18n.t('field.find.id'));
+    setMulti('.search-select[data-hidden-name="ref_sample"]', data.links.sample_ids, window.ArcheoI18n.t('field.sample.id'));
 
     bsEdit.show();
     navigation?.setCurrent(data.id_photo);

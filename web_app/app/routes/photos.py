@@ -51,6 +51,7 @@ from app.utils.media_map import (
     LINK_TABLES_FINDS,
     LINK_TABLES_SAMPLES,
 )
+from app.i18n.web import ui_t
 
 photos_bp = Blueprint("photos", __name__)
 
@@ -71,7 +72,7 @@ def _link_maps() -> Dict[str, Dict[str, str]]:
         for k, v in m.items():
             if k.startswith("fk_") and k != "fk_media":
                 return v
-        raise ValueError(f"Invalid link map (missing fk entity): {m}")
+        raise ValueError(ui_t('media.invalid_link_map_missing_fk_entity_arg1', arg1=m))
 
     maps: Dict[str, Dict[str, str]] = {}
 
@@ -160,7 +161,7 @@ def _legacy_photo_thumb_path(selected_db: str, id_photo: str) -> str:
 
 def _validate_photo_typ(photo_typ: str) -> None:
     if photo_typ not in PHOTO_TYP_CHOICES:
-        raise ValueError(f"Invalid photo type: {photo_typ}")
+        raise ValueError(ui_t('media.invalid_photo_type_arg1', arg1=photo_typ))
 
 
 def _parse_int_list(values: List[str]) -> List[int]:
@@ -410,13 +411,13 @@ def upload_photos():
     try:
         _validate_photo_typ(photo_typ)
     except Exception as e:
-        flash(f"Upload failed: {e}", "danger")
+        flash(ui_t('media.upload_failed_arg1', arg1=e), "danger")
         return redirect(url_for("photos.photos"))
     if not datum:
-        flash("Date is required.", "danger")
+        flash(ui_t('media.date_is_required'), "danger")
         return redirect(url_for("photos.photos"))
     if not author:
-        flash("Author is required.", "danger")
+        flash(ui_t('media.author_is_required'), "danger")
         return redirect(url_for("photos.photos"))
 
     # --- shared links (optional, multi) ---
@@ -431,7 +432,7 @@ def upload_photos():
     # filter out empty inputs
     files = [f for f in files if f and getattr(f, "filename", None)]
     if not files:
-        flash("No files provided.", "warning")
+        flash(ui_t('media.no_files'), "warning")
         return redirect(url_for("photos.photos"))
 
     staged_paths: List[str] = []
@@ -457,7 +458,7 @@ def upload_photos():
                 storage.validate_pk(pk_name)
 
                 if pk_name in seen_pk:
-                    raise ValueError(f"Duplicate filename in this upload: {pk_name}")
+                    raise ValueError(ui_t('media.duplicate_filename_in_this_upload_arg1', arg1=pk_name))
                 seen_pk.add(pk_name)
 
                 ext = pk_name.rsplit(".", 1)[-1].lower()
@@ -467,10 +468,10 @@ def upload_photos():
 
                 # collisions (FS + DB)
                 if os.path.exists(final_path):
-                    raise ValueError(f"File already exists on FS: {pk_name}")
+                    raise ValueError(ui_t('media.file_already_exists_on_fs_arg1', arg1=pk_name))
                 cur.execute(photo_exists_sql(), (pk_name,))
                 if cur.fetchone():
-                    raise ValueError(f"Photo already exists in DB: {pk_name}")
+                    raise ValueError(ui_t('media.photo_already_exists_in_db_arg1', arg1=pk_name))
 
                 # stage to uploads
                 tmp_path, _ = storage.save_to_uploads(Config.UPLOAD_FOLDER, f)
@@ -482,12 +483,12 @@ def upload_photos():
 
                 checksum = sha256_file(tmp_path)
                 if checksum in seen_checksum:
-                    raise ValueError("Duplicate content among selected files (same checksum).")
+                    raise ValueError(ui_t('media.duplicate_content_among_selected_files_same_checksum'))
                 seen_checksum.add(checksum)
 
                 cur.execute(checksum_exists_sql(), (checksum,))
                 if cur.fetchone():
-                    raise ValueError(f"Duplicate content (checksum already exists) for file: {pk_name}")
+                    raise ValueError(ui_t('media.duplicate_content_checksum_already_exists_for_file_arg1', arg1=pk_name))
 
                 blocks.append({
                     "pk_name": pk_name,
@@ -585,9 +586,9 @@ def upload_photos():
                     logger.warning(f"[{selected_db}] thumbnail failed for: {os.path.basename(fp)}")
 
             if thumb_fail:
-                flash(f"Uploaded {len(blocks)} photo(s). Thumbnails: {thumb_ok} ok, {thumb_fail} failed.", "warning")
+                flash(ui_t('media.uploaded_arg1_photo_s_thumbnails_arg2_ok_arg3_failed', arg1=len(blocks), arg2=thumb_ok, arg3=thumb_fail), "warning")
             else:
-                flash(f"Uploaded {len(blocks)} photo(s).", "success")
+                flash(ui_t('media.uploaded_arg1_photo_s', arg1=len(blocks)), "success")
 
             logger.info(f"[{selected_db}] photos upload ok: count={len(blocks)} thumbs_ok={thumb_ok} thumbs_fail={thumb_fail}")
 
@@ -613,7 +614,7 @@ def upload_photos():
                     pass
 
             logger.warning(f"[{selected_db}] photos upload failed: {e}")
-            flash(f"Upload failed: {e}", "danger")
+            flash(ui_t('media.upload_failed_arg1', arg1=e), "danger")
             return redirect(url_for("photos.photos"))
 
         finally:
@@ -643,7 +644,7 @@ def serve_photo_file(id_photo: str):
     final_path, _ = _final_paths(selected_db, id_photo)
 
     if not os.path.exists(final_path):
-        flash("File not found on FS.", "danger")
+        flash(ui_t('media.file_not_found_on_fs'), "danger")
         return redirect(url_for("photos.photos"))
     return storage.send_stored_media(final_path)
 
@@ -724,11 +725,11 @@ def edit_photo(id_photo: str):
     try:
         _validate_photo_typ(photo_typ)
         if not datum:
-            raise ValueError("Date is required.")
+            raise ValueError(ui_t('media.date_is_required'))
         if not author:
-            raise ValueError("Author is required.")
+            raise ValueError(ui_t('media.author_is_required'))
     except Exception as e:
-        flash(f"Edit failed: {e}", "danger")
+        flash(ui_t('media.edit_failed_arg1', arg1=e), "danger")
         return redirect(url_for("photos.photos"))
 
     sj_ids = _parse_int_list(request.form.getlist("ref_sj"))
@@ -743,7 +744,7 @@ def edit_photo(id_photo: str):
         with conn.cursor() as cur:
             cur.execute(photo_exists_sql(), (id_photo,))
             if not cur.fetchone():
-                raise ValueError("Photo not found.")
+                raise ValueError(ui_t('media.photo_not_found'))
 
             cur.execute(update_photo_sql(), (photo_typ, datum, author, notes, id_photo))
 
@@ -762,7 +763,7 @@ def edit_photo(id_photo: str):
                 cur.execute(_sql_link_insert("sample"), (id_photo, sid))
 
         conn.commit()
-        flash("Photo updated.", "success")
+        flash(ui_t('media.photo_updated'), "success")
         logger.info(f"[{selected_db}] photo edited: {id_photo}")
 
     except Exception as e:
@@ -770,7 +771,7 @@ def edit_photo(id_photo: str):
             conn.rollback()
         except Exception:
             pass
-        flash(f"Edit failed: {e}", "danger")
+        flash(ui_t('media.edit_failed_arg1', arg1=e), "danger")
         logger.warning(f"[{selected_db}] photo edit failed {id_photo}: {e}")
 
     finally:
@@ -799,7 +800,7 @@ def delete_photo(id_photo: str):
         with conn.cursor() as cur:
             cur.execute(photo_exists_sql(), (id_photo,))
             if not cur.fetchone():
-                raise ValueError("Photo not found in DB.")
+                raise ValueError(ui_t('media.photo_not_found_in_db'))
 
             cur.execute(delete_photo_sql(), (id_photo,))
 
@@ -810,7 +811,7 @@ def delete_photo(id_photo: str):
             conn.rollback()
         except Exception:
             pass
-        flash(f"Delete failed: {e}", "danger")
+        flash(ui_t('media.delete_failed_arg1', arg1=e), "danger")
         logger.warning(f"[{selected_db}] photo delete failed (DB) {id_photo}: {e}")
         return redirect(url_for("photos.photos"))
 
@@ -823,13 +824,13 @@ def delete_photo(id_photo: str):
     try:
         failed_paths = storage.delete_media_files_checked(final_path, thumb_path, legacy_thumb_path)
         if failed_paths:
-            flash("Photo deleted from DB, but FS delete failed (see logs).", "warning")
+            flash(ui_t('media.photo_deleted_from_db_but_fs_delete_failed_see_logs'), "warning")
             logger.warning(f"[{selected_db}] photo deleted DB ok, FS delete failed {id_photo}: {failed_paths}")
         else:
-            flash("Photo deleted.", "success")
+            flash(ui_t('media.photo_deleted'), "success")
             logger.info(f"[{selected_db}] photo deleted: {id_photo}")
     except Exception as e:
-        flash("Photo deleted from DB, but FS delete failed (see logs).", "warning")
+        flash(ui_t('media.photo_deleted_from_db_but_fs_delete_failed_see_logs'), "warning")
         logger.warning(f"[{selected_db}] photo deleted DB ok, FS delete failed {id_photo}: {e}")
 
     return redirect(url_for("photos.photos"))
@@ -848,7 +849,7 @@ def bulk_photos():
     action = (request.form.get("action") or "").strip()
 
     if not photo_ids:
-        flash("No photos selected.", "warning")
+        flash(ui_t('media.no_photos_selected'), "warning")
         return redirect(url_for("photos.photos"))
 
     if action == "download":
@@ -859,7 +860,7 @@ def bulk_photos():
                 [(pid, _final_paths(selected_db, pid)[0]) for pid in photo_ids],
             )
         except Exception as e:
-            flash(f"Download failed: {e}", "danger")
+            flash(ui_t('media.download_failed_arg1', arg1=e), "danger")
             logger.warning(f"[{selected_db}] photos bulk download failed: {e}")
             return redirect(url_for("photos.photos"))
 
@@ -877,7 +878,7 @@ def bulk_photos():
                 for pid in photo_ids
             }
         except Exception as e:
-            flash(f"Bulk delete failed: {e}", "danger")
+            flash(ui_t('media.bulk_delete_failed_arg1', arg1=e), "danger")
             return redirect(url_for("photos.photos"))
 
         conn = get_terrain_connection(selected_db)
@@ -887,7 +888,7 @@ def bulk_photos():
                 for pid in photo_ids:
                     cur.execute(photo_exists_sql(), (pid,))
                     if not cur.fetchone():
-                        raise ValueError(f"Photo not found: {pid}")
+                        raise ValueError(ui_t('media.photo_not_found_arg1', arg1=pid))
                     cur.execute(delete_photo_sql(), (pid,))
             conn.commit()
         except Exception as e:
@@ -895,7 +896,7 @@ def bulk_photos():
                 conn.rollback()
             except Exception:
                 pass
-            flash(f"Bulk delete failed: {e}", "danger")
+            flash(ui_t('media.bulk_delete_failed_arg1', arg1=e), "danger")
             logger.warning(f"[{selected_db}] photos bulk delete failed: {e}")
             return redirect(url_for("photos.photos"))
         finally:
@@ -909,15 +910,15 @@ def bulk_photos():
             failed_paths.extend(storage.delete_media_files_checked(final_path, thumb_path, legacy_thumb_path))
 
         if failed_paths:
-            flash(f"Deleted {len(photo_ids)} photo(s) from DB, but some FS deletes failed (see logs).", "warning")
+            flash(ui_t('media.deleted_arg1_photo_s_from_db_but_some_fs_deletes', arg1=len(photo_ids)), "warning")
             logger.warning(f"[{selected_db}] photos bulk delete FS failed: {failed_paths}")
         else:
-            flash(f"Deleted {len(photo_ids)} photo(s).", "success")
+            flash(ui_t('media.deleted_arg1_photo_s', arg1=len(photo_ids)), "success")
             logger.info(f"[{selected_db}] photos bulk delete: count={len(photo_ids)}")
         return redirect(url_for("photos.photos"))
 
     if action not in ("add_links", "remove_links"):
-        flash("Invalid bulk action.", "danger")
+        flash(ui_t('media.invalid_bulk_action'), "danger")
         return redirect(url_for("photos.photos"))
 
     sj_ids = _parse_int_list(request.form.getlist("ref_sj"))
@@ -927,7 +928,7 @@ def bulk_photos():
     sample_ids = _parse_int_list(request.form.getlist("ref_sample"))
 
     if not (sj_ids or polygon_names or section_ids or find_ids or sample_ids):
-        flash("No links selected for bulk operation.", "warning")
+        flash(ui_t('media.no_links_selected_for_bulk_operation'), "warning")
         return redirect(url_for("photos.photos"))
 
     conn = get_terrain_connection(selected_db)
@@ -937,7 +938,7 @@ def bulk_photos():
             for pid in photo_ids:
                 cur.execute(photo_exists_sql(), (pid,))
                 if not cur.fetchone():
-                    raise ValueError(f"Photo not found: {pid}")
+                    raise ValueError(ui_t('media.photo_not_found_arg1', arg1=pid))
 
             if action == "add_links":
                 for pid in photo_ids:
@@ -966,7 +967,7 @@ def bulk_photos():
                         cur.execute(_sql_link_delete_any("sample"), (pid, sample_ids))
 
         conn.commit()
-        flash("Bulk operation completed.", "success")
+        flash(ui_t('media.bulk_operation_completed'), "success")
         logger.info(f"[{selected_db}] photos bulk {action}: photos={len(photo_ids)}")
 
     except Exception as e:
@@ -974,7 +975,7 @@ def bulk_photos():
             conn.rollback()
         except Exception:
             pass
-        flash(f"Bulk failed: {e}", "danger")
+        flash(ui_t('media.bulk_failed_arg1', arg1=e), "danger")
         logger.warning(f"[{selected_db}] photos bulk failed: {e}")
 
     finally:

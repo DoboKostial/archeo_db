@@ -15,6 +15,7 @@ from app.queries import (
     detect_db_srid_typmods_sql,
     epsg_exists_in_spatial_ref_sys_sql,
 )
+from app.i18n.web import ui_t
 
 # After new DB creation we have no SRID assigned. This function sets
 # project SRID for ALL geometry columns in the freshly created DB by
@@ -164,14 +165,14 @@ def process_polygon_upload(file):
             continue
 
         if len(row) < 6:
-            raise ValueError("Invalid row: expected 6 columns: id_pts,x,y,h,code,polygon_name")
+            raise ValueError(ui_t('validation.invalid_row_expected_6_columns_id_pts_x_y_h'))
 
         id_pts_s, x_s, y_s, h_s, code, polygon_name = row[:6]
 
         # normalize polygon name (last column)
         polygon_name = (polygon_name or "").strip()
         if not polygon_name:
-            raise ValueError("Polygon name (last column) is empty in at least one row.")
+            raise ValueError(ui_t('validation.polygon_name_last_column_is_empty_in_at_least_one'))
 
         try:
             id_pts = int(id_pts_s)
@@ -179,7 +180,7 @@ def process_polygon_upload(file):
             y = float(y_s)
             h = float(h_s)
         except Exception as e:
-            raise ValueError(f"Cannot parse numeric values in row: {row} ({e})")
+            raise ValueError(ui_t('validation.cannot_parse_numeric_values_in_row_arg1_arg2', arg1=row, arg2=e))
 
         rec = out.setdefault(polygon_name, {"points": [], "ids": set()})
         rec["points"].append((id_pts, x, y, h, code))

@@ -1,11 +1,11 @@
 {# templates/photos.html #}
 {% extends "base.html" %}
 {% from "_media_entity_links.html" import entity_group %}
-{% block title %}Photos{% endblock %}
+{% block title %}{{ ui_t('media.photos') }}{% endblock %}
 
 {% block content %}
 <div class="alert alert-info" role="alert">
-  You are working with database <strong>{{ selected_db }}</strong>.
+  {{ ui_t('common.you_are_working_with_database') }} <strong>{{ selected_db }}</strong>.
 </div>
 
 <div class="container mt-3">
@@ -14,12 +14,12 @@
 <div class="p-3 rounded-3 border bg-body-tertiary mb-3">
   <div class="d-flex align-items-center justify-content-between mb-3">
     <h4 class="mb-0 d-flex align-items-center gap-2">
-      Upload photos
+      {{ ui_t('media.upload_photos') }}
       <button type="button"
               class="btn btn-sm btn-outline-secondary"
               data-bs-toggle="modal"
               data-bs-target="#helpPhotosUpload"
-              title="Help">
+              title="{{ ui_t('common.help') }}">
         ?
       </button>
     </h4>
@@ -36,11 +36,11 @@
         <!-- LEFT BOX: Direct photo attributes -->
         <div class="col-lg-6">
           <div class="border rounded-3 p-3 bg-light h-100">
-            <div class="fw-semibold mb-2">Photo metadata</div>
+            <div class="fw-semibold mb-2">{{ ui_t('media.photo_metadata') }}</div>
 
             <!-- FILES -->
             <div class="mb-2">
-              <label class="form-label">Files (multiple)</label>
+              <label class="form-label">{{ ui_t('media.files_multiple') }}</label>
 
               <input type="file"
                      class="form-control"
@@ -50,40 +50,40 @@
                      required>
 
               <div class="form-text">
-                Select one or more files. Metadata and links apply to all uploaded files in this batch.
+                {{ ui_t('media.select_one_or_more_files_metadata_and_links_apply_to') }}
               </div>
             </div>
 
             <div class="row g-2">
               <div class="col-md-6">
-                <label class="form-label">Photo type</label>
+                <label class="form-label">{{ ui_t('media.photo_type') }}</label>
                 <select class="form-select" name="photo_typ" required>
-                  <option value="" selected disabled>-- select --</option>
+                  <option value="" selected disabled>{{ ui_t('common.select') }}</option>
                   {% for t in photo_typ_choices %}
-                    <option value="{{ t }}">{{ t }}</option>
+                    <option value="{{ t }}">{{ term('photo_typ', t) }}</option>
                   {% endfor %}
                 </select>
               </div>
 
               <div class="col-md-6">
-                <label class="form-label">Date</label>
+                <label class="form-label">{{ ui_t('common.date') }}</label>
                 <input type="date" class="form-control" name="datum" required>
               </div>
 
               <div class="col-12">
-                <label class="form-label">Author (email)</label>
+                <label class="form-label">{{ ui_t('su.author_email') }}</label>
                 <div class="search-select"
                      data-mode="single"
                      data-endpoint="{{ url_for('photos.api_search_authors') }}"
                      data-hidden-name="author"
                      data-initial-value="{{ user_email }}"
-                     data-placeholder="Type to search author...">
+                     data-placeholder="{{ ui_t('media.type_to_search_author') }}">
                 </div>
               </div>
 
               <div class="col-12">
-                <label class="form-label">Notes</label>
-                <input type="text" class="form-control" name="notes" placeholder="optional">
+                <label class="form-label">{{ ui_t('common.notes') }}</label>
+                <input type="text" class="form-control" name="notes" placeholder="{{ ui_t('common.optional') }}">
               </div>
             </div>
           </div>
@@ -93,63 +93,63 @@
         <div class="col-lg-6">
           <div class="border rounded-3 p-3 bg-white h-100">
             <div class="fw-semibold mb-2">
-              Links to terrain entities <span class="text-muted fw-normal">(optional, multi)</span>
+              {{ ui_t('media.links_to_terrain_entities') }} <span class="text-muted fw-normal">{{ ui_t('media.optional_multi') }}</span>
             </div>
 
             <div class="row g-2">
               <div class="col-md-6">
-                <label class="form-label">SUs</label>
+                <label class="form-label">{{ ui_t('common.sus') }}</label>
                 <div class="search-select"
                      data-mode="multi"
                      data-endpoint="{{ url_for('photos.api_search_sj') }}"
                      data-hidden-name="ref_sj"
-                     data-placeholder="Type to search SU...">
+                     data-placeholder="{{ ui_t('media.type_to_search_su') }}">
                 </div>
               </div>
 
               <div class="col-md-6">
-                <label class="form-label">Polygons</label>
+                <label class="form-label">{{ ui_t('common.polygons') }}</label>
                 <div class="search-select"
                      data-mode="multi"
                      data-endpoint="{{ url_for('photos.api_search_polygons') }}"
                      data-hidden-name="ref_polygon"
-                     data-placeholder="Type to search polygon...">
+                     data-placeholder="{{ ui_t('media.type_to_search_polygon') }}">
                 </div>
               </div>
 
               <div class="col-md-6">
-                <label class="form-label">Sections</label>
+                <label class="form-label">{{ ui_t('common.sections') }}</label>
                 <div class="search-select"
                      data-mode="multi"
                      data-endpoint="{{ url_for('photos.api_search_sections') }}"
                      data-hidden-name="ref_section"
-                     data-placeholder="Type to search section...">
+                     data-placeholder="{{ ui_t('media.type_to_search_section') }}">
                 </div>
               </div>
 
               <div class="col-md-6">
-                <label class="form-label">Finds</label>
+                <label class="form-label">{{ ui_t('field.photo.links_find') }}</label>
                 <div class="search-select"
                      data-mode="multi"
                      data-endpoint="{{ url_for('photos.api_search_finds') }}"
                      data-hidden-name="ref_find"
-                     data-placeholder="Type to search find...">
+                     data-placeholder="{{ ui_t('media.type_to_search_find') }}">
                 </div>
               </div>
 
               <div class="col-12">
-                <label class="form-label">Samples</label>
+                <label class="form-label">{{ ui_t('field.photo.links_sample') }}</label>
                 <div class="search-select"
                      data-mode="multi"
                      data-endpoint="{{ url_for('photos.api_search_samples') }}"
                      data-hidden-name="ref_sample"
-                     data-placeholder="Type to search sample...">
+                     data-placeholder="{{ ui_t('media.type_to_search_sample') }}">
                 </div>
               </div>
             </div>
 
             <div class="form-text mt-2">
-              One photo can be linked to multiple entities of the same type.
+              {{ ui_t('media.one_photo_can_be_linked_to_multiple_entities_of_the') }}
             </div>
           </div>
         </div>
@@ -157,8 +157,8 @@
       </div>
 
       <div class="mt-3 d-flex gap-2">
-        <button type="submit" class="btn btn-primary">Upload</button>
-        <button type="reset" class="btn btn-outline-secondary">Reset</button>
+        <button type="submit" class="btn btn-primary">{{ ui_t('common.upload') }}</button>
+        <button type="reset" class="btn btn-outline-secondary">{{ ui_t('media.reset') }}</button>
       </div>
 
     </div>
@@ -169,60 +169,60 @@
   <!-- SECTION 2: GALLERY + BULK (clean background) -->
   <div class="p-3 rounded-3 border gallery-panel mb-3">
     <div class="d-flex align-items-center justify-content-between mb-2">
-      <h4 class="mb-0">Existing photos</h4>
-      <small class="text-muted">Showing {{ photos|length }} (filtered total: {{ filtered_cnt }})</small>
+      <h4 class="mb-0">{{ ui_t('common.existing_photos') }}</h4>
+      <small class="text-muted">{{ ui_t('media.showing_arg1_filtered_total_arg2', arg1=photos|length, arg2=filtered_cnt) }}</small>
     </div>
 
     <!-- Bulk toolbar (UNCHANGED logic) -->
     <form method="post" action="{{ url_for('photos.bulk_photos') }}" id="bulkForm" class="mb-3">
       <div class="d-flex flex-wrap gap-2 align-items-center">
-        <button type="button" class="btn btn-sm btn-outline-secondary" id="btnSelectAll">Select all</button>
-        <button type="button" class="btn btn-sm btn-outline-secondary" id="btnClearSelection">Clear</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="btnSelectAll">{{ ui_t('media.select_all') }}</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="btnClearSelection">{{ ui_t('common.clear') }}</button>
 
         <select class="form-select form-select-sm" name="action" style="width: 200px;" required>
-          <option value="" selected disabled>-- bulk action --</option>
-          <option value="add_links">Add links</option>
-          <option value="remove_links">Remove links</option>
-          <option value="download">Download selected</option>
-          <option value="delete">Delete selected</option>
+          <option value="" selected disabled>{{ ui_t('media.bulk_action') }}</option>
+          <option value="add_links">{{ ui_t('media.add_links') }}</option>
+          <option value="remove_links">{{ ui_t('media.remove_links') }}</option>
+          <option value="download">{{ ui_t('media.download_selected') }}</option>
+          <option value="delete">{{ ui_t('media.delete_selected') }}</option>
         </select>
 
         <div class="search-select"
              data-mode="multi"
              data-endpoint="{{ url_for('photos.api_search_sj') }}"
              data-hidden-name="ref_sj"
-             data-placeholder="Bulk: SU">
+             data-placeholder="{{ ui_t('media.bulk_su') }}">
         </div>
 
         <div class="search-select"
              data-mode="multi"
              data-endpoint="{{ url_for('photos.api_search_polygons') }}"
              data-hidden-name="ref_polygon"
-             data-placeholder="Bulk: Polygon">
+             data-placeholder="{{ ui_t('media.bulk_polygon') }}">
         </div>
 
         <div class="search-select"
              data-mode="multi"
              data-endpoint="{{ url_for('photos.api_search_sections') }}"
              data-hidden-name="ref_section"
-             data-placeholder="Bulk: Section">
+             data-placeholder="{{ ui_t('media.bulk_section') }}">
         </div>
 
         <div class="search-select"
              data-mode="multi"
              data-endpoint="{{ url_for('photos.api_search_finds') }}"
              data-hidden-name="ref_find"
-             data-placeholder="Bulk: Find">
+             data-placeholder="{{ ui_t('media.bulk_find') }}">
         </div>
 
         <div class="search-select"
              data-mode="multi"
              data-endpoint="{{ url_for('photos.api_search_samples') }}"
              data-hidden-name="ref_sample"
-             data-placeholder="Bulk: Sample">
+             data-placeholder="{{ ui_t('media.bulk_sample') }}">
         </div>
 
-        <button type="submit" class="btn btn-sm btn-primary">Apply</button>
+        <button type="submit" class="btn btn-sm btn-primary">{{ ui_t('common.apply') }}</button>
       </div>
       <div id="bulkSelectedContainer"></div>
     </form>
@@ -249,19 +249,16 @@
           <div class="card-body">
             <div class="small text-muted mb-1">{{ p.id_photo }}</div>
             <div class="d-flex flex-wrap gap-1 mb-2">
-              <span class="badge text-bg-secondary">{{ p.photo_typ }}</span>
+              <span class="badge text-bg-secondary">{{ term('photo_typ', p.photo_typ) }}</span>
               {% if p.gps_lat and p.gps_lon %}
-                <span class="badge text-bg-success">GPS</span>
+                <span class="badge text-bg-success">{{ ui_t('media.gps') }}</span>
               {% else %}
-                <span class="badge text-bg-light">no GPS</span>
+                <span class="badge text-bg-light">{{ ui_t('media.no_gps') }}</span>
               {% endif %}
               <span class="badge text-bg-light media-links-badge">
-                Links:
-                {{ entity_group("SUs", "su", p.links.sj_ids) }},
-                {{ entity_group("Polygons", "polygon", p.links.polygon_names) }},
-                {{ entity_group("Sections", "section", p.links.section_ids) }}<br>
-                {{ entity_group("Finds", "find", p.links.find_ids) }},
-                {{ entity_group("Samples", "sample", p.links.sample_ids) }}
+                {{ ui_t('common.links') }}: {{ entity_group(ui_t('common.sus'), "su", p.links.sj_ids) }}, {{ entity_group(ui_t('common.polygons'), "polygon", p.links.polygon_names) }}, {{ entity_group(ui_t('common.sections'), "section", p.links.section_ids) }}<br>
+                {{ entity_group(ui_t('field.photo.links_find'), "find", p.links.find_ids) }},
+                {{ entity_group(ui_t('field.photo.links_sample'), "sample", p.links.sample_ids) }}
               </span>
             </div>
             {% if p.notes %}
@@ -271,10 +268,10 @@
 
           <div class="card-footer d-flex gap-2">
             <button type="button" class="btn btn-sm btn-outline-primary btnEdit"
-                    data-id="{{ p.id_photo }}">Edit</button>
+                    data-id="{{ p.id_photo }}">{{ ui_t('common.edit') }}</button>
 
             <button type="button" class="btn btn-sm btn-outline-danger btnDelete"
-                    data-id="{{ p.id_photo }}">Delete</button>
+                    data-id="{{ p.id_photo }}">{{ ui_t('common.delete') }}</button>
           </div>
         </div>
       </div>
@@ -282,13 +279,13 @@
     </div>
 
     <div class="d-flex justify-content-between align-items-center mt-3">
-      <div class="text-muted small">Page {{ page }} · {{ per_page }} per page</div>
+      <div class="text-muted small">{{ ui_t('media.page_arg1_arg2_per_page', arg1=page, arg2=per_page) }}</div>
       <div class="d-flex gap-2">
         {% if prev_url %}
-          <a class="btn btn-sm btn-outline-secondary" href="{{ prev_url }}">Prev</a>
+          <a class="btn btn-sm btn-outline-secondary" href="{{ prev_url }}">{{ ui_t('media.prev') }}</a>
         {% endif %}
         {% if next_url %}
-          <a class="btn btn-sm btn-outline-secondary" href="{{ next_url }}">Next</a>
+          <a class="btn btn-sm btn-outline-secondary" href="{{ next_url }}">{{ ui_t('common.next') }}</a>
         {% endif %}
       </div>
     </div>
@@ -296,23 +293,23 @@
 
   <!-- SECTION 3: STATS + FILTER (different subtle background) -->
   <div class="p-3 rounded-3 border bg-light mb-3">
-    <h4 class="mb-3">Stats & filter</h4>
+    <h4 class="mb-3">{{ ui_t('media.stats_filter') }}</h4>
 
     <div class="row g-3">
       <!-- LEFT: overview -->
       <div class="col-lg-4">
         <div class="p-3 border rounded-3 bg-white h-100 shadow-sm">
-          <div class="text-muted small">Total photos</div>
+          <div class="text-muted small">{{ ui_t('media.total_photos') }}</div>
           <div class="fs-4">{{ stats.total_cnt }}</div>
-          <div class="text-muted small">Total size: {{ stats.total_bytes_h }}</div>
-          <div class="text-muted small">Orphans (no links): {{ stats.orphan_cnt }}</div>
+          <div class="text-muted small">{{ ui_t('media.total_size_arg1', arg1=stats.total_bytes_h) }}</div>
+          <div class="text-muted small">{{ ui_t('media.orphans_no_links_arg1', arg1=stats.orphan_cnt) }}</div>
 
           <hr class="my-3">
 
-          <div class="text-muted small mb-2">By photo type</div>
+          <div class="text-muted small mb-2">{{ ui_t('media.by_photo_type') }}</div>
           <div class="d-flex flex-wrap gap-2">
             {% for t, c in stats.by_type %}
-              <span class="badge text-bg-secondary">{{ t }}: {{ c }}</span>
+              <span class="badge text-bg-secondary">{{ term('photo_typ', t) }}: {{ c }}</span>
             {% endfor %}
           </div>
         </div>
@@ -321,42 +318,42 @@
       <!-- RIGHT: filters (split into two inner boxes to reduce clutter) -->
       <div class="col-lg-8">
         <div class="p-3 border rounded-3 bg-white shadow-sm">
-          <div class="fw-semibold mb-2">Filter</div>
+          <div class="fw-semibold mb-2">{{ ui_t('media.filter') }}</div>
 
           <form method="get" action="{{ url_for('photos.photos') }}">
             <div class="row g-3">
               <!-- Inner box A -->
               <div class="col-md-6">
                 <div class="p-3 border rounded-3 bg-light h-100">
-                  <div class="fw-semibold mb-2">Basic</div>
+                  <div class="fw-semibold mb-2">{{ ui_t('media.basic') }}</div>
 
                   <div class="mb-2">
-                    <label class="form-label">Date from</label>
+                    <label class="form-label">{{ ui_t('media.date_from') }}</label>
                     <input type="date" name="datum_from" class="form-control" value="{{ filters.datum_from or '' }}">
                   </div>
 
                   <div class="mb-2">
-                    <label class="form-label">Date to</label>
+                    <label class="form-label">{{ ui_t('media.date_to') }}</label>
                     <input type="date" name="datum_to" class="form-control" value="{{ filters.datum_to or '' }}">
                   </div>
 
                   <div class="mb-2">
-                    <label class="form-label">Photo type</label>
+                    <label class="form-label">{{ ui_t('media.photo_type') }}</label>
                     <select name="photo_typ" class="form-select" multiple>
                       {% for t in photo_typ_choices %}
-                        <option value="{{ t }}" {% if t in filters.photo_typ %}selected{% endif %}>{{ t }}</option>
+                        <option value="{{ t }}" {% if t in filters.photo_typ %}selected{% endif %}>{{ term('photo_typ', t) }}</option>
                       {% endfor %}
                     </select>
-                    <div class="form-text">Hold Ctrl/⌘ to select multiple.</div>
+                    <div class="form-text">{{ ui_t('media.hold_ctrl_to_select_multiple') }}</div>
                   </div>
 
                   <div class="mb-2">
-                    <label class="form-label">Author</label>
+                    <label class="form-label">{{ ui_t('common.author') }}</label>
                     <div class="search-select"
                          data-mode="multi"
                          data-endpoint="{{ url_for('photos.api_search_authors') }}"
                          data-hidden-name="author"
-                         data-placeholder="Filter: author">
+                         data-placeholder="{{ ui_t('media.filter_author') }}">
                     </div>
                   </div>
 
@@ -364,12 +361,12 @@
                     <div class="form-check">
                       <input class="form-check-input" type="checkbox" name="has_gps" value="1" id="chkGps"
                              {% if filters.has_gps %}checked{% endif %}>
-                      <label class="form-check-label" for="chkGps">Has GPS</label>
+                      <label class="form-check-label" for="chkGps">{{ ui_t('media.has_gps') }}</label>
                     </div>
                     <div class="form-check">
                       <input class="form-check-input" type="checkbox" name="orphan_only" value="1" id="chkOrphan"
                              {% if filters.orphan_only %}checked{% endif %}>
-                      <label class="form-check-label" for="chkOrphan">Orphans only</label>
+                      <label class="form-check-label" for="chkOrphan">{{ ui_t('media.orphans_only') }}</label>
                     </div>
                   </div>
                 </div>
@@ -378,63 +375,63 @@
               <!-- Inner box B -->
               <div class="col-md-6">
                 <div class="p-3 border rounded-3 bg-light h-100">
-                  <div class="fw-semibold mb-2">Entities</div>
+                  <div class="fw-semibold mb-2">{{ ui_t('media.entities') }}</div>
 
                   <div class="mb-2">
-                    <label class="form-label">SUs</label>
+                    <label class="form-label">{{ ui_t('common.sus') }}</label>
                     <div class="search-select"
                          data-mode="multi"
                          data-endpoint="{{ url_for('photos.api_search_sj') }}"
                          data-hidden-name="sj_ids"
-                         data-placeholder="Filter: SU">
+                         data-placeholder="{{ ui_t('media.filter_su') }}">
                     </div>
                   </div>
 
                   <div class="mb-2">
-                    <label class="form-label">Polygons</label>
+                    <label class="form-label">{{ ui_t('common.polygons') }}</label>
                     <div class="search-select"
                          data-mode="multi"
                          data-endpoint="{{ url_for('photos.api_search_polygons') }}"
                          data-hidden-name="polygon_names"
-                         data-placeholder="Filter: polygon">
+                         data-placeholder="{{ ui_t('media.filter_polygon') }}">
                     </div>
                   </div>
 
                   <div class="mb-2">
-                    <label class="form-label">Sections</label>
+                    <label class="form-label">{{ ui_t('common.sections') }}</label>
                     <div class="search-select"
                          data-mode="multi"
                          data-endpoint="{{ url_for('photos.api_search_sections') }}"
                          data-hidden-name="section_ids"
-                         data-placeholder="Filter: section">
+                         data-placeholder="{{ ui_t('media.filter_section') }}">
                     </div>
                   </div>
 
                   <div class="mb-2">
-                    <label class="form-label">Finds</label>
+                    <label class="form-label">{{ ui_t('field.photo.links_find') }}</label>
                     <div class="search-select"
                          data-mode="multi"
                          data-endpoint="{{ url_for('photos.api_search_finds') }}"
                          data-hidden-name="find_ids"
-                         data-placeholder="Filter: find">
+                         data-placeholder="{{ ui_t('media.filter_find') }}">
                     </div>
                   </div>
 
                   <div class="mb-0">
-                    <label class="form-label">Samples</label>
+                    <label class="form-label">{{ ui_t('field.photo.links_sample') }}</label>
                     <div class="search-select"
                          data-mode="multi"
                          data-endpoint="{{ url_for('photos.api_search_samples') }}"
                          data-hidden-name="sample_ids"
-                         data-placeholder="Filter: sample">
+                         data-placeholder="{{ ui_t('media.filter_sample') }}">
                     </div>
                   </div>
                 </div>
               </div>
 
               <div class="col-12 d-flex gap-2">
-                <button type="submit" class="btn btn-primary">Apply filter</button>
-                <a class="btn btn-outline-secondary" href="{{ url_for('photos.photos') }}">Reset</a>
+                <button type="submit" class="btn btn-primary">{{ ui_t('media.apply_filter') }}</button>
+                <a class="btn btn-outline-secondary" href="{{ url_for('photos.photos') }}">{{ ui_t('media.reset') }}</a>
               </div>
             </div>
           </form>
@@ -452,14 +449,14 @@
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">Photos: help</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h5 class="modal-title">{{ ui_t('media.photos_help') }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ ui_t('common.close') }}"></button>
       </div>
       <div class="modal-body">
         {% include 'help/photos_help.html' %}
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.close') }}</button>
       </div>
     </div>
   </div>
@@ -471,7 +468,7 @@
   <div class="modal-dialog modal-lg">
     <form method="post" class="modal-content" id="editForm">
       <div class="modal-header">
-        <h5 class="modal-title">Edit photo</h5>
+        <h5 class="modal-title">{{ ui_t('media.edit_photo') }}</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
 
@@ -480,32 +477,32 @@
 
         <div class="row g-2">
           <div class="col-md-4">
-            <label class="form-label">Photo type</label>
+            <label class="form-label">{{ ui_t('media.photo_type') }}</label>
             <select class="form-select" name="photo_typ" required>
               {% for t in photo_typ_choices %}
-                <option value="{{ t }}">{{ t }}</option>
+                <option value="{{ t }}">{{ term('photo_typ', t) }}</option>
               {% endfor %}
             </select>
           </div>
 
           <div class="col-md-4">
-            <label class="form-label">Date</label>
+            <label class="form-label">{{ ui_t('common.date') }}</label>
             <input type="date" class="form-control" name="datum" required>
           </div>
 
           <div class="col-md-4">
-            <label class="form-label">Author</label>
+            <label class="form-label">{{ ui_t('common.author') }}</label>
             <div class="search-select"
                  data-mode="single"
                  data-endpoint="{{ url_for('photos.api_search_authors') }}"
                  data-hidden-name="author"
-                 data-placeholder="Type to search author...">
+                 data-placeholder="{{ ui_t('media.type_to_search_author') }}">
             </div>
           </div>
 
           <div class="col-12">
-            <label class="form-label">Notes</label>
-            <input type="text" class="form-control" name="notes" placeholder="optional">
+            <label class="form-label">{{ ui_t('common.notes') }}</label>
+            <input type="text" class="form-control" name="notes" placeholder="{{ ui_t('common.optional') }}">
           </div>
         </div>
 
@@ -513,67 +510,67 @@
 
         <div class="row g-2">
           <div class="col-md-6">
-            <label class="form-label">SUs</label>
+            <label class="form-label">{{ ui_t('common.sus') }}</label>
             <div class="search-select"
                  data-mode="multi"
                  data-endpoint="{{ url_for('photos.api_search_sj') }}"
                  data-hidden-name="ref_sj"
-                 data-placeholder="Type to search SU...">
+                 data-placeholder="{{ ui_t('media.type_to_search_su') }}">
             </div>
           </div>
 
           <div class="col-md-6">
-            <label class="form-label">Polygons</label>
+            <label class="form-label">{{ ui_t('common.polygons') }}</label>
             <div class="search-select"
                  data-mode="multi"
                  data-endpoint="{{ url_for('photos.api_search_polygons') }}"
                  data-hidden-name="ref_polygon"
-                 data-placeholder="Type to search polygon...">
+                 data-placeholder="{{ ui_t('media.type_to_search_polygon') }}">
             </div>
           </div>
 
           <div class="col-md-6">
-            <label class="form-label">Sections</label>
+            <label class="form-label">{{ ui_t('common.sections') }}</label>
             <div class="search-select"
                  data-mode="multi"
                  data-endpoint="{{ url_for('photos.api_search_sections') }}"
                  data-hidden-name="ref_section"
-                 data-placeholder="Type to search section...">
+                 data-placeholder="{{ ui_t('media.type_to_search_section') }}">
             </div>
           </div>
 
           <div class="col-md-6">
-            <label class="form-label">Finds</label>
+            <label class="form-label">{{ ui_t('field.photo.links_find') }}</label>
             <div class="search-select"
                  data-mode="multi"
                  data-endpoint="{{ url_for('photos.api_search_finds') }}"
                  data-hidden-name="ref_find"
-                 data-placeholder="Type to search find...">
+                 data-placeholder="{{ ui_t('media.type_to_search_find') }}">
             </div>
           </div>
 
           <div class="col-12">
-            <label class="form-label">Samples</label>
+            <label class="form-label">{{ ui_t('field.photo.links_sample') }}</label>
             <div class="search-select"
                  data-mode="multi"
                  data-endpoint="{{ url_for('photos.api_search_samples') }}"
                  data-hidden-name="ref_sample"
-                 data-placeholder="Type to search sample...">
+                 data-placeholder="{{ ui_t('media.type_to_search_sample') }}">
             </div>
           </div>
         </div>
 
         <div class="mt-3">
-          <label class="form-label">Replace file (optional)</label>
+          <label class="form-label">{{ ui_t('media.replace_file_optional') }}</label>
           <input type="file" name="replace_file" class="form-control"
                  accept=".jpeg,.jpg,.png,.tiff,.pdf">
-          <div class="form-text">Replace = overwrite existing file + regenerate thumbnail.</div>
+          <div class="form-text">{{ ui_t('media.replace_overwrite_existing_file_regenerate_thumbnail') }}</div>
         </div>
       </div>
 
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-        <button type="submit" class="btn btn-primary">Save</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.cancel') }}</button>
+        <button type="submit" class="btn btn-primary">{{ ui_t('common.save') }}</button>
       </div>
     </form>
   </div>
@@ -584,17 +581,17 @@
   <div class="modal-dialog">
     <form method="post" class="modal-content" id="deleteForm">
       <div class="modal-header">
-        <h5 class="modal-title">Delete photo</h5>
+        <h5 class="modal-title">{{ ui_t('media.delete_photo_2') }}</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body">
-        <p class="mb-1">Delete photo:</p>
+        <p class="mb-1">{{ ui_t('media.delete_photo') }}</p>
         <div class="fw-semibold" id="deleteIdPhoto"></div>
-        <div class="text-muted small mt-2">This will delete DB record, links and files on disk.</div>
+        <div class="text-muted small mt-2">{{ ui_t('media.this_will_delete_db_record_links_and_files_on_disk') }}</div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-        <button type="submit" class="btn btn-danger">Delete</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.cancel') }}</button>
+        <button type="submit" class="btn btn-danger">{{ ui_t('common.delete') }}</button>
       </div>
     </form>
   </div>
@@ -606,14 +603,14 @@
   <div class="modal-dialog modal-lg modal-dialog-scrollable">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">Help: Photos upload</h5>
+        <h5 class="modal-title">{{ ui_t('media.help_photos_upload') }}</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body">
         {% include 'help/photos_help.html' %}
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.close') }}</button>
       </div>
     </div>
   </div>

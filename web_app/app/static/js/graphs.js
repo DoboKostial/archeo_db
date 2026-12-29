@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', function () {
         data: {
             labels: labels,
             datasets: [{
-                label: 'Total project size (MB)',
+                label: window.ArcheoI18n.t('graphs.total_project_size_mb'),
                 data: data,
                 backgroundColor: backgroundColors,
                 borderColor: '#444',
@@ -34,14 +34,14 @@ document.addEventListener('DOMContentLoaded', function () {
                 },
                 title: {
                     display: true,
-                    text: 'Total project size'
+                    text: window.ArcheoI18n.t('graphs.total_project_size')
                 }
             },
             scales: {
                 x: {
                     title: {
                         display: true,
-                        text: 'Database name'
+                        text: window.ArcheoI18n.t('graphs.database_name')
                     },
                     ticks: {
                         autoSkip: false,
@@ -53,7 +53,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     beginAtZero: true,
                     title: {
                         display: true,
-                        text: 'Size in MB'
+                        text: window.ArcheoI18n.t('graphs.size_in_mb')
                     }
                 }
             }

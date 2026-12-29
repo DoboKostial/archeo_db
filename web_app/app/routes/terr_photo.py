@@ -11,6 +11,7 @@ from app.logger import logger
 from app.database import get_terrain_connection
 from app.utils.admin import get_photo_dirs
 from app.utils.decorators import require_selected_db
+from app.i18n.web import ui_t
 
 terr_photo_bp = Blueprint('terr_photo', __name__)
 
@@ -35,7 +36,7 @@ def upload_foto():
         if file:
             filename = secure_filename(file.filename)
             if not filename:
-                flash('Invalid file name.', 'danger')
+                flash(ui_t('media.invalid_file_name'), 'danger')
                 return redirect(url_for('terr_photo.upload_foto'))
 
             filepath = os.path.join(base_dir, filename)
@@ -72,12 +73,12 @@ def upload_foto():
                                 (filename, sj)
                             )
                 logger.info(f"[{selected_db}] Terrain photo '{filename}' uploaded.")
-                flash('Terrain photo was uploaded successfully.', 'success')
+                flash(ui_t('media.terrain_photo_was_uploaded_successfully'), 'success')
                 return redirect(url_for('terr_photo.upload_foto'))
 
             except Exception as e:
                 logger.error(f"[{selected_db}] Error during photo upload: {e}")
-                flash(f'Error during the upload: {str(e)}', 'danger')
+                flash(ui_t('media.error_during_the_upload_arg1', arg1=str(e)), 'danger')
 
     # GET – prepare form data
     sj_options = []
@@ -108,7 +109,7 @@ def upload_foto():
 
     except Exception as e:
         logger.error(f"[{selected_db}] Error loading form data for terrain photos: {e}")
-        flash('Error while loading form data.', 'danger')
+        flash(ui_t('media.error_while_loading_form_data'), 'danger')
     finally:
         conn.close()
 

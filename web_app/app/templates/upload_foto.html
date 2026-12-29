@@ -2,31 +2,31 @@
 {% block content %}
 
 <div class="alert alert-info" role="alert">
-    You are working with database: <strong>{{ selected_db }}</strong>.
+    {{ ui_t('media.you_are_working_with_database') }} <strong>{{ selected_db }}</strong>.
 </div>
 
 <div class="container mt-4">
-    <h2>Upload Terrain Photo</h2>
+    <h2>{{ ui_t('media.upload_terrain_photo') }}</h2>
 
     <form action="{{ url_for('terr_photo.upload_foto') }}" method="post" enctype="multipart/form-data">
 
         <!-- Photo file upload -->
         <div class="form-group">
-            <label for="file">Select photo:</label>
+            <label for="file">{{ ui_t('media.select_photo') }}</label>
             <input type="file" name="file" class="form-control" accept="image/*" required>
         </div>
 
         <!-- Optional date -->
         <div class="form-group">
-            <label for="datum">Date:</label>
+            <label for="datum">{{ ui_t('media.date') }}</label>
             <input type="date" name="datum" class="form-control">
         </div>
 
         <!-- Photo author -->
         <div class="form-group">
-            <label for="author">Author:</label>
+            <label for="author">{{ ui_t('field.sj.author') }}</label>
             <select name="author" class="form-control">
-                <option value="">-- select author --</option>
+                <option value="">{{ ui_t('media.select_author') }}</option>
                 {% for author in author_options %}
                 <option value="{{ author }}">{{ author }}</option>
                 {% endfor %}
@@ -35,13 +35,13 @@
 
         <!-- Optional notes -->
         <div class="form-group">
-            <label for="notes">Notes:</label>
+            <label for="notes">{{ ui_t('media.notes') }}</label>
             <textarea name="notes" class="form-control"></textarea>
         </div>
 
         <!-- Assign to stratigraphic units -->
         <div class="form-group">
-            <label for="ref_sj">Assign to stratigraphic units:</label>
+            <label for="ref_sj">{{ ui_t('media.assign_to_stratigraphic_units') }}</label>
             <select name="ref_sj" class="form-control" multiple>
                 {% for sj in sj_options %}
                 <option value="{{ sj }}">{{ sj }}</option>
@@ -51,20 +51,20 @@
 
         <!-- Assign to polygon -->
         <div class="form-group">
-            <label for="ref_polygon">Assign to polygon:</label>
+            <label for="ref_polygon">{{ ui_t('media.assign_to_polygon') }}</label>
             <select name="ref_polygon" class="form-control">
-                <option value="">-- none --</option>
+                <option value="">{{ ui_t('common.none') }}</option>
                 {% for poly in polygon_options %}
                 <option value="{{ poly }}">{{ poly }}</option>
                 {% endfor %}
             </select>
         </div>
 
-        <button type="submit" class="btn btn-primary mt-2">Upload Photo</button>
+        <button type="submit" class="btn btn-primary mt-2">{{ ui_t('media.upload_photo') }}</button>
     </form>
 
     <hr>
-    <h3>Last 10 uploaded photos</h3>
+    <h3>{{ ui_t('media.last_10_uploaded_photos') }}</h3>
     <div class="row">
         {% for foto in recent_photos %}
         <div class="col-md-2 col-sm-3 col-4 mb-3">

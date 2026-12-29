@@ -88,7 +88,7 @@ def create_app():
 
     def _unauthorized(clear_token: bool = True):
         if _wants_json_response():
-            response = make_response(jsonify({"error": "Unauthorized"}), 401)
+            response = make_response(jsonify({"error": ui_t('auth.unauthorized')}), 401)
         else:
             nxt = request.full_path if request.query_string else request.path
             response = make_response(redirect(url_for("auth.login", next=nxt)))
@@ -98,7 +98,7 @@ def create_app():
 
     def _forbidden():
         if _wants_json_response():
-            return jsonify({"error": "Forbidden"}), 403
+            return jsonify({"error": ui_t('auth.forbidden')}), 403
         return redirect(url_for("main.index"))
 
     @app.before_request
@@ -167,8 +167,8 @@ def create_app():
                 and g.user_role not in TERRAIN_WRITERS):
             logger.warning(f"Forbidden write for {g.user_email} role={g.user_role} -> {request.path}")
             if _wants_json_response():
-                return jsonify({"error": "Forbidden"}), 403
-            return "Forbidden", 403
+                return jsonify({"error": ui_t('auth.forbidden')}), 403
+            return ui_t('auth.forbidden'), 403
 
         if request.endpoint != "auth.logout":
             refreshed_token, refreshed_payload = refresh_session_token(payload)
@@ -193,8 +193,8 @@ def create_app():
     @app.errorhandler(RequestEntityTooLarge)
     def upload_too_large(_error):
         if _wants_json_response():
-            return jsonify({"error": "Uploaded data is too large."}), 413
-        return "Uploaded data is too large.", 413
+            return jsonify({"error": ui_t('auth.uploaded_data_is_too_large')}), 413
+        return ui_t('auth.uploaded_data_is_too_large'), 413
 
     @app.context_processor
     def inject_user_info():

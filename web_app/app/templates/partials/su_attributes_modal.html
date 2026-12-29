@@ -14,9 +14,9 @@
   ('construction_typ', ui_t('su.construction_type'), 'text'), ('binder', ui_t('su.binder'), 'text'),
   ('basic_material', ui_t('su.basic_material'), 'text'), ('length_m', ui_t('su.length') ~ ' (m)', 'number'),
   ('width_m', ui_t('su.width') ~ ' (m)', 'number'), ('height_m', ui_t('su.height') ~ ' (m)', 'number'),
-  ('negative_length_m', 'Negative length (m)', 'number'),
-  ('negative_width_m', 'Negative width (m)', 'number'),
-  ('negative_depth_m', 'Negative depth (m)', 'number')
+  ('negative_length_m', ui_t('su.negative_length'), 'number'),
+  ('negative_width_m', ui_t('su.negative_width'), 'number'),
+  ('negative_depth_m', ui_t('su.negative_depth'), 'number')
 ] %}
 <div class="modal fade" id="suAttributesModal" tabindex="-1" aria-labelledby="suAttributesTitle" aria-hidden="true"
      data-attributes-url="{{ url_for('su.su_attributes_data') }}">
@@ -57,7 +57,7 @@
           </div>
           <div id="suAttributesPaginationWrap" class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
             <div id="suAttributesPaginationSummary" class="text-muted small" role="status"></div>
-            <nav aria-label="All SU attributes pagination">
+            <nav aria-label="{{ ui_t('su.attributes_pagination') }}">
               <ul id="suAttributesPagination" class="pagination pagination-sm mb-0"></ul>
             </nav>
           </div>

@@ -2,13 +2,13 @@
   <div class="modal-dialog modal-xl">
     <div class="modal-content">
       <div class="modal-header d-flex align-items-center justify-content-between">
-        <h5 class="modal-title">Edit object</h5>
+        <h5 class="modal-title">{{ ui_t('object.edit_object') }}</h5>
         <div class="d-flex gap-2 align-items-center">
-          <span class="badge bg-secondary d-none" id="editInhumBadge">Inhumation grave</span>
+          <span class="badge bg-secondary d-none" id="editInhumBadge">{{ ui_t('section.object.inhum.title') }}</span>
           <button type="button" class="btn btn-sm btn-outline-dark" id="btnEditInhumModal">
-            Object is a grave
+            {{ ui_t('common.object_is_a_grave') }}
           </button>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zavřít"></button>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ ui_t('common.close') }}"></button>
         </div>
       </div>
 
@@ -31,9 +31,9 @@
           </div>
 
           <div class="col-md-4">
-            <label class="form-label">Type</label>
+            <label class="form-label">{{ ui_t('common.type') }}</label>
             <select class="form-select" id="edit_object_typ" required>
-              <option value="">-- choose a type --</option>
+              <option value="">{{ ui_t('object.choose_a_type') }}</option>
               {% for typ in object_types %}
                 <option value="{{ typ }}">{{ typ }}</option>
               {% endfor %}
@@ -41,20 +41,20 @@
           </div>
 
           <div class="col-md-2">
-            <label class="form-label">Superior</label>
+            <label class="form-label">{{ ui_t('object.superior') }}</label>
             <input type="number" class="form-control" id="edit_superior_object">
           </div>
 
           <div class="col-md-4">
-            <label class="form-label">Notes</label>
+            <label class="form-label">{{ ui_t('common.notes') }}</label>
             <input type="text" class="form-control" id="edit_notes">
           </div>
 
           <div class="col-12">
-            <label class="form-label">SUs</label>
+            <label class="form-label">{{ ui_t('common.sus') }}</label>
             <div id="edit_sj_container"></div>
-            <button type="button" class="btn btn-sm btn-outline-primary mt-2" id="edit_add_sj">+ Add SU</button>
-            <div class="form-text">At least 2 SUs.</div>
+            <button type="button" class="btn btn-sm btn-outline-primary mt-2" id="edit_add_sj">{{ ui_t('object.add_su_2') }}</button>
+            <div class="form-text">{{ ui_t('object.at_least_2_sus') }}</div>
           </div>
         </div>
 
@@ -62,8 +62,8 @@
       </div>
 
       <div class="modal-footer">
-        <button type="button" class="btn btn-primary" id="saveEdit">Save changes</button>
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-primary" id="saveEdit">{{ ui_t('common.save_changes') }}</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.close') }}</button>
       </div>
     </div>
   </div>

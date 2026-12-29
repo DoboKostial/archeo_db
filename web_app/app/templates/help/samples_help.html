@@ -1,18 +1,17 @@
 <p>
-  This form creates/defines the evidence of samples in DB table <code>tab_samples</code>.
-  The basix evidence item is probably <code>the bag/sack</code> as a container of one sample from one SU.
+  {{ ui_t('help.samples.this_form_creates_defines_the_evidence_of_samples_in_db') }} <code>tab_samples</code>{{ ui_t('common.the_basix_evidence_item_is_probably') }} <code>{{ ui_t('common.the_bag_sack') }}</code> {{ ui_t('help.samples.as_a_container_of_one_sample_from_one_su') }}
 </p>
 
 <ul>
-  <li><strong>Sample ID</strong>: <code>(required)</code> is a unique identifier (primary key).</li>
-  <li><strong>Type</strong>: <code>(required)</code> defines content of bag - use dropodwn list and optionaly define your own type of material.</li>
-  <li><strong>SU</strong>: <code>(required)</code> defines ID of stratigraphic unit where samples were collected from.</li>
-  <li><strong>Polygon</strong>: Sometimes You want to record of excavation polygon where sample was taken. FK to <code>tab_polygons</code></li>
-  <li><strong>Geopt</strong>: Sometimes its usual (healthy) to measure and store the precise position of sample. This field is FK to <code>tab_geopts</code>.</li>
-  <li><strong>Description</strong>: any kind of useful information You would to store along.</li>
+  <li><strong>{{ ui_t('common.sample_id') }}</strong>: <code>{{ ui_t('common.required') }}</code> {{ ui_t('common.is_a_unique_identifier_primary_key') }}</li>
+  <li><strong>{{ ui_t('common.type') }}</strong>: <code>{{ ui_t('common.required') }}</code> {{ ui_t('common.defines_content_of_bag_use_dropodwn_list_and_optionaly_define') }}</li>
+  <li><strong>{{ ui_t('common.su') }}</strong>: <code>{{ ui_t('common.required') }}</code> {{ ui_t('help.samples.defines_id_of_stratigraphic_unit_where_samples_were_collected_from') }}</li>
+  <li><strong>{{ ui_t('field.find.polygon') }}</strong>{{ ui_t('help.samples.sometimes_you_want_to_record_of_excavation_polygon_where_sample') }} <code>tab_polygons</code></li>
+  <li><strong>{{ ui_t('field.find.geopt') }}</strong>{{ ui_t('help.samples.sometimes_its_usual_healthy_to_measure_and_store_the_precise') }} <code>tab_geopts</code>.</li>
+  <li><strong>{{ ui_t('common.description') }}</strong>{{ ui_t('common.any_kind_of_useful_information_you_would_to_store_along') }}</li>
 </ul>
 
-<p class="mb-2"><strong>Tips</strong></p>
+<p class="mb-2"><strong>{{ ui_t('common.tips') }}</strong></p>
 <ul class="mb-0">
-  <li>There is a "Print label" button in list of samples bellow. Use it for printing paper labels intended to clue on bag with samples.</li>
+  <li>{{ ui_t('help.samples.there_is_a_print_label_button_in_list_of_samples') }}</li>
 </ul>

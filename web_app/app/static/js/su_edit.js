@@ -1,6 +1,7 @@
 /* Shared SU editor used by listings, galleries and the Harris Matrix. */
 (function () {
   "use strict";
+  const t = (key, fallback, params = {}) => window.ArcheoI18n?.t(key, params) ?? fallback;
 
   const qs = id => document.getElementById(id);
   const normalize = value => (value || "").toString().toLowerCase().trim();
@@ -60,7 +61,7 @@
         const remove = document.createElement("button");
         remove.type = "button";
         remove.className = "btn-close btn-close-white flex-shrink-0 p-2";
-        remove.title = `Remove ${label.textContent}`;
+        remove.title = t("common.remove_named", `Remove ${label.textContent}`, {label: label.textContent});
         remove.setAttribute("aria-label", remove.title);
         remove.disabled = source.disabled;
         remove.addEventListener("click", () => {
@@ -103,8 +104,8 @@
       });
       suggestions.hidden = !matches.length;
       input.setAttribute("aria-expanded", matches.length ? "true" : "false");
-      status.textContent = more ? "More matches available. Refine the search."
-        : matches.length ? "" : "No matching unselected items.";
+      status.textContent = more ? t("su.link_more", "More matches available. Refine the search.")
+        : matches.length ? "" : t("su.link_no_matches", "No matching unselected items.");
     }
 
     function search() {
@@ -121,7 +122,7 @@
         return;
       }
       const requestVersion = version;
-      status.textContent = "Loading...";
+      status.textContent = t("common.loading", "Loading...");
       timer = setTimeout(async () => {
         controller = new AbortController();
         try {
@@ -132,12 +133,12 @@
             exclude_id: qs("edit_id_sj").value });
           const response = await fetch(url, { credentials: "same-origin",
             headers: { Accept: "application/json" }, signal: controller.signal });
-          if (!response.ok) throw new Error("Link search failed.");
+          if (!response.ok) throw new Error(t("su.link_search_failed", "Link search failed."));
           const data = await response.json();
           if (requestVersion === version) show(data.results || [], data.more);
         } catch (error) {
           if (requestVersion === version && error.name !== "AbortError") {
-            status.textContent = "Unable to load matching SUs. Try again.";
+            status.textContent = t("su.link_search_error", "Unable to load matching SUs. Try again.");
           }
         }
       }, 200);
@@ -360,7 +361,7 @@
         navigation?.setCurrent(qs("edit_id_sj").value);
       } catch (_error) {
         ready(false);
-        showError("Failed to load SU editor data.");
+        showError(t("su.editor_load_failed", "Failed to load SU editor data."));
       }
     });
 
@@ -403,16 +404,16 @@
           headers: { Accept: "application/json" }, credentials: "same-origin"
         });
         const data = await response.json();
-        if (!response.ok) throw new Error(data.error || "Failed to load SU.");
+        if (!response.ok) throw new Error(data.error || t("su.load_failed", "Failed to load SU."));
         if (!data.editor || String(data.editor.id) !== String(id)) {
-          throw new Error("Failed to load SU editor data.");
+          throw new Error(t("su.editor_load_failed", "Failed to load SU editor data."));
         }
         if (version !== loadVersion) return;
         populate(data.editor, data);
         ready(true);
         navigation?.setCurrent(data.editor.id);
       } catch (error) {
-        if (version === loadVersion) showError(error.message || "Failed to load SU.");
+        if (version === loadVersion) showError(error.message || t("su.load_failed", "Failed to load SU."));
       } finally {
         if (version === loadVersion) {
           loading.classList.add("d-none");

@@ -2,6 +2,7 @@
 
 (function () {
   "use strict";
+  const t = (key, fallback, params = {}) => window.ArcheoI18n?.t(key, params) ?? fallback;
 
   function qs(id) {
     return document.getElementById(id);
@@ -242,7 +243,7 @@
           const sj = currentSelectedSuId();
           if (!sj) {
             ev.preventDefault();
-            alert("Please select an existing SU first.");
+            alert(t("su.select_existing_first", "Please select an existing SU first."));
             return;
           }
           if (preview) preview.textContent = sj;
@@ -253,7 +254,7 @@
         const sj = currentSelectedSuId();
         if (!sj) {
           ev.preventDefault();
-          alert("Please select an existing SU first.");
+          alert(t("su.select_existing_first", "Please select an existing SU first."));
           return false;
         }
         form.action = `/su/${encodeURIComponent(sj)}/upload/${encodeURIComponent(mediaType)}`;

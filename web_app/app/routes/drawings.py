@@ -60,6 +60,7 @@ from app.queries import (
     update_drawing_meta_sql,
     select_drawings_page_sql
 )
+from app.i18n.web import ui_t
 
 drawings_bp = Blueprint("drawings", __name__)
 
@@ -390,10 +391,10 @@ def upload_drawings():
     notes = (request.form.get("notes") or "").strip() or None
 
     if not author:
-        flash("Upload failed: Missing author.", "danger")
+        flash(ui_t('media.upload_failed_missing_author'), "danger")
         return redirect(url_for("drawings.drawings"))
     if not datum:
-        flash("Upload failed: Missing date.", "danger")
+        flash(ui_t('media.upload_failed_missing_date'), "danger")
         return redirect(url_for("drawings.drawings"))
 
     sj_ids = request.form.getlist("ref_sj")
@@ -402,7 +403,7 @@ def upload_drawings():
     files = request.files.getlist("files")
     files = [f for f in files if f and f.filename]
     if not files:
-        flash("Upload failed: No files provided.", "danger")
+        flash(ui_t('media.upload_failed_no_files_provided'), "danger")
         return redirect(url_for("drawings.drawings"))
 
     staged_paths: List[str] = []
@@ -418,7 +419,7 @@ def upload_drawings():
             # validate author exists
             cur.execute("SELECT 1 FROM gloss_personalia WHERE mail=%s LIMIT 1;", (author,))
             if not cur.fetchone():
-                raise ValueError(f"Author not found: {author}")
+                raise ValueError(ui_t('media.author_not_found_arg1', arg1=author))
 
             # validate links exist (fail-fast)
             for sj in sj_ids:
@@ -427,7 +428,7 @@ def upload_drawings():
                     continue
                 cur.execute("SELECT 1 FROM tab_sj WHERE id_sj=%s LIMIT 1;", (sj_i,))
                 if not cur.fetchone():
-                    raise ValueError(f"SU not found: {sj_i}")
+                    raise ValueError(ui_t('media.su_not_found_arg1', arg1=sj_i))
 
             for s in section_ids:
                 s_i = _as_int(s)
@@ -435,7 +436,7 @@ def upload_drawings():
                     continue
                 cur.execute("SELECT 1 FROM tab_section WHERE id_section=%s LIMIT 1;", (s_i,))
                 if not cur.fetchone():
-                    raise ValueError(f"Section not found: {s_i}")
+                    raise ValueError(ui_t('media.section_not_found_arg1', arg1=s_i))
 
             # stage + validate each file
             for f in files:
@@ -450,11 +451,11 @@ def upload_drawings():
                 final_path, thumb_path = _final_paths(selected_db, pk_name)
 
                 if os.path.exists(final_path):
-                    raise ValueError(f"File already exists on FS: {pk_name}")
+                    raise ValueError(ui_t('media.file_already_exists_on_fs_arg1', arg1=pk_name))
 
                 cur.execute(drawing_exists_sql(), (pk_name,))
                 if cur.fetchone():
-                    raise ValueError(f"Drawing already exists in DB: {pk_name}")
+                    raise ValueError(ui_t('media.drawing_already_exists_in_db_arg1', arg1=pk_name))
 
                 mime = detect_mime(tmp_path)
                 validate_mime(mime, Config.ALLOWED_MIME)
@@ -462,10 +463,10 @@ def upload_drawings():
 
                 cur.execute(drawing_checksum_exists_sql(), (checksum,))
                 if cur.fetchone():
-                    raise ValueError(f"Duplicate content (checksum already exists): {pk_name}")
+                    raise ValueError(ui_t('media.duplicate_content_checksum_already_exists_arg1', arg1=pk_name))
 
                 if checksum in batch_checksums:
-                    raise ValueError(f"Duplicate content within this upload batch: {pk_name}")
+                    raise ValueError(ui_t('media.duplicate_content_within_this_upload_batch_arg1', arg1=pk_name))
                 batch_checksums.add(checksum)
 
                 items.append({
@@ -510,7 +511,7 @@ def upload_drawings():
                         cur.execute(link_drawing_section_sql(), (s_i, it["pk_name"]))
 
             conn.commit()
-            flash(f"Uploaded {len(items)} drawing(s).", "success")
+            flash(ui_t('media.uploaded_arg1_drawing_s', arg1=len(items)), "success")
             logger.info(f"[{selected_db}] drawings upload ok: count={len(items)}")
 
     except Exception as e:
@@ -532,7 +533,7 @@ def upload_drawings():
                 pass
 
         logger.warning(f"[{selected_db}] drawings upload failed: {e}")
-        flash(f"Upload failed: {e}", "danger")
+        flash(ui_t('media.upload_failed_arg1', arg1=e), "danger")
         return redirect(url_for("drawings.drawings"))
 
     finally:
@@ -593,7 +594,7 @@ def edit_drawing(id_drawing: str):
     notes = (request.form.get("notes") or "").strip() or None
 
     if not author or not datum:
-        flash("Edit failed: author and date are required.", "danger")
+        flash(ui_t('media.edit_failed_author_and_date_are_required'), "danger")
         return redirect(url_for("drawings.drawings"))
 
     sj_ids = request.form.getlist("ref_sj")
@@ -619,7 +620,7 @@ def edit_drawing(id_drawing: str):
             # validate author exists
             cur.execute("SELECT 1 FROM gloss_personalia WHERE mail=%s LIMIT 1;", (author,))
             if not cur.fetchone():
-                raise ValueError(f"Author not found: {author}")
+                raise ValueError(ui_t('media.author_not_found_arg1', arg1=author))
 
             # validate links exist
             for sj in sj_ids:
@@ -628,7 +629,7 @@ def edit_drawing(id_drawing: str):
                     continue
                 cur.execute("SELECT 1 FROM tab_sj WHERE id_sj=%s LIMIT 1;", (sj_i,))
                 if not cur.fetchone():
-                    raise ValueError(f"SU not found: {sj_i}")
+                    raise ValueError(ui_t('media.su_not_found_arg1', arg1=sj_i))
 
             for s in section_ids:
                 s_i = _as_int(s)
@@ -636,7 +637,7 @@ def edit_drawing(id_drawing: str):
                     continue
                 cur.execute("SELECT 1 FROM tab_section WHERE id_section=%s LIMIT 1;", (s_i,))
                 if not cur.fetchone():
-                    raise ValueError(f"Section not found: {s_i}")
+                    raise ValueError(ui_t('media.section_not_found_arg1', arg1=s_i))
 
             final_path, thumb_path = _final_paths(selected_db, id_drawing)
 
@@ -654,7 +655,7 @@ def edit_drawing(id_drawing: str):
                 cur.execute(drawing_checksum_exists_sql(), (checksum,))
                 hit = cur.fetchone()
                 if hit:
-                    raise ValueError("Duplicate content (checksum already exists).")
+                    raise ValueError(ui_t('media.duplicate_content_checksum_already_exists'))
 
                 replacement_id = uuid.uuid4().hex
                 replacement_path = f"{final_path}.replace-{replacement_id}"
@@ -711,7 +712,7 @@ def edit_drawing(id_drawing: str):
             cleanup_upload(backup_thumb_path)
             backup_path = None
             backup_thumb_path = None
-            flash("Drawing updated.", "success")
+            flash(ui_t('media.drawing_updated'), "success")
 
     except Exception as e:
         try:
@@ -738,7 +739,7 @@ def edit_drawing(id_drawing: str):
         cleanup_upload(backup_thumb_path)
 
         logger.warning(f"[{selected_db}] drawing edit failed {id_drawing}: {e}")
-        flash(f"Edit failed: {e}", "danger")
+        flash(ui_t('media.edit_failed_arg1', arg1=e), "danger")
         return redirect(url_for("drawings.drawings"))
 
     finally:
@@ -769,10 +770,10 @@ def delete_drawing(id_drawing: str):
 
     failed_paths = delete_media_files_checked(final_path, thumb_path)
     if failed_paths:
-        flash("Drawing deleted from DB, but FS delete failed (see logs).", "warning")
+        flash(ui_t('media.drawing_deleted_from_db_but_fs_delete_failed_see_logs'), "warning")
         logger.warning(f"[{selected_db}] drawing deleted DB ok, FS delete failed {id_drawing}: {failed_paths}")
     else:
-        flash("Drawing deleted.", "success")
+        flash(ui_t('media.drawing_deleted'), "success")
     return redirect(url_for("drawings.drawings"))
 
 
@@ -788,7 +789,7 @@ def bulk_drawings():
     ids = request.form.getlist("drawing_ids")
     ids = [i for i in ((i or "").strip() for i in ids) if i]
     if not ids:
-        flash("No drawings selected.", "warning")
+        flash(ui_t('media.no_drawings_selected'), "warning")
         return redirect(url_for("drawings.drawings"))
 
     action = (request.form.get("action") or "").strip()
@@ -801,7 +802,7 @@ def bulk_drawings():
                 [(did, _final_paths(selected_db, did)[0]) for did in ids],
             )
         except Exception as e:
-            flash(f"Download failed: {e}", "danger")
+            flash(ui_t('media.download_failed_arg1', arg1=e), "danger")
             logger.warning(f"[{selected_db}] drawings bulk download failed: {e}")
             return redirect(url_for("drawings.drawings"))
 
@@ -824,10 +825,10 @@ def bulk_drawings():
             failed_paths.extend(delete_media_files_checked(fp, tp))
 
         if failed_paths:
-            flash(f"Deleted {len(ids)} drawing(s) from DB, but some FS deletes failed (see logs).", "warning")
+            flash(ui_t('media.deleted_arg1_drawing_s_from_db_but_some_fs_deletes', arg1=len(ids)), "warning")
             logger.warning(f"[{selected_db}] drawings bulk delete FS failed: {failed_paths}")
         else:
-            flash(f"Deleted {len(ids)} drawing(s).", "success")
+            flash(ui_t('media.deleted_arg1_drawing_s', arg1=len(ids)), "success")
         return redirect(url_for("drawings.drawings"))
 
     if action == "update_meta":
@@ -840,7 +841,7 @@ def bulk_drawings():
         set_notes = (notes != "")
 
         if not (set_author or set_date or set_notes):
-            flash("Nothing to update.", "warning")
+            flash(ui_t('media.nothing_to_update'), "warning")
             return redirect(url_for("drawings.drawings"))
 
         with get_terrain_connection(selected_db) as conn:
@@ -848,7 +849,7 @@ def bulk_drawings():
                 if set_author:
                     cur.execute("SELECT 1 FROM gloss_personalia WHERE mail=%s LIMIT 1;", (author,))
                     if not cur.fetchone():
-                        flash(f"Bulk failed: author not found: {author}", "danger")
+                        flash(ui_t('media.bulk_failed_author_not_found_arg1', arg1=author), "danger")
                         return redirect(url_for("drawings.drawings"))
 
                 cur.execute(
@@ -862,8 +863,8 @@ def bulk_drawings():
                 )
             conn.commit()
 
-        flash(f"Updated {len(ids)} drawing(s).", "success")
+        flash(ui_t('media.updated_arg1_drawing_s', arg1=len(ids)), "success")
         return redirect(url_for("drawings.drawings"))
 
-    flash("Unknown bulk action.", "danger")
+    flash(ui_t('media.unknown_bulk_action'), "danger")
     return redirect(url_for("drawings.drawings"))

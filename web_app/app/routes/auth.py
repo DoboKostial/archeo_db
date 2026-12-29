@@ -70,13 +70,13 @@ def _clear_rate_limit(scope: str, identity: str) -> None:
 
 def _password_error(password: str) -> str | None:
     if len(password) < 12:
-        return "Password must contain at least 12 characters."
+        return ui_t('auth.password_must_contain_at_least_12_characters')
     if not any(ch.islower() for ch in password):
-        return "Password must contain a lowercase letter."
+        return ui_t('auth.password_must_contain_a_lowercase_letter')
     if not any(ch.isupper() for ch in password):
-        return "Password must contain an uppercase letter."
+        return ui_t('auth.password_must_contain_an_uppercase_letter')
     if not any(ch.isdigit() for ch in password):
-        return "Password must contain a number."
+        return ui_t('auth.password_must_contain_a_number')
     return None
 
 
@@ -105,7 +105,7 @@ def _reset_url(token: str) -> str:
     base_url = str(current_app.config.get("BASE_URL") or "").rstrip("/")
     parsed = urlsplit(base_url)
     if parsed.scheme not in {"http", "https"} or not parsed.netloc:
-        raise RuntimeError("BASE_URL must be configured for password reset links.")
+        raise RuntimeError(ui_t('auth.base_url_must_be_configured_for_password_reset_links'))
     return f"{base_url}{url_for('auth.forgot_password', token=token)}"
 
 
@@ -290,14 +290,14 @@ def forgot_password():
         try:
             email, _user_name = _load_reset_account(token)
         except jwt.ExpiredSignatureError:
-            flash("Reset link expired. Please request a new one.", "danger")
+            flash(ui_t('auth.reset_link_expired_please_request_a_new_one'), "danger")
             return redirect(url_for("auth.forgot_password"))
         except jwt.InvalidTokenError:
-            flash("Invalid reset link. Please request a new one.", "danger")
+            flash(ui_t('auth.invalid_reset_link_please_request_a_new_one'), "danger")
             return redirect(url_for("auth.forgot_password"))
         except Exception as e:
             logger.error(f"Password reset token validation failed: {e}")
-            flash("The reset link could not be validated.", "danger")
+            flash(ui_t('auth.the_reset_link_could_not_be_validated'), "danger")
             return redirect(url_for("auth.forgot_password"))
 
         return render_template("reset_password.html", token=token, email=email)
@@ -308,14 +308,14 @@ def forgot_password():
     form_token = (data.get("token") or request.form.get("token") or "").strip()
     if form_token:
         if _rate_limited("password-reset-submit", request.remote_addr or "unknown", 10, 15 * 60):
-            return jsonify({"error": "Too many password reset attempts. Please try again later."}), 429
+            return jsonify({"error": ui_t('auth.too_many_password_reset_attempts_please_try_again_later')}), 429
 
         new_password = data.get("new_password") or request.form.get("new_password") or ""
         confirm_password = data.get("confirm_password") or request.form.get("confirm_password") or ""
 
         password_error = _password_error(new_password)
         if new_password != confirm_password or password_error:
-            error = "Passwords do not match." if new_password != confirm_password else password_error
+            error = ui_t("auth.passwords_mismatch") if new_password != confirm_password else password_error
             if request.is_json:
                 return jsonify({"error": error}), 400
             flash(error, "danger")
@@ -325,19 +325,19 @@ def forgot_password():
             email, user_name = _consume_reset_token(form_token, new_password)
         except jwt.ExpiredSignatureError:
             if request.is_json:
-                return jsonify({"error": "Reset link expired."}), 400
-            flash("Reset link expired. Please request a new one.", "danger")
+                return jsonify({"error": ui_t('auth.reset_link_expired')}), 400
+            flash(ui_t('auth.reset_link_expired_please_request_a_new_one'), "danger")
             return redirect(url_for("auth.forgot_password"))
         except jwt.InvalidTokenError:
             if request.is_json:
-                return jsonify({"error": "Invalid reset link."}), 400
-            flash("Invalid reset link. Please request a new one.", "danger")
+                return jsonify({"error": ui_t('auth.invalid_reset_link')}), 400
+            flash(ui_t('auth.invalid_reset_link_please_request_a_new_one'), "danger")
             return redirect(url_for("auth.forgot_password"))
         except Exception as e:
             logger.error(f"Password reset token validation failed: {e}")
             if request.is_json:
-                return jsonify({"error": "The reset link could not be validated."}), 500
-            flash("The reset link could not be validated.", "danger")
+                return jsonify({"error": ui_t('auth.the_reset_link_could_not_be_validated')}), 500
+            flash(ui_t('auth.the_reset_link_could_not_be_validated'), "danger")
             return redirect(url_for("auth.forgot_password"))
 
         send_password_change_email(email, user_name)
@@ -346,7 +346,7 @@ def forgot_password():
 
         if request.is_json:
             return jsonify({"success": True})
-        flash("Password was reset. Please log in.", "success")
+        flash(ui_t('auth.password_was_reset_please_log_in'), "success")
         return redirect(url_for("auth.login"))
 
     # reset request submit (no token)
@@ -355,17 +355,17 @@ def forgot_password():
 
     if not email:
         if request.is_json:
-            return jsonify({"error": "Missing email."}), 400
-        flash("Missing email.", "danger")
+            return jsonify({"error": ui_t('auth.missing_email')}), 400
+        flash(ui_t('auth.missing_email'), "danger")
         return redirect(url_for("auth.forgot_password"))
 
     remote_addr = request.remote_addr or "unknown"
     if _rate_limited("password-reset-ip", remote_addr, 10, 60 * 60):
-        return jsonify({"error": "Too many password reset requests. Please try again later."}), 429
+        return jsonify({"error": ui_t('auth.too_many_password_reset_requests_please_try_again_later')}), 429
 
     generic_response = {
         "success": True,
-        "message": "If an enabled account matches that email, a reset link will be sent.",
+        "message": ui_t('auth.if_an_enabled_account_matches_that_email_a_reset_link'),
     }
 
     if _rate_limited("password-reset-email", email.casefold(), 3, 60 * 60):
@@ -394,7 +394,7 @@ def forgot_password():
 
     except Exception as e:
         logger.error(f"Fatal error during password reset for {email} from {request.remote_addr}: {repr(e)}")
-        return jsonify({"error": "Internal server error."}), 500
+        return jsonify({"error": ui_t('auth.internal_server_error')}), 500
     finally:
         try:
             if conn:
@@ -430,7 +430,7 @@ def profile():
             password_error = _password_error(new_password or "")
             if new_password != confirm_password or password_error:
                 logger.warning(f"Password change for {user_email} failed validation.")
-                error = "Passwords do not match." if new_password != confirm_password else password_error
+                error = ui_t("auth.passwords_mismatch") if new_password != confirm_password else password_error
                 return jsonify({"error": error}), 400
 
             password_hash = generate_password_hash(new_password)
@@ -441,7 +441,7 @@ def profile():
             send_password_change_email(user_email, user_name_for_email)
 
             logger.info(f"Password changed successfully for {user_email}")
-            return jsonify({"message": "Password was changed and confirming email was sent."})
+            return jsonify({"message": ui_t('auth.password_was_changed_and_confirming_email_was_sent')})
 
         # GET request – profile data
         user_data = get_full_user_data(conn, user_email)
@@ -487,7 +487,7 @@ def profile():
 def change_gis_password():
     user_email = g.user_email
     if _rate_limited("gis-password", user_email, 5, 300):
-        return jsonify({"error": "Too many attempts. Try again later."}), 429
+        return jsonify({"error": ui_t('auth.too_many_attempts_try_again_later')}), 429
 
     data = request.get_json(silent=True) or {}
     app_password = data.get("app_password") or ""
@@ -495,7 +495,7 @@ def change_gis_password():
     confirm_password = data.get("confirm_password")
     password_error = _password_error(new_password)
     if new_password != confirm_password or password_error:
-        error = "Passwords do not match." if new_password != confirm_password else password_error
+        error = ui_t("auth.passwords_mismatch") if new_password != confirm_password else password_error
         return jsonify({"error": error}), 400
 
     conn = get_auth_connection()
@@ -503,22 +503,22 @@ def change_gis_password():
         with conn.cursor() as cur:
             cur.execute(gis_access_ready_sql())
             if not cur.fetchone()[0]:
-                return jsonify({"error": "GIS access is unavailable until the auth database migration is applied."}), 503
+                return jsonify({"error": ui_t('admin.gis_access_is_unavailable_until_the_auth_database_migration_is')}), 503
             cur.execute(get_user_gis_access_sql(), (user_email,))
             gis_row = cur.fetchone()
             if not gis_row or not gis_row[0]:
-                return jsonify({"error": "GIS access is not enabled."}), 403
+                return jsonify({"error": ui_t('auth.gis_access_is_not_enabled')}), 403
             app_hash = get_user_password_hash(conn, user_email)
             if not app_hash or not check_password_hash(app_hash, app_password):
-                return jsonify({"error": "Current application password is incorrect."}), 403
+                return jsonify({"error": ui_t('auth.current_application_password_is_incorrect')}), 403
             cur.execute(set_user_gis_password_sql(), (user_email, new_password))
         conn.commit()
         _clear_rate_limit("gis-password", user_email)
         logger.info("GIS password changed for %s", user_email)
-        return jsonify({"message": "GIS password changed."})
+        return jsonify({"message": ui_t('auth.gis_password_changed')})
     except Exception:
         conn.rollback()
         logger.exception("GIS password change failed for %s", user_email)
-        return jsonify({"error": "Could not change GIS password."}), 503
+        return jsonify({"error": ui_t('auth.could_not_change_gis_password')}), 503
     finally:
         conn.close()

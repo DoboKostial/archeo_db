@@ -1,7 +1,7 @@
 {# web_app/app/templates/analyze.html #}
 {% extends "base.html" %}
 
-{% block title %}Analyze{% endblock %}
+{% block title %}{{ ui_t('analyze.analyze') }}{% endblock %}
 
 {% block head %}
   {# Chart.js – local asset (load once) #}
@@ -10,7 +10,7 @@
 
 {% block content %}
 <div class="alert alert-info" role="alert">
-  You are working with database <strong>{{ selected_db }}</strong>.
+  {{ ui_t('common.you_are_working_with_database') }} <strong>{{ selected_db }}</strong>.
 </div>
 
 
@@ -18,17 +18,17 @@
 
   <div class="d-flex align-items-center justify-content-between mb-3">
     <h4 class="mb-0 d-flex align-items-center gap-2">
-      Analyze
+      {{ ui_t('analyze.analyze') }}
       <button type="button"
               class="btn btn-sm btn-outline-secondary"
               data-bs-toggle="modal"
               data-bs-target="#helpAnalyze"
-              title="Help">?</button>
+              title="{{ ui_t('common.help') }}">?</button>
     </h4>
 
     <div class="d-flex gap-2">
       <form method="POST" action="{{ url_for('analyze.analyze_run') }}">
-        <button type="submit" class="btn btn-primary">Run checks</button>
+        <button type="submit" class="btn btn-primary">{{ ui_t('analyze.run_checks') }}</button>
       </form>
     </div>
   </div>
@@ -38,22 +38,22 @@
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title" id="helpAnalyzeLabel">Analyze – help</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          <h5 class="modal-title" id="helpAnalyzeLabel">{{ ui_t('analyze.analyze_help') }}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ ui_t('common.close') }}"></button>
         </div>
         <div class="modal-body">
-          <p class="mb-2">This page provides quick project health checks and summary charts.</p>
+          <p class="mb-2">{{ ui_t('analyze.this_page_provides_quick_project_health_checks_and_summary_charts') }}</p>
           <ul class="mb-3">
-            <li><b>Charts</b> are loaded automatically (donut/pie charts).</li>
-            <li><b>Run checks</b> finds typical issues: missing links, missing media, overlaps, or orphan records.</li>
-            <li>Some rows provide direct links (e.g. open photo file, drawing detail API).</li>
+            <li><b>{{ ui_t('analyze.charts') }}</b> {{ ui_t('analyze.are_loaded_automatically_donut_pie_charts') }}</li>
+            <li><b>{{ ui_t('analyze.run_checks') }}</b> {{ ui_t('analyze.finds_typical_issues_missing_links_missing_media_overlaps_or_orphan') }}</li>
+            <li>{{ ui_t('analyze.some_rows_provide_direct_links_e_g_open_photo_file') }}</li>
           </ul>
           <div class="alert alert-secondary mb-0">
-            Tip: Use the “Open …” button in a rule block to jump to the related module (SUs / Polygons / Sections).
+            {{ ui_t('analyze.tip_use_the_open_button_in_a_rule_block_to') }}
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ ui_t('common.close') }}</button>
         </div>
       </div>
     </div>
@@ -64,11 +64,11 @@
     <div class="card-body">
       <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
         <div>
-          <h5 class="mb-0">Project overview</h5>
-          <div class="text-muted small">Donut/pie charts by type / linkage / nesting</div>
+          <h5 class="mb-0">{{ ui_t('analyze.project_overview') }}</h5>
+          <div class="text-muted small">{{ ui_t('analyze.donut_pie_charts_by_type_linkage_nesting') }}</div>
         </div>
         <button class="btn btn-sm btn-outline-secondary" type="button" id="reloadStatsBtn">
-          Reload charts
+          {{ ui_t('analyze.reload_charts') }}
         </button>
       </div>
 
@@ -87,18 +87,17 @@
     <div class="card-body">
       <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
         <div>
-          <h5 class="mb-0">Checks results</h5>
+          <h5 class="mb-0">{{ ui_t('analyze.checks_results') }}</h5>
           {% if total_issues is not none %}
             <div class="text-muted small">
-              Flagged checks: <b>{{ bad_checks_count }}</b> / {{ total_checks }};
-              flagged entities: <b>{{ total_issues }}</b>
+              {{ ui_t('analyze.flagged_checks') }} <b>{{ bad_checks_count }}</b> {{ ui_t('analyze.arg1_flagged_entities', arg1=total_checks) }} <b>{{ total_issues }}</b>
             </div>
           {% else %}
-            <div class="text-muted small">Press “Run checks” to generate results.</div>
+            <div class="text-muted small">{{ ui_t('analyze.press_run_checks_to_generate_results') }}</div>
           {% endif %}
         </div>
         {% if analyze_groups %}
-          <a class="btn btn-sm btn-outline-secondary" href="#top">Back to top</a>
+          <a class="btn btn-sm btn-outline-secondary" href="#top">{{ ui_t('analyze.back_to_top') }}</a>
         {% endif %}
       </div>
 
@@ -118,7 +117,7 @@
                 <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
                   <h5 class="mb-0">{{ group.name }}</h5>
                   <span class="badge text-bg-{% if group_status.has_errors %}danger{% elif group.bad_checks > 0 %}warning{% else %}success{% endif %}">
-                    {{ group.bad_checks }} flagged
+                    {{ ui_t('analyze.arg1_flagged', arg1=group.bad_checks) }}
                   </span>
                 </div>
 
@@ -138,7 +137,7 @@
                           {% endif %}
                         </div>
                         <span class="badge text-bg-{% if is_warning %}warning{% elif is_bad %}danger{% else %}success{% endif %}">
-                          {% if r.error %}ERROR{% elif is_warning %}CHECK {{ r.count }}{% elif r.count > 0 %}BAD {{ r.count }}{% else %}OK{% endif %}
+                          {% if r.error %}{{ ui_t('analyze.error') }}{% elif is_warning %}{{ ui_t('analyze.check_arg1', arg1=r.count) }}{% elif r.count > 0 %}{{ ui_t('analyze.bad_arg1', arg1=r.count) }}{% else %}OK{% endif %}
                         </span>
                       </div>
 
@@ -150,8 +149,8 @@
                             <thead>
                               <tr>
                                 <th style="width:1%">#</th>
-                                <th>Entity to check</th>
-                                <th style="width:1%" class="text-nowrap">Edit</th>
+                                <th>{{ ui_t('analyze.entity_to_check') }}</th>
+                                <th style="width:1%" class="text-nowrap">{{ ui_t('common.edit') }}</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -193,7 +192,7 @@
           {% endfor %}
         </div>
       {% else %}
-        <div class="alert alert-secondary mb-0">No results yet. Click <b>Run checks</b>.</div>
+        <div class="alert alert-secondary mb-0">{{ ui_t('analyze.no_results_yet_click') }} <b>{{ ui_t('analyze.run_checks') }}</b>.</div>
       {% endif %}
     </div>
   </div>
