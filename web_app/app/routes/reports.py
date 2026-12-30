@@ -4,10 +4,11 @@ from datetime import datetime
 from io import BytesIO
 import io
 from typing import Any, Dict
-from flask import Blueprint, render_template, request, session, send_file, abort, g, flash, redirect, url_for
+from flask import Blueprint, render_template, session, send_file, abort, g, flash, redirect, url_for
 
 from app.logger import logger
-from app.i18n.reporting.translator import ReportingTranslator
+from app.i18n.translator import Translator
+from app.i18n.web import get_ui_language, ui_t
 from app.reports.registry import REPORT_SPECS
 from app.reports.service import build_report_context, generate_report_pdf
 from app.reports.exporters import get_exporter
@@ -15,7 +16,7 @@ from app.utils.decorators import require_selected_db
 
 reports_bp = Blueprint("reports", __name__)
 
-translator = ReportingTranslator(logger=logger)
+translator = Translator(logger=logger)
 
 
 def _ensure_report_format(report_id: str, fmt: str) -> None:
@@ -32,19 +33,10 @@ def reports():
     selected_db = session.get("selected_db") or ""
     user_email = getattr(g, "user_email", "") or ""
 
-    lang = request.args.get("lang")
-    lang_norm = translator.normalize_lang(lang)
+    lang_norm = get_ui_language()
 
     try:
         logger.info(f"[{selected_db}] /reports opened by {user_email or '—'} lang={lang_norm}")
-
-        # Languages from manifest
-        lang_specs = translator.get_language_specs()
-        languages = [
-            {"code": spec.code, "label": spec.label, "icon": spec.icon, "locale": spec.locale}
-            for spec in lang_specs.values()
-        ]
-        languages.sort(key=lambda x: x["code"])
 
         # Build localized report list
         ctx = build_report_context(
@@ -69,23 +61,19 @@ def reports():
         return render_template(
             "reports.html",
             selected_db=selected_db,
-            lang=lang_norm,
-            languages=languages,
             reports=reports,
             t=ctx.t,
         )
 
     except Exception as e:
         logger.error(f"[{selected_db}] Error while loading /reports: {e}")
-        flash("Error while loading Reports.", "danger")
+        flash(ui_t('reports.error_while_loading_reports'), "danger")
         # Keep the app responsive; return an empty page with flashed message
         return render_template(
             "reports.html",
             selected_db=selected_db,
-            lang=lang_norm,
-            languages=[],
             reports=[],
-            t=lambda k: k,
+            t=ui_t,
         )
 
 
@@ -95,7 +83,7 @@ def generate_report(report_id: str):
     selected_db = session.get("selected_db") or ""
     user_email = getattr(g, "user_email", "") or ""
 
-    lang = request.args.get("lang")
+    lang = get_ui_language()
 
     try:
         _ensure_report_format(report_id, "pdf")
@@ -123,14 +111,13 @@ def generate_report(report_id: str):
 
     except KeyError as e:
         logger.error(f"[{selected_db}] Report '{report_id}' not found: {e}")
-        flash("Unknown report type.", "danger")
+        flash(ui_t('reports.unknown_report_type'), "danger")
         return abort(404)
 
     except Exception as e:
         logger.error(f"[{selected_db}] Error while generating report '{report_id}': {e}")
-        flash("Error while generating report PDF.", "danger")
-        # redirect back to reports page, keep current lang
-        return redirect(url_for("reports.reports", lang=translator.normalize_lang(lang)))
+        flash(ui_t('reports.error_while_generating_report_pdf'), "danger")
+        return redirect(url_for("reports.reports"))
 
 
 @reports_bp.post("/reports/export/excel/<export_id>")
@@ -138,7 +125,7 @@ def generate_report(report_id: str):
 def export_excel(export_id: str):
     selected_db = session["selected_db"]
     user_email = getattr(g, "user_email", "") or ""
-    lang = request.args.get("lang")
+    lang = get_ui_language()
 
     try:
         _ensure_report_format(export_id, "xlsx")
@@ -164,13 +151,13 @@ def export_excel(export_id: str):
 
     except KeyError as e:
         logger.error(f"[{selected_db}] Unknown export id '{export_id}': {e}")
-        flash("Unknown export type.", "warning")
-        return redirect(url_for("reports.reports", lang=translator.normalize_lang(lang)))
+        flash(ui_t('reports.unknown_export_type'), "warning")
+        return redirect(url_for("reports.reports"))
 
     except Exception:
         logger.exception(f"[{selected_db}] Excel export error ({export_id})")
-        flash("Error while generating Excel export.", "danger")
-        return redirect(url_for("reports.reports", lang=translator.normalize_lang(lang)))
+        flash(ui_t('reports.error_while_generating_excel_export'), "danger")
+        return redirect(url_for("reports.reports"))
 
 
 @reports_bp.post("/reports/export/sql/<export_id>")
@@ -178,7 +165,7 @@ def export_excel(export_id: str):
 def export_sql(export_id: str):
     selected_db = session["selected_db"]
     user_email = getattr(g, "user_email", "") or ""
-    lang = request.args.get("lang")
+    lang = get_ui_language()
 
     try:
         _ensure_report_format(export_id, "sql")
@@ -204,10 +191,10 @@ def export_sql(export_id: str):
 
     except KeyError as e:
         logger.error(f"[{selected_db}] Unknown export id '{export_id}': {e}")
-        flash("Unknown export type.", "warning")
-        return redirect(url_for("reports.reports", lang=translator.normalize_lang(lang)))
+        flash(ui_t('reports.unknown_export_type'), "warning")
+        return redirect(url_for("reports.reports"))
 
     except Exception:
         logger.exception(f"[{selected_db}] SQL export error ({export_id})")
-        flash("Error while generating SQL export.", "danger")
-        return redirect(url_for("reports.reports", lang=translator.normalize_lang(lang)))
+        flash(ui_t('reports.error_while_generating_sql_export'), "danger")
+        return redirect(url_for("reports.reports"))

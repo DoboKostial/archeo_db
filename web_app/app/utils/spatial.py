@@ -4,6 +4,7 @@ import math
 import zipfile
 
 import shapefile
+from app.i18n.web import ui_t
 
 
 WORLD_EXTENSIONS = {'.jgw', '.jpgw', '.tfw', '.tifw', '.pgw', '.pngw', '.wld'}
@@ -16,11 +17,11 @@ def validate_world_file(data):
         lines = data.decode('utf-8-sig').splitlines()
         values = [float(line.strip()) for line in lines if line.strip()]
     except (ValueError, UnicodeError):
-        raise ValueError('A world file must contain six numeric coefficients.') from None
+        raise ValueError(ui_t('validation.a_world_file_must_contain_six_numeric_coefficients')) from None
     if len(values) != 6 or not all(math.isfinite(v) for v in values):
-        raise ValueError('A world file must contain six finite numeric coefficients.')
+        raise ValueError(ui_t('validation.a_world_file_must_contain_six_finite_numeric_coefficients'))
     if values[0] * values[3] - values[1] * values[2] == 0:
-        raise ValueError('The world file transformation must be invertible.')
+        raise ValueError(ui_t('validation.the_world_file_transformation_must_be_invertible'))
 
 
 def _has_z(coords):

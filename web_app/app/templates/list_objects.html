@@ -1,19 +1,19 @@
 {# web_app/app/templates/list_objects.html #}
 {% extends "base.html" %}
-{% block title %}Existing archaeological objects{% endblock %}
+{% block title %}{{ ui_t('object.existing_archaeological_objects') }}{% endblock %}
 
 {% block content %}
 <div class="container mt-4">
-  <h2>Existing archaeological objects</h2>
+  <h2>{{ ui_t('object.existing_archaeological_objects') }}</h2>
 
   <ul class="nav nav-tabs mb-3" id="viewTabs" role="tablist">
     <li class="nav-item" role="presentation">
       <button class="nav-link active" id="text-tab" data-bs-toggle="tab" data-bs-target="#textView"
-              type="button" role="tab">Text list</button>
+              type="button" role="tab">{{ ui_t('object.text_list') }}</button>
     </li>
     <li class="nav-item" role="presentation">
       <button class="nav-link" id="graphic-tab" data-bs-toggle="tab" data-bs-target="#graphicView"
-              type="button" role="tab">Graphical list</button>
+              type="button" role="tab">{{ ui_t('object.graphical_list') }}</button>
     </li>
   </ul>
 
@@ -25,16 +25,16 @@
         <ul class="list-group">
           {% for obj in objects %}
             <li class="list-group-item">
-              <strong>ID object:</strong> {{ obj[0] }} |
-              <strong>Type:</strong> {{ obj[1] }} |
-              <strong>Superior object:</strong> {{ obj[2] or "—" }}<br>
-              <strong>SUs:</strong> {{ obj[4]|join(", ") if obj[4] else "none" }}<br>
+              <strong>{{ ui_t('object.id_object') }}</strong> {{ obj[0] }} |
+              <strong>{{ ui_t('common.type_2') }}</strong> {{ obj[1] }} |
+              <strong>{{ ui_t('object.superior_object') }}</strong> {{ obj[2] or "—" }}<br>
+              <strong>{{ ui_t('object.sus') }}</strong> {{ obj[4]|join(", ") if obj[4] else "none" }}<br>
               {% if obj[3] %}<em>{{ obj[3] }}</em>{% endif %}
             </li>
           {% endfor %}
         </ul>
       {% else %}
-        <p>No objects were found.</p>
+        <p>{{ ui_t('object.no_objects_were_found') }}</p>
       {% endif %}
     </div>
 
@@ -44,21 +44,21 @@
         {% for obj in objects %}
           <div class="card m-2" style="min-width: 260px;">
             <div class="card-header bg-primary text-white">
-              Feature {{ obj[0] }} ({{ obj[1] }})
+              {{ ui_t('object.feature_arg1_arg2', arg1=obj[0], arg2=obj[1]) }}
               {% if obj[2] %}
                 <span class="badge bg-light text-dark float-end">↑ {{ obj[2] }}</span>
               {% endif %}
             </div>
             <div class="card-body">
-              <p class="mb-1"><strong>SJ:</strong></p>
+              <p class="mb-1"><strong>{{ ui_t('object.sj') }}</strong></p>
               {% if obj[4] %}
                 <ul class="mb-2">
                   {% for sj in obj[4] %}
-                    <li>SJ {{ sj }}</li>
+                    <li>{{ ui_t('object.sj_arg1', arg1=sj) }}</li>
                   {% endfor %}
                 </ul>
               {% else %}
-                <p class="text-muted"><em>No SUs</em></p>
+                <p class="text-muted"><em>{{ ui_t('object.no_sus') }}</em></p>
               {% endif %}
               {% if obj[3] %}
                 <hr>
@@ -73,11 +73,11 @@
   </div>
 
   <div class="mt-4 d-flex gap-2">
-    <a href="{{ url_for('archeo_objects.objects') }}" class="btn btn-outline-primary">Back to definition</a>
+    <a href="{{ url_for('archeo_objects.objects') }}" class="btn btn-outline-primary">{{ ui_t('object.back_to_definition') }}</a>
 
     <form action="{{ url_for('archeo_objects.generate_objects_pdf') }}" method="POST" target="_blank" class="m-0">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <button type="submit" class="btn btn-outline-secondary">Print to PDF</button>
+      <button type="submit" class="btn btn-outline-secondary">{{ ui_t('object.print_to_pdf') }}</button>
     </form>
   </div>
 

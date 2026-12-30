@@ -59,6 +59,7 @@ from app.queries import (
     link_sample_photo_sql,
     link_sample_sketch_sql,
 )
+from app.i18n.web import get_ui_language, term, ui_t
 
 finds_samples_bp = Blueprint("finds_samples", __name__)
 
@@ -85,7 +86,7 @@ def _require_int(form_value: str, field_label: str) -> int:
     try:
         return int(str(form_value).strip())
     except Exception as e:
-        raise ValueError(f"Invalid {field_label}.") from e
+        raise ValueError(ui_t('finds_samples.invalid_arg1', arg1=field_label)) from e
 
 
 def _optional_int(form_value: str):
@@ -96,7 +97,7 @@ def _optional_int(form_value: str):
 def _optional_positive_int(form_value: str, field_label: str):
     value = _optional_int(form_value)
     if value is not None and value <= 0:
-        raise ValueError(f"{field_label} must be > 0 when provided.")
+        raise ValueError(ui_t('finds_samples.arg1_must_be_0_when_provided', arg1=field_label))
     return value
 
 
@@ -173,7 +174,7 @@ def add_find_type():
     type_code = (request.form.get("type_code") or "").strip().lower()
 
     if not type_code:
-        flash("Type code is required.", "warning")
+        flash(ui_t('finds_samples.type_code_is_required'), "warning")
         return redirect(url_for("finds_samples.finds_samples"))
 
     conn = get_terrain_connection(selected_db)
@@ -182,11 +183,11 @@ def add_find_type():
             cur.execute(insert_find_type_sql(), (type_code,))
         conn.commit()
         logger.info(f"[{selected_db}] add find type: {type_code}")
-        flash(f'Find type "{type_code}" saved.', "success")
+        flash(ui_t('finds_samples.find_type_arg1_saved', arg1=type_code), "success")
     except Exception as e:
         conn.rollback()
         logger.exception(f"[{selected_db}] add find type failed: {e}")
-        flash(f"Add find type failed: {e}", "danger")
+        flash(ui_t('finds_samples.add_find_type_failed_arg1', arg1=e), "danger")
     finally:
         conn.close()
 
@@ -200,7 +201,7 @@ def add_sample_type():
     type_code = (request.form.get("type_code") or "").strip().lower()
 
     if not type_code:
-        flash("Type code is required.", "warning")
+        flash(ui_t('finds_samples.type_code_is_required'), "warning")
         return redirect(url_for("finds_samples.finds_samples"))
 
     conn = get_terrain_connection(selected_db)
@@ -209,11 +210,11 @@ def add_sample_type():
             cur.execute(insert_sample_type_sql(), (type_code,))
         conn.commit()
         logger.info(f"[{selected_db}] add sample type: {type_code}")
-        flash(f'Sample type "{type_code}" saved.', "success")
+        flash(ui_t('finds_samples.sample_type_arg1_saved', arg1=type_code), "success")
     except Exception as e:
         conn.rollback()
         logger.exception(f"[{selected_db}] add sample type failed: {e}")
-        flash(f"Add sample type failed: {e}", "danger")
+        flash(ui_t('finds_samples.add_sample_type_failed_arg1', arg1=e), "danger")
     finally:
         conn.close()
 
@@ -230,18 +231,18 @@ def add_find():
     selected_db = session["selected_db"]
 
     try:
-        id_find = _require_int(request.form.get("id_find"), "Find ID")
+        id_find = _require_int(request.form.get("id_find"), ui_t("common.find_id"))
         ref_find_type = (request.form.get("ref_find_type") or "").strip().lower()
         ref_sj = _require_int(request.form.get("ref_sj"), "SJ")
-        count = _optional_positive_int(request.form.get("count"), "Count")
-        box = _optional_positive_int(request.form.get("box"), "Box")
+        count = _optional_positive_int(request.form.get("count"), ui_t("field.find.count"))
+        box = _optional_positive_int(request.form.get("box"), ui_t("field.find.box"))
 
         ref_geopt = None
         ref_polygon = (request.form.get("ref_polygon") or "").strip() or None
         description = (request.form.get("description") or "").strip() or ""
 
         if not ref_find_type:
-            raise ValueError("Find type is required.")
+            raise ValueError(ui_t('finds_samples.find_type_is_required'))
 
     except Exception as e:
         flash(str(e), "danger")
@@ -252,7 +253,7 @@ def add_find():
         with conn.cursor() as cur:
             cur.execute(find_exists_sql(), (id_find,))
             if cur.fetchone():
-                flash(f"Find ID {id_find} already exists.", "warning")
+                flash(ui_t('finds_samples.find_id_arg1_already_exists', arg1=id_find), "warning")
                 return redirect(url_for("finds_samples.finds_samples"))
 
             cur.execute(
@@ -262,12 +263,12 @@ def add_find():
 
         conn.commit()
         logger.info(f"[{selected_db}] find added id_find={id_find}")
-        flash("Find saved.", "success")
+        flash(ui_t('finds_samples.find_saved'), "success")
 
     except Exception as e:
         conn.rollback()
         logger.exception(f"[{selected_db}] add find failed: {e}")
-        flash(f"Add find failed: {e}", "danger")
+        flash(ui_t('finds_samples.add_find_failed_arg1', arg1=e), "danger")
     finally:
         conn.close()
 
@@ -340,8 +341,8 @@ def update_find(id_find: int):
     try:
         ref_find_type = (payload.get("ref_find_type") or "").strip().lower()
         ref_sj = int(payload.get("ref_sj"))
-        count = _optional_positive_int(payload.get("count"), "Count")
-        box = _optional_positive_int(payload.get("box"), "Box")
+        count = _optional_positive_int(payload.get("count"), ui_t("field.find.count"))
+        box = _optional_positive_int(payload.get("box"), ui_t("field.find.box"))
 
         ref_geopt = None  # Geometry and its source measurements are edited separately.
 
@@ -349,7 +350,7 @@ def update_find(id_find: int):
         description = (payload.get("description") or "").strip() or ""
 
         if not ref_find_type:
-            raise ValueError("Find type is required.")
+            raise ValueError(ui_t('finds_samples.find_type_is_required'))
 
     except Exception as e:
         return jsonify({"ok": False, "error": str(e)}), 400
@@ -382,7 +383,7 @@ def add_sample():
     selected_db = session["selected_db"]
 
     try:
-        id_sample = _require_int(request.form.get("id_sample"), "Sample ID")
+        id_sample = _require_int(request.form.get("id_sample"), ui_t("common.sample_id"))
         ref_sample_type = (request.form.get("ref_sample_type") or "").strip().lower()
         ref_sj = _require_int(request.form.get("ref_sj"), "SJ")
 
@@ -391,7 +392,7 @@ def add_sample():
         description = (request.form.get("description") or "").strip() or ""
 
         if not ref_sample_type:
-            raise ValueError("Sample type is required.")
+            raise ValueError(ui_t('finds_samples.sample_type_is_required'))
 
     except Exception as e:
         flash(str(e), "danger")
@@ -402,7 +403,7 @@ def add_sample():
         with conn.cursor() as cur:
             cur.execute(sample_exists_sql(), (id_sample,))
             if cur.fetchone():
-                flash(f"Sample ID {id_sample} already exists.", "warning")
+                flash(ui_t('finds_samples.sample_id_arg1_already_exists', arg1=id_sample), "warning")
                 return redirect(url_for("finds_samples.finds_samples"))
 
             cur.execute(
@@ -412,12 +413,12 @@ def add_sample():
 
         conn.commit()
         logger.info(f"[{selected_db}] sample added id_sample={id_sample}")
-        flash("Sample saved.", "success")
+        flash(ui_t('finds_samples.sample_saved'), "success")
 
     except Exception as e:
         conn.rollback()
         logger.exception(f"[{selected_db}] add sample failed: {e}")
-        flash(f"Add sample failed: {e}", "danger")
+        flash(ui_t('finds_samples.add_sample_failed_arg1', arg1=e), "danger")
     finally:
         conn.close()
 
@@ -495,7 +496,7 @@ def update_sample(id_sample: int):
         description = (payload.get("description") or "").strip() or ""
 
         if not ref_sample_type:
-            raise ValueError("Sample type is required.")
+            raise ValueError(ui_t('finds_samples.sample_type_is_required'))
 
     except Exception as e:
         return jsonify({"ok": False, "error": str(e)}), 400
@@ -532,7 +533,7 @@ def find_detail(id_find: int):
             cur.execute(get_find_sql(), (id_find,))
             r = cur.fetchone()
         if not r:
-            return Response("Not found.", status=404)
+            return Response(ui_t('common.not_found'), status=404)
 
         if request.args.get("format") == "json":
             return jsonify(
@@ -553,17 +554,17 @@ def find_detail(id_find: int):
 
         return render_template(
             "find_sample_detail.html",
-            item_kind="Find",
+            item_kind=term('entity', 'find'),
             item_id=id_find,
             type_code=r[1],
-            type_label=_humanize_code(r[1]),
+            type_label=term('find_type', r[1]) if get_ui_language() != 'en' else _humanize_code(r[1]),
             details=(
-                ("SJ", r[2], True),
-                ("Count", r[3], True),
-                ("Box", r[4], True),
-                ("Polygon", r[5], False),
-                ("Geopt", r[6], False),
-                ("Description", r[7], False),
+                (ui_t('common.sus'), r[2], True),
+                (ui_t('field.find.count'), r[3], True),
+                (ui_t('field.find.box'), r[4], True),
+                (ui_t('field.find.polygon'), r[5], False),
+                (ui_t('field.geopt.id_pts'), r[6], False),
+                (ui_t('common.description'), r[7], False),
             ),
         )
     finally:
@@ -580,7 +581,7 @@ def sample_detail(id_sample: int):
             cur.execute(get_sample_sql(), (id_sample,))
             r = cur.fetchone()
         if not r:
-            return Response("Not found.", status=404)
+            return Response(ui_t('common.not_found'), status=404)
 
         if request.args.get("format") == "json":
             return jsonify(
@@ -599,15 +600,15 @@ def sample_detail(id_sample: int):
 
         return render_template(
             "find_sample_detail.html",
-            item_kind="Sample",
+            item_kind=term('entity', 'sample'),
             item_id=id_sample,
             type_code=r[1],
-            type_label=_humanize_code(r[1]),
+            type_label=term('sample_type', r[1]) if get_ui_language() != 'en' else _humanize_code(r[1]),
             details=(
-                ("SJ", r[2], True),
-                ("Polygon", r[3], False),
-                ("Geopt", r[4], False),
-                ("Description", r[5], False),
+                (ui_t('common.sus'), r[2], True),
+                (ui_t('field.find.polygon'), r[3], False),
+                (ui_t('field.geopt.id_pts'), r[4], False),
+                (ui_t('common.description'), r[5], False),
             ),
         )
     finally:
@@ -628,21 +629,21 @@ def print_find_label(id_find: int):
             cur.execute(get_find_sql(), (id_find,))
             r = cur.fetchone()
         if not r:
-            return Response("Not found.", status=404)
+            return Response(ui_t('common.not_found'), status=404)
     finally:
         conn.close()
 
     url = request.url_root.rstrip("/") + url_for("finds_samples.find_detail", id_find=id_find)
 
     lines = [
-        f"Type: {_humanize_code(r[1])} ({r[1]})",
-        f"SJ: {r[2]}",
-        f"Count: {r[3] if r[3] is not None else '—'}",
-        f"Box: {r[4] if r[4] is not None else '—'}",
-        f"Polygon: {r[5] or '—'}",
-        f"Geopt: {r[6] or '—'}",
+        f"{ui_t('common.type')}: {term('find_type', r[1]) if get_ui_language() != 'en' else _humanize_code(r[1])} ({r[1]})",
+        f"{ui_t('common.sus')}: {r[2]}",
+        f"{ui_t('field.find.count')}: {r[3] if r[3] is not None else '—'}",
+        f"{ui_t('field.find.box')}: {r[4] if r[4] is not None else '—'}",
+        f"{ui_t('field.find.polygon')}: {r[5] or '—'}",
+        f"{ui_t('field.geopt.id_pts')}: {r[6] or '—'}",
     ]
-    pdf = make_a6_label_pdf_bytes(title=f"FIND {r[0]}", lines=lines, url=url)
+    pdf = make_a6_label_pdf_bytes(title=f"{term('entity', 'find').upper()} {r[0]}", lines=lines, url=url, language=get_ui_language())
 
     return Response(
         pdf,
@@ -661,19 +662,19 @@ def print_sample_label(id_sample: int):
             cur.execute(get_sample_sql(), (id_sample,))
             r = cur.fetchone()
         if not r:
-            return Response("Not found.", status=404)
+            return Response(ui_t('common.not_found'), status=404)
     finally:
         conn.close()
 
     url = request.url_root.rstrip("/") + url_for("finds_samples.sample_detail", id_sample=id_sample)
 
     lines = [
-        f"Type: {_humanize_code(r[1])} ({r[1]})",
-        f"SJ: {r[2]}",
-        f"Polygon: {r[3] or '—'}",
-        f"Geopt: {r[4] or '—'}",
+        f"{ui_t('common.type')}: {term('sample_type', r[1]) if get_ui_language() != 'en' else _humanize_code(r[1])} ({r[1]})",
+        f"{ui_t('common.sus')}: {r[2]}",
+        f"{ui_t('field.find.polygon')}: {r[3] or '—'}",
+        f"{ui_t('field.geopt.id_pts')}: {r[4] or '—'}",
     ]
-    pdf = make_a6_label_pdf_bytes(title=f"SAMPLE {r[0]}", lines=lines, url=url)
+    pdf = make_a6_label_pdf_bytes(title=f"{term('entity', 'sample').upper()} {r[0]}", lines=lines, url=url, language=get_ui_language())
 
     return Response(
         pdf,
@@ -692,26 +693,26 @@ def upload_find_media(media_type: str):
     selected_db = session["selected_db"]
 
     if media_type not in MEDIA_TABLES:
-        flash("Invalid media type.", "danger")
+        flash(ui_t('media.invalid_type'), "danger")
         return redirect(url_for("finds_samples.finds_samples"))
     if media_type not in SUPPORTED_FINDS_MEDIA:
-        flash("This media type is not supported for finds.", "danger")
+        flash(ui_t('finds_samples.this_media_type_is_not_supported_for_finds'), "danger")
         return redirect(url_for("finds_samples.finds_samples"))
 
     id_find_raw = (request.form.get("id_find") or "").strip()
     if not id_find_raw:
-        flash("You must select a find first.", "warning")
+        flash(ui_t('finds_samples.you_must_select_a_find_first'), "warning")
         return redirect(url_for("finds_samples.finds_samples"))
 
     try:
         id_find = int(id_find_raw)
     except Exception:
-        flash("Invalid find ID.", "danger")
+        flash(ui_t('finds_samples.invalid_find_id'), "danger")
         return redirect(url_for("finds_samples.finds_samples"))
 
     files = request.files.getlist("files")
     if not files:
-        flash("No files provided.", "warning")
+        flash(ui_t('media.no_files'), "warning")
         return redirect(url_for("finds_samples.finds_samples"))
 
     # verify find exists
@@ -720,7 +721,7 @@ def upload_find_media(media_type: str):
         with conn.cursor() as cur:
             cur.execute(find_exists_sql(), (id_find,))
             if not cur.fetchone():
-                flash(f'Find "{id_find}" not found.', "danger")
+                flash(ui_t('finds_samples.find_arg1_not_found', arg1=id_find), "danger")
                 return redirect(url_for("finds_samples.finds_samples"))
     finally:
         conn.close()
@@ -736,7 +737,7 @@ def upload_find_media(media_type: str):
         author = (request.form.get("author") or "").strip() or None
         datum = (request.form.get("datum") or "").strip() or None
     else:
-        flash("Unsupported media type for finds.", "danger")
+        flash(ui_t('finds_samples.unsupported_media_type_for_finds'), "danger")
         return redirect(url_for("finds_samples.finds_samples"))
 
     ok, failed = 0, []
@@ -760,7 +761,7 @@ def upload_find_media(media_type: str):
             media_dir = MEDIA_DIRS[media_type]
             final_path, thumb_path = storage.final_paths(Config.DATA_DIR, selected_db, media_dir, pk_name)
             if os.path.exists(final_path):
-                raise ValueError(f"File already exists: {pk_name}")
+                raise ValueError(ui_t('finds_samples.file_already_exists_arg1', arg1=pk_name))
 
             # D) move into place then MIME validate
             storage.move_into_place(tmp_path, final_path)
@@ -859,7 +860,7 @@ def upload_find_media(media_type: str):
             "warning" if ok else "danger",
         )
     else:
-        flash(f"Uploaded {ok} file(s).", "success")
+        flash(ui_t('finds_samples.uploaded_arg1_file_s', arg1=ok), "success")
 
     logger.info(f"[{selected_db}] find-media upload: id_find={id_find} type={media_type} ok={ok} failed={len(failed)}")
     return redirect(url_for("finds_samples.finds_samples"))
@@ -871,26 +872,26 @@ def upload_sample_media(media_type: str):
     selected_db = session["selected_db"]
 
     if media_type not in MEDIA_TABLES:
-        flash("Invalid media type.", "danger")
+        flash(ui_t('media.invalid_type'), "danger")
         return redirect(url_for("finds_samples.finds_samples"))
     if media_type not in SUPPORTED_SAMPLES_MEDIA:
-        flash("This media type is not supported for samples.", "danger")
+        flash(ui_t('finds_samples.this_media_type_is_not_supported_for_samples'), "danger")
         return redirect(url_for("finds_samples.finds_samples"))
 
     id_sample_raw = (request.form.get("id_sample") or "").strip()
     if not id_sample_raw:
-        flash("You must select a sample first.", "warning")
+        flash(ui_t('finds_samples.you_must_select_a_sample_first'), "warning")
         return redirect(url_for("finds_samples.finds_samples"))
 
     try:
         id_sample = int(id_sample_raw)
     except Exception:
-        flash("Invalid sample ID.", "danger")
+        flash(ui_t('finds_samples.invalid_sample_id'), "danger")
         return redirect(url_for("finds_samples.finds_samples"))
 
     files = request.files.getlist("files")
     if not files:
-        flash("No files provided.", "warning")
+        flash(ui_t('media.no_files'), "warning")
         return redirect(url_for("finds_samples.finds_samples"))
 
     # verify sample exists
@@ -899,7 +900,7 @@ def upload_sample_media(media_type: str):
         with conn.cursor() as cur:
             cur.execute(sample_exists_sql(), (id_sample,))
             if not cur.fetchone():
-                flash(f'Sample "{id_sample}" not found.', "danger")
+                flash(ui_t('finds_samples.sample_arg1_not_found', arg1=id_sample), "danger")
                 return redirect(url_for("finds_samples.finds_samples"))
     finally:
         conn.close()
@@ -915,7 +916,7 @@ def upload_sample_media(media_type: str):
         author = (request.form.get("author") or "").strip() or None
         datum = (request.form.get("datum") or "").strip() or None
     else:
-        flash("Unsupported media type for samples.", "danger")
+        flash(ui_t('finds_samples.unsupported_media_type_for_samples'), "danger")
         return redirect(url_for("finds_samples.finds_samples"))
 
     ok, failed = 0, []
@@ -936,7 +937,7 @@ def upload_sample_media(media_type: str):
             media_dir = MEDIA_DIRS[media_type]
             final_path, thumb_path = storage.final_paths(Config.DATA_DIR, selected_db, media_dir, pk_name)
             if os.path.exists(final_path):
-                raise ValueError(f"File already exists: {pk_name}")
+                raise ValueError(ui_t('finds_samples.file_already_exists_arg1', arg1=pk_name))
 
             storage.move_into_place(tmp_path, final_path)
             tmp_path = None
@@ -1031,7 +1032,7 @@ def upload_sample_media(media_type: str):
             "warning" if ok else "danger",
         )
     else:
-        flash(f"Uploaded {ok} file(s).", "success")
+        flash(ui_t('finds_samples.uploaded_arg1_file_s', arg1=ok), "success")
 
     logger.info(f"[{selected_db}] sample-media upload: id_sample={id_sample} type={media_type} ok={ok} failed={len(failed)}")
     return redirect(url_for("finds_samples.finds_samples"))

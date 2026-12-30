@@ -1,20 +1,21 @@
 {% extends "base.html" %}
+{% block title %}{{ ui_t('auth.sign_in') }}{% endblock %}
 {% block content %}
 <div class="container py-4" style="max-width: 480px;">
-  <h2 class="mb-3">Sign in</h2>
+  <h2 class="mb-3">{{ ui_t('auth.sign_in') }}</h2>
   <form id="loginForm" method="POST" action="{{ url_for('auth.login') }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="mb-3">
-      <label for="email" class="form-label">Email</label>
+      <label for="email" class="form-label">{{ ui_t('common.email') }}</label>
       <input type="email" class="form-control" id="email" name="email" autocomplete="username" required>
     </div>
     <div class="mb-3">
-      <label for="password" class="form-label">Password</label>
+      <label for="password" class="form-label">{{ ui_t('auth.password') }}</label>
       <input type="password" class="form-control" id="password" name="password" autocomplete="current-password" required>
     </div>
     <input type="hidden" name="next" value="{{ request.args.get('next','') }}">
-    <button type="submit" class="btn btn-primary w-100" id="loginBtn">Login</button>
-    <div class="form-text mt-2"><a href="{{ url_for('auth.forgot_password') }}">Forgot password?</a></div>
+    <button type="submit" class="btn btn-primary w-100" id="loginBtn">{{ ui_t('auth.login') }}</button>
+    <div class="form-text mt-2"><a href="{{ url_for('auth.forgot_password') }}">{{ ui_t('auth.forgot_password') }}</a></div>
   </form>
 </div>
 <script>
@@ -41,7 +42,7 @@
           window.location.href = data.redirect || '/';
           return;
         } else {
-          alert(data.error || 'Login failed.');
+          alert(data.error || window.ArcheoI18n.t('auth.login_failed'));
           btn.disabled = false;
           return;
         }
@@ -51,7 +52,7 @@
       }
     } catch (e) {
       console.error('Error while login:', e);
-      alert('Network error during login.');
+      alert(window.ArcheoI18n.t('auth.network_error'));
       btn.disabled = false;
     }
   }, { once: true }); // ensure we don't attach multiple handlers

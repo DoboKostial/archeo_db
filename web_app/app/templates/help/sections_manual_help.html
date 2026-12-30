@@ -1,24 +1,24 @@
 <p>
-  This form creates/updates section metadata and optionally builds a line between two measured points from <code>tab_geopts</code>.
+  {{ ui_t('help.sections_manual.this_form_creates_updates_section_metadata_and_optionally_builds_a') }} <code>tab_geopts</code>.
 </p>
 
 <ul>
-  <li><strong>Section ID:</strong> unique section/cut identifier (primary key).</li>
-  <li><strong>Section type:</strong> standard, cumulative, synthetic (see Figs. 01 - 03)</li>
-  <li><strong>FROM / TO point IDs:</strong> two different existing points defining the section endpoints.</li>
-  <li><strong>Cut stratigraphy units:</strong>: all SUs that are cut by section.</li>
+  <li><strong>{{ ui_t('help.sections_manual.section_id') }}</strong> {{ ui_t('help.sections_manual.unique_section_cut_identifier_primary_key') }}</li>
+  <li><strong>{{ ui_t('help.sections_manual.section_type') }}</strong> {{ ui_t('help.sections_manual.standard_cumulative_synthetic_see_figs_01_03') }}</li>
+  <li><strong>{{ ui_t('help.sections_manual.from_to_point_ids') }}</strong> {{ ui_t('help.sections_manual.two_different_existing_points_defining_the_section_endpoints') }}</li>
+  <li><strong>{{ ui_t('help.sections_manual.cut_stratigraphy_units') }}</strong>{{ ui_t('help.sections_manual.all_sus_that_are_cut_by_section') }}</li>
 </ul>
 
 <div class="mt-3">
-  <p class="mb-2"><strong>Figures</strong></p>
+  <p class="mb-2"><strong>{{ ui_t('su.help_figures') }}</strong></p>
 
   <div class="row g-2">
     <div class="col-md-4">
       <figure class="mb-0">
         <img src="{{ url_for('static', filename='images/section_standard.png') }}"
              class="img-fluid rounded border"
-             alt="Standard section example">
-        <figcaption class="small text-muted mt-1">Fig. 01 — Standard section</figcaption>
+             alt="{{ ui_t('common.standard_section_example') }}">
+        <figcaption class="small text-muted mt-1">{{ ui_t('help.sections_manual.fig_01_standard_section') }}</figcaption>
       </figure>
     </div>
 
@@ -26,8 +26,8 @@
       <figure class="mb-0">
         <img src="{{ url_for('static', filename='images/section_cumulative.png') }}"
              class="img-fluid rounded border"
-             alt="Cumulative section example">
-        <figcaption class="small text-muted mt-1">Fig. 02 — Cumulative section</figcaption>
+             alt="{{ ui_t('help.sections_manual.cumulative_section_example') }}">
+        <figcaption class="small text-muted mt-1">{{ ui_t('help.sections_manual.fig_02_cumulative_section') }}</figcaption>
       </figure>
     </div>
 
@@ -35,17 +35,17 @@
       <figure class="mb-0">
         <img src="{{ url_for('static', filename='images/section_synthetic.png') }}"
              class="img-fluid rounded border"
-             alt="Synthetic section example">
-        <figcaption class="small text-muted mt-1">Fig. 03 — Synthetic section</figcaption>
+             alt="{{ ui_t('help.sections_manual.synthetic_section_example') }}">
+        <figcaption class="small text-muted mt-1">{{ ui_t('help.sections_manual.fig_03_synthetic_section') }}</figcaption>
       </figure>
     </div>
   </div>
 </div>
 
-<p class="mb-2"><strong>Tips</strong></p>
+<p class="mb-2"><strong>{{ ui_t('common.tips') }}</strong></p>
 <ul class="mb-0">
-  <li>Both endpoint fields may be left empty. Existing geometry and point bindings are then preserved.</li>
-  <li>The line uses exactly the two supplied points, in FROM-to-TO order, with their heights and the project EPSG.</li>
-  <li>Replacing manual/GIS geometry requires explicit confirmation. Failed builds do not save partial changes.</li>
-  <li>If geometry is not created, check that both points exist in <code>tab_geopts</code> and the project EPSG is configured.</li>
+  <li>{{ ui_t('help.sections_manual.both_endpoint_fields_may_be_left_empty_existing_geometry_and') }}</li>
+  <li>{{ ui_t('help.sections_manual.the_line_uses_exactly_the_two_supplied_points_in_from') }}</li>
+  <li>{{ ui_t('help.sections_manual.replacing_manual_gis_geometry_requires_explicit_confirmation_failed_builds_do') }}</li>
+  <li>{{ ui_t('help.sections_manual.if_geometry_is_not_created_check_that_both_points_exist') }} <code>tab_geopts</code> {{ ui_t('help.sections_manual.and_the_project_epsg_is_configured') }}</li>
 </ul>

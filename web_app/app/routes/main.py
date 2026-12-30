@@ -26,6 +26,7 @@ from app.queries import (
 )
 from app.utils.analyze_checks import count_bad_checks
 from app.utils.storage import validate_db_name
+from app.i18n.web import ui_t
 
 main_bp = Blueprint("main", __name__)
 
@@ -35,21 +36,21 @@ main_bp = Blueprint("main", __name__)
 def entity_navigation(entity):
     current_id = request.args.get("id", "")
     if not current_id:
-        return jsonify(error="Missing entity ID."), 400
+        return jsonify(error=ui_t('main.missing_entity_id')), 400
     conn = None
     try:
         conn = get_terrain_connection(session["selected_db"])
         result = get_entity_navigation(conn, entity, current_id)
         if result is None:
-            return jsonify(error="Entity not found."), 404
+            return jsonify(error=ui_t('main.entity_not_found')), 404
         response = jsonify(result)
         response.headers["Cache-Control"] = "no-store"
         return response
     except ValueError:
-        return jsonify(error="Invalid entity or ID."), 400
+        return jsonify(error=ui_t('main.invalid_entity_or_id')), 400
     except Exception:
         logger.exception("Unable to load entity navigation for %s", entity)
-        return jsonify(error="Unable to load entity navigation."), 500
+        return jsonify(error=ui_t('main.unable_to_load_entity_navigation')), 500
     finally:
         if conn is not None:
             conn.close()
@@ -243,7 +244,7 @@ def select_db():
         validate_db_name(selected_db)
     except ValueError:
         session.pop("selected_db", None)
-        flash("No terrain DB was chosen!", "warning")
+        flash(ui_t('main.no_terrain_db_was_chosen'), "warning")
         return redirect("/index")
 
     conn = None
@@ -252,17 +253,17 @@ def select_db():
         if selected_db not in get_terrain_db_list(conn):
             session.pop("selected_db", None)
             logger.warning(f"Rejected unavailable terrain DB selection: {selected_db}")
-            flash("The selected terrain DB is not available.", "warning")
+            flash(ui_t('admin.the_selected_terrain_db_is_not_available'), "warning")
             return redirect("/index")
     except Exception as e:
         logger.error(f"Failed to validate terrain DB selection: {e}")
-        flash("The terrain DB selection could not be validated.", "danger")
+        flash(ui_t('main.the_terrain_db_selection_could_not_be_validated'), "danger")
         return redirect("/index")
     finally:
         if conn is not None:
             conn.close()
 
     session["selected_db"] = selected_db
-    flash(f'Terrain DB "{selected_db}" was chosen ---> this will be Your working DB while logged in.', "success")
+    flash(ui_t('main.terrain_db_arg1_was_chosen_this_will_be_your_working', arg1=selected_db), "success")
 
     return redirect("/index")

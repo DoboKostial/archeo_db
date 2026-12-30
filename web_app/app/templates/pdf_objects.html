@@ -12,23 +12,23 @@
     </style>
 </head>
 <body>
-    <h1>List of archaeological objects</h1>
+    <h1>{{ ui_t('object.list_of_archaeological_objects') }}</h1>
 
     {% for obj in objects %}
         <div class="object-box">
             <div class="object-title">
-                Object {{ obj[0] }} – {{ obj[1] }}
+                {{ ui_t('object.object_arg1_arg2', arg1=obj[0], arg2=obj[1]) }}
                 {% if obj[2] %}(↑ {{ obj[2] }}){% endif %}
             </div>
             {% if obj[4] %}
-                <p>SU:</p>
+                <p>{{ ui_t('object.su') }}</p>
                 <ul class="sj-list">
                     {% for sj in obj[4] %}
-                        <li>SU {{ sj }}</li>
+                        <li>{{ ui_t('object.su_arg1', arg1=sj) }}</li>
                     {% endfor %}
                 </ul>
             {% else %}
-                <p><em>No statigraphic units</em></p>
+                <p><em>{{ ui_t('object.no_statigraphic_units') }}</em></p>
             {% endif %}
             {% if obj[3] %}
                 <p class="description">{{ obj[3] }}</p>

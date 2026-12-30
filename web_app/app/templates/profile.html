@@ -1,34 +1,38 @@
 {% extends "base.html" %}
 
-{% block title %}My Profile{% endblock %}
+{% block title %}{{ ui_t('nav.profile') }}{% endblock %}
 
 {% block content %}
 <div class="container mt-4">
-    <h2 class="mb-4">My Profile</h2>
+    <h2 class="mb-4">{{ ui_t('nav.profile') }}</h2>
 
     <div class="card mb-4">
         <div class="card-body">
-            <p><strong>Name:</strong> {{ user_name }}</p>
-            <p><strong>Email:</strong> {{ user_email }}</p>
-            <p><strong>Last login:</strong> {{ last_login }}</p>
+            <p><strong>{{ ui_t('common.name') }}:</strong> {{ user_name }}</p>
+            <p><strong>{{ ui_t('common.email') }}:</strong> {{ user_email }}</p>
+            <p><strong>{{ ui_t('auth.last_login') }}:</strong> {{ last_login }}</p>
+            <div class="d-flex align-items-center gap-2">
+                <strong>{{ ui_t('common.language') }}</strong>
+                {% include 'partials/language_selector.html' %}
+            </div>
         </div>
     </div>
 
     <div class="card mb-4">
         <div class="card-header">
-            <h5 class="mb-0">Change Password</h5>
+            <h5 class="mb-0">{{ ui_t('auth.change_password') }}</h5>
         </div>
         <div class="card-body">
             <form id="passwordForm">
                 <div class="mb-3">
-                    <label for="newPassword" class="form-label">New password</label>
+                    <label for="newPassword" class="form-label">{{ ui_t('auth.new_password') }}</label>
                     <input type="password" class="form-control" id="newPassword" minlength="12" autocomplete="new-password" required>
                 </div>
                 <div class="mb-3">
-                    <label for="confirmPassword" class="form-label">Repeat new password</label>
+                    <label for="confirmPassword" class="form-label">{{ ui_t('auth.repeat_password') }}</label>
                     <input type="password" class="form-control" id="confirmPassword" minlength="12" autocomplete="new-password" required>
                 </div>
-                <button type="submit" class="btn btn-primary">Change password</button>
+                <button type="submit" class="btn btn-primary">{{ ui_t('auth.change_password') }}</button>
             </form>
             <div class="mt-3">
                 <p id="formMessage" class="text-success"></p>
@@ -39,23 +43,23 @@
 
     {% if gis_enabled %}
     <div class="card mb-4">
-        <div class="card-header"><h5 class="mb-0">GIS access</h5></div>
+        <div class="card-header"><h5 class="mb-0">{{ ui_t('auth.gis_access') }}</h5></div>
         <div class="card-body">
-            <p>PostgreSQL login: <strong>{{ user_email }}</strong></p>
+            <p>{{ ui_t('auth.postgresql_login') }} <strong>{{ user_email }}</strong></p>
             <form id="gisPasswordForm">
                 <div class="mb-3">
-                    <label for="gisAppPassword" class="form-label">Current application password</label>
+                    <label for="gisAppPassword" class="form-label">{{ ui_t('auth.current_password') }}</label>
                     <input type="password" class="form-control" id="gisAppPassword" autocomplete="current-password" required>
                 </div>
                 <div class="mb-3">
-                    <label for="gisNewPassword" class="form-label">New GIS password</label>
+                    <label for="gisNewPassword" class="form-label">{{ ui_t('auth.new_gis_password') }}</label>
                     <input type="password" class="form-control" id="gisNewPassword" minlength="12" autocomplete="new-password" required>
                 </div>
                 <div class="mb-3">
-                    <label for="gisConfirmPassword" class="form-label">Repeat new GIS password</label>
+                    <label for="gisConfirmPassword" class="form-label">{{ ui_t('auth.repeat_gis_password') }}</label>
                     <input type="password" class="form-control" id="gisConfirmPassword" minlength="12" autocomplete="new-password" required>
                 </div>
-                <button type="submit" class="btn btn-primary">Set GIS password</button>
+                <button type="submit" class="btn btn-primary">{{ ui_t('auth.set_gis_password') }}</button>
             </form>
             <p id="gisFormMessage" class="text-success mt-3"></p>
             <p id="gisFormError" class="text-danger"></p>
@@ -93,11 +97,11 @@ document.getElementById('passwordForm').addEventListener('submit', async functio
             document.getElementById('formMessage').innerText = data.message;
             document.getElementById('formError').innerText = '';
         } else {
-            document.getElementById('formError').innerText = data.error || 'Request failed.';
+            document.getElementById('formError').innerText = data.error || window.ArcheoI18n.t('auth.request_failed');
             document.getElementById('formMessage').innerText = '';
         }
     } catch (err) {
-        document.getElementById('formError').innerText = 'Error while changing password.';
+        document.getElementById('formError').innerText = window.ArcheoI18n.t('auth.error_while_changing_password');
     }
 });
 
@@ -118,10 +122,10 @@ if (gisPasswordForm) gisPasswordForm.addEventListener('submit', async function(e
         });
         const data = await response.json();
         document.getElementById('gisFormMessage').innerText = response.ok ? data.message : '';
-        document.getElementById('gisFormError').innerText = response.ok ? '' : (data.error || 'Request failed.');
+        document.getElementById('gisFormError').innerText = response.ok ? '' : (data.error || window.ArcheoI18n.t('auth.request_failed'));
         if (response.ok) gisPasswordForm.reset();
     } catch (err) {
-        document.getElementById('gisFormError').innerText = 'Error while changing GIS password.';
+        document.getElementById('gisFormError').innerText = window.ArcheoI18n.t('auth.error_while_changing_gis_password');
     }
 });
 </script>

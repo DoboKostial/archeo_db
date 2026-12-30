@@ -66,6 +66,7 @@ from app.queries import (
     search_authors_sql,
     personalia_exists_sql,
 )
+from app.i18n.web import ui_t
 
 photograms_bp = Blueprint("photograms", __name__)
 
@@ -273,13 +274,13 @@ def upload_photograms():
     notes = (request.form.get("notes") or "").strip() or None
 
     if not author:
-        flash("Upload failed: Author is required.", "danger")
+        flash(ui_t('media.upload_failed_author_is_required'), "danger")
         return redirect(url_for("photograms.photograms"))
 
     try:
         datum = date.fromisoformat((request.form.get("datum") or "").strip())
     except ValueError:
-        flash("Upload failed: Date is required and must use YYYY-MM-DD.", "danger")
+        flash(ui_t('media.upload_failed_date_is_required_and_must_use_yyyy_mm'), "danger")
         return redirect(url_for("photograms.photograms"))
 
     ref_sketch = (request.form.get("ref_sketch") or "").strip() or None
@@ -292,13 +293,13 @@ def upload_photograms():
 
 
     if typ not in PHOTOGRAM_TYP_CHOICES:
-        flash("Upload failed: Invalid photogram_typ.", "danger")
+        flash(ui_t('media.upload_failed_invalid_photogram_typ'), "danger")
         return redirect(url_for("photograms.photograms"))
 
     files = request.files.getlist("files")
     files = [f for f in files if f and f.filename]
     if not files:
-        flash("Upload failed: No files provided.", "danger")
+        flash(ui_t('media.upload_failed_no_files_provided'), "danger")
         return redirect(url_for("photograms.photograms"))
 
     staged_paths = []
@@ -363,11 +364,11 @@ def upload_photograms():
                 final_path, thumb_path = _final_paths(selected_db, pk_name)
 
                 if os.path.exists(final_path):
-                    raise ValueError(f"File already exists on FS: {pk_name}")
+                    raise ValueError(ui_t('media.file_already_exists_on_fs_arg1', arg1=pk_name))
 
                 cur.execute("SELECT 1 FROM tab_photograms WHERE id_photogram=%s LIMIT 1;", (pk_name,))
                 if cur.fetchone():
-                    raise ValueError(f"Photogram already exists in DB: {pk_name}")
+                    raise ValueError(ui_t('media.photogram_already_exists_in_db_arg1', arg1=pk_name))
 
                 mime = detect_mime(tmp_path)
                 validate_mime(mime, Config.ALLOWED_MIME)
@@ -375,10 +376,10 @@ def upload_photograms():
 
                 cur.execute(photogram_checksum_exists_sql(), (checksum,))
                 if cur.fetchone():
-                    raise ValueError(f"Duplicate content (checksum already exists): {pk_name}")
+                    raise ValueError(ui_t('media.duplicate_content_checksum_already_exists_arg1', arg1=pk_name))
 
                 if checksum in batch_checksums:
-                    raise ValueError(f"Duplicate content within this upload batch: {pk_name}")
+                    raise ValueError(ui_t('media.duplicate_content_within_this_upload_batch_arg1', arg1=pk_name))
                 batch_checksums.add(checksum)
 
                 items.append({
@@ -431,7 +432,7 @@ def upload_photograms():
 
 
             conn.commit()
-            flash(f"Uploaded {len(items)} photogram(s).", "success")
+            flash(ui_t('media.uploaded_arg1_photogram_s', arg1=len(items)), "success")
             logger.info(f"[{selected_db}] photograms upload ok: count={len(items)}")
 
     except Exception as e:
@@ -453,7 +454,7 @@ def upload_photograms():
                 pass
 
         logger.warning(f"[{selected_db}] photograms upload failed: {e}")
-        flash(f"Upload failed: {e}", "danger")
+        flash(ui_t('media.upload_failed_arg1', arg1=e), "danger")
         return redirect(url_for("photograms.photograms"))
 
     finally:
@@ -476,11 +477,11 @@ def bulk_photograms():
     action = (request.form.get("action") or "").strip()
     ids = request.form.getlist("photogram_ids")
     if not ids:
-        flash("No photograms selected.", "warning")
+        flash(ui_t('media.no_photograms_selected'), "warning")
         return redirect(url_for("photograms.photograms"))
     ids = [pid for pid in ((pid or "").strip() for pid in ids) if pid]
     if not ids:
-        flash("No photograms selected.", "warning")
+        flash(ui_t('media.no_photograms_selected'), "warning")
         return redirect(url_for("photograms.photograms"))
 
     if action == "download":
@@ -491,7 +492,7 @@ def bulk_photograms():
                 [(pid, _final_paths(selected_db, pid)[0]) for pid in ids],
             )
         except Exception as e:
-            flash(f"Download failed: {e}", "danger")
+            flash(ui_t('media.download_failed_arg1', arg1=e), "danger")
             logger.warning(f"[{selected_db}] photograms bulk download failed: {e}")
             return redirect(url_for("photograms.photograms"))
 
@@ -506,7 +507,7 @@ def bulk_photograms():
         try:
             paths_by_id = {pid: _final_paths(selected_db, pid) for pid in ids}
         except Exception as e:
-            flash(f"Bulk delete failed: {e}", "danger")
+            flash(ui_t('media.bulk_delete_failed_arg1', arg1=e), "danger")
             return redirect(url_for("photograms.photograms"))
 
         try:
@@ -515,12 +516,12 @@ def bulk_photograms():
                     for pid in ids:
                         cur.execute(photogram_exists_sql(), (pid,))
                         if not cur.fetchone():
-                            raise ValueError(f"Photogram not found: {pid}")
+                            raise ValueError(ui_t('media.photogram_not_found_arg1', arg1=pid))
                         cur.execute(delete_photogram_sql(), (pid,))
                 conn.commit()
         except Exception as e:
             logger.warning(f"[{selected_db}] photograms bulk delete failed: {e}")
-            flash(f"Bulk delete failed: {e}", "danger")
+            flash(ui_t('media.bulk_delete_failed_arg1', arg1=e), "danger")
             return redirect(url_for("photograms.photograms"))
 
         failed_paths: list[str] = []
@@ -528,10 +529,10 @@ def bulk_photograms():
             failed_paths.extend(delete_media_files_checked(final_path, thumb_path))
 
         if failed_paths:
-            flash(f"Deleted {len(ids)} photogram(s) from DB, but some FS deletes failed (see logs).", "warning")
+            flash(ui_t('media.deleted_arg1_photogram_s_from_db_but_some_fs_deletes', arg1=len(ids)), "warning")
             logger.warning(f"[{selected_db}] photograms bulk delete FS failed: {failed_paths}")
         else:
-            flash(f"Deleted {len(ids)} photogram(s).", "success")
+            flash(ui_t('media.deleted_arg1_photogram_s', arg1=len(ids)), "success")
             logger.info(f"[{selected_db}] photograms bulk delete: count={len(ids)}")
         return redirect(url_for("photograms.photograms"))
 
@@ -540,7 +541,7 @@ def bulk_photograms():
     sections = request.form.getlist("ref_section")
 
     if action not in ("add_links", "remove_links"):
-        flash("Invalid bulk action.", "danger")
+        flash(ui_t('media.invalid_bulk_action'), "danger")
         return redirect(url_for("photograms.photograms"))
 
     with get_terrain_connection(selected_db) as conn:
@@ -603,7 +604,7 @@ def bulk_photograms():
 
         conn.commit()
 
-    flash("Bulk operation applied.", "success")
+    flash(ui_t('media.bulk_operation_applied'), "success")
     return redirect(url_for("photograms.photograms"))
 
 
@@ -664,14 +665,14 @@ def edit_photogram(id_photogram: str):
     try:
         datum = date.fromisoformat((request.form.get("datum") or "").strip())
     except ValueError:
-        flash("Edit failed: Date is required and must use YYYY-MM-DD.", "danger")
+        flash(ui_t('media.edit_failed_date_is_required_and_must_use_yyyy_mm'), "danger")
         return redirect(url_for("photograms.photograms"))
     ref_sketch = (request.form.get("ref_sketch") or "").strip() or None
     ref_photo_from = (request.form.get("ref_photo_from") or "").strip() or None
     ref_photo_to = (request.form.get("ref_photo_to") or "").strip() or None
 
     if typ not in PHOTOGRAM_TYP_CHOICES:
-        flash("Invalid photogram type.", "danger")
+        flash(ui_t('media.invalid_photogram_type'), "danger")
         return redirect(url_for("photograms.photograms"))
 
     sj_ids = request.form.getlist("ref_sj")
@@ -696,13 +697,13 @@ def edit_photogram(id_photogram: str):
             with conn.cursor() as cur:
                 cur.execute(photogram_exists_sql(), (pid,))
                 if not cur.fetchone():
-                    flash("Photogram not found.", "danger")
+                    flash(ui_t('media.photogram_not_found'), "danger")
                     return redirect(url_for("photograms.photograms"))
 
                 if author:
                     cur.execute(personalia_exists_sql(), (author,))
                     if not cur.fetchone():
-                        raise ValueError(f"Author not found: {author}")
+                        raise ValueError(ui_t('media.author_not_found_arg1', arg1=author))
 
                 new_mime = None
                 new_size = None
@@ -735,7 +736,7 @@ def edit_photogram(id_photogram: str):
 
                     cur.execute(photogram_checksum_exists_sql(), (new_checksum,))
                     if cur.fetchone():
-                        raise ValueError("Duplicate content (checksum already exists).")
+                        raise ValueError(ui_t('media.duplicate_content_checksum_already_exists'))
 
                     try:
                         thumb_created = make_thumbnail(tmp_final_path, tmp_thumb_path, Config.THUMB_MAX_SIDE)
@@ -818,11 +819,11 @@ def edit_photogram(id_photogram: str):
             backup_path = None
             backup_thumb_path = None
 
-        flash("Photogram updated.", "success")
+        flash(ui_t('media.photogram_updated'), "success")
 
     except Exception as e:
         logger.warning(f"[{selected_db}] photogram edit failed {pid}: {e}")
-        flash(f"Edit failed: {e}", "danger")
+        flash(ui_t('media.edit_failed_arg1', arg1=e), "danger")
 
         if replacement_installed:
             cleanup_upload(final_path)
@@ -868,14 +869,14 @@ def delete_photogram(id_photogram: str):
 
         failed_paths = delete_media_files_checked(final_path, thumb_path)
         if failed_paths:
-            flash("Photogram deleted from DB, but FS delete failed (see logs).", "warning")
+            flash(ui_t('media.photogram_deleted_from_db_but_fs_delete_failed_see_logs'), "warning")
             logger.warning(f"[{selected_db}] photogram deleted DB ok, FS delete failed {pid}: {failed_paths}")
         else:
-            flash("Photogram deleted.", "success")
+            flash(ui_t('media.photogram_deleted'), "success")
 
     except Exception as e:
         logger.warning(f"[{selected_db}] photogram delete failed {pid}: {e}")
-        flash(f"Delete failed: {e}", "danger")
+        flash(ui_t('media.delete_failed_arg1', arg1=e), "danger")
 
     return redirect(url_for("photograms.photograms"))
 

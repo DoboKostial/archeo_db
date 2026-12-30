@@ -159,7 +159,7 @@ def generate_sketches_table_pdf(ctx: ReportContext, payload: dict) -> bytes:
         data.append([
             thumb,
             Paragraph(sid, CELL),
-            Paragraph(_v(s.get("sketch_typ")), CELL),
+            Paragraph(ctx.term("sketch_typ", s.get("sketch_typ")), CELL),
             Paragraph(_v(s.get("author")), CELL),
             Paragraph(_v(s.get("datum")), CELL),
             Paragraph(_fmt_size(s.get("file_size")), CELL),

@@ -33,12 +33,14 @@
 {%- endmacro %}
 
 {% macro shape_picker(field, kind, choices, value='') -%}
+  {% set aliases = {'shape_plan': {'circular': 'round'}, 'shape_sides': {'koncave': 'concave', 'konvex': 'convex'}, 'shape_bottom': {'round': 'rounded'}} %}
   <input type="hidden" id="{{ field }}" name="{{ field }}" value="{{ value }}">
   <div class="negative-choice-grid {{ 'negative-five-grid' if choices|length == 5 else 'negative-six-grid' }}"
-       data-choice-group data-choice-target="{{ field }}" role="group" aria-label="{{ field|replace('_', ' ') }}">
-    {% for choice, label in choices %}
+       data-choice-group data-choice-target="{{ field }}" role="group" aria-label="{{ ui_t('su.' ~ field) }}">
+    {% for choice in choices %}
     <button type="button" class="negative-choice-btn negative-choice-btn-small" data-choice-value="{{ choice }}"
-            title="{{ label }}" aria-label="{{ field|replace('_', ' ') }}: {{ label }}">
+            {% if aliases.get(field, {}).get(choice) %}data-choice-aliases="{{ aliases[field][choice] }}"{% endif %}
+            title="{{ term(field, choice) }}" aria-label="{{ term(field, choice) }}">
       {{ shape_icon(kind, choice) }}
     </button>
     {% endfor %}

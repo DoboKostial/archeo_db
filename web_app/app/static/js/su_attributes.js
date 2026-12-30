@@ -12,6 +12,11 @@
     const loading = document.getElementById("suAttributesLoading");
     const error = document.getElementById("suAttributesError");
     const columns = Array.from(table.querySelectorAll("th[data-column]"), header => header.dataset.column);
+    const termFields = new Set([
+      "sj_typ", "deposit_typ", "boundary_visibility", "deposit_removed", "negativ_typ",
+      "shape_plan", "shape_sides", "shape_bottom", "structure_typ", "construction_typ", "binder", "basic_material"
+    ]);
+    const i18n = window.ArcheoI18n;
     let loaded = false;
     let pending = false;
 
@@ -25,30 +30,37 @@
         const response = await fetch(modal.dataset.attributesUrl, {
           headers: { Accept: "application/json" }, credentials: "same-origin"
         });
-        if (!response.ok || response.redirected) throw new Error("Unable to load SU attributes.");
+        if (!response.ok || response.redirected) throw new Error(i18n.t("su.attributes_error"));
         const data = await response.json();
-        if (!Array.isArray(data.rows)) throw new Error("Unable to load SU attributes.");
+        if (!Array.isArray(data.rows)) throw new Error(i18n.t("su.attributes_error"));
         const fragment = document.createDocumentFragment();
         data.rows.forEach(record => {
           const row = document.createElement("tr");
           row.dataset.listRow = "";
           columns.forEach(key => {
             const value = record[key];
-            const text = value == null ? "" : typeof value === "boolean" ? (value ? "yes" : "no") : String(value);
+            const raw = value == null ? "" : typeof value === "boolean" ? (value ? "yes" : "no") : String(value);
+            let text = raw;
+            if (typeof value === "boolean") {
+              text = i18n.t(value ? "common.yes" : "common.no");
+            } else if (termFields.has(key) || key === "color") {
+              text = i18n.term(key === "color" ? "deposit_color" : key, value);
+            }
             const cell = document.createElement("td");
-            cell.dataset.searchValue = text;
+            cell.dataset.sortValue = text;
+            cell.dataset.searchValue = text === raw ? text : `${raw} ${text}`;
             cell.textContent = text || "\u2014";
             row.appendChild(cell);
           });
           fragment.appendChild(row);
         });
-        noMatches.cells[0].textContent = data.rows.length ? "No SUs match the filters." : "No SUs stored yet.";
+        noMatches.cells[0].textContent = i18n.t(data.rows.length ? "su.no_matches" : "su.no_records");
         body.replaceChildren(fragment, noMatches);
         window.ArcheoDBInitListTable("suAttributes");
         loaded = true;
         content.hidden = false;
       } catch (_error) {
-        error.querySelector("[data-attributes-error]").textContent = "Unable to load SU attributes.";
+        error.querySelector("[data-attributes-error]").textContent = i18n.t("su.attributes_error");
         error.hidden = false;
       } finally {
         pending = false;

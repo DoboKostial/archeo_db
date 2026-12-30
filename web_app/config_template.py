@@ -2,6 +2,7 @@
 # after editing values, 'mv config_template.py config.py'
 # For support contact author: dobo@dobo.sk
 class Config:
+    DEFAULT_LANGUAGE = "en"
 
     APP_VERSION = "2.2.3"
     BASE_URL = "https://FQDN" # FQDN address of Your app

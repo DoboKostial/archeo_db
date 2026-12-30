@@ -142,6 +142,25 @@ databases using the same process.
 
 ## Structure attribute glossaries
 
+To scan the cluster and apply the migration to all matching databases (including
+the template), run from the repository root:
+
+```bash
+sudo bash db/apply_structure_glossaries.sh --check
+sudo bash db/apply_structure_glossaries.sh
+```
+
+The helper checks all connectable databases before writing anything and skips
+databases without `public.tab_sj_structure` (for example `auth_db`). A failed
+connection or incompatible schema stops the run. Each database has its own
+transaction; earlier successful databases remain patched if a later one fails.
+Back up first. Repeating the migration preserves existing glossary metadata.
+For manual copying, place `apply_structure_glossaries.sh` and
+`20261227_add_structure_glossaries.sql` in the same directory. With `sudo bash`,
+the invoking shell reads the SQL so the postgres OS account does not need access
+to the repository. Standard `PGHOST`, `PGPORT`, `PGUSER` and other libpq settings
+are supported; `PGDATABASE` selects the maintenance database (default `postgres`).
+
 Before deploying the web app, apply
 [`20261227_add_structure_glossaries.sql`](20261227_add_structure_glossaries.sql)
 to `terrain_db_template` and every existing terrain project, as `postgres`:

@@ -5,6 +5,7 @@ from functools import wraps
 from flask import g, session, redirect, flash, url_for
 # imports from app
 from app.logger import logger
+from app.i18n.web import ui_t
 from app.utils.storage import validate_db_name
 
 
@@ -17,7 +18,7 @@ def require_selected_db(f):
             validate_db_name(selected_db)
         except ValueError:
             session.pop('selected_db', None)
-            flash("Please select the DB You would like to work upon.", "warning")
+            flash(ui_t('common.please_select_the_db_you_would_like_to_work_upon'), "warning")
             logger.warning("Redirect to /index due to missing or invalid 'selected_db' in session")
             return redirect('/index')
         return f(*args, **kwargs)

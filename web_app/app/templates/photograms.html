@@ -4,7 +4,7 @@
 {% block content %}
 
 <div class="alert alert-info" role="alert">
-  You are working with database <strong>{{ selected_db }}</strong>.
+  {{ ui_t('common.you_are_working_with_database') }} <strong>{{ selected_db }}</strong>.
 </div>
 
 <div class="container mt-3">
@@ -13,12 +13,12 @@
   <div class="p-3 rounded-3 border bg-body-tertiary mb-3">
     <div class="d-flex align-items-center justify-content-between mb-3">
       <h4 class="mb-0 d-flex align-items-center gap-2">
-        Upload photograms
+        {{ ui_t('media.upload_photograms') }}
         <button type="button"
                 class="btn btn-sm btn-outline-secondary"
                 data-bs-toggle="modal"
                 data-bs-target="#helpPhotogramsUpload"
-                title="Help">?</button>
+                title="{{ ui_t('common.help') }}">?</button>
       </h4>
     </div>
 
@@ -31,7 +31,7 @@
         <!-- LEFT: files + metadata -->
         <div class="col-lg-6">
           <div class="border rounded-3 p-3 bg-white h-100">
-            <div class="fw-semibold mb-2">Files <span class="text-danger">*</span></div>
+            <div class="fw-semibold mb-2">{{ ui_t('common.files') }} <span class="text-danger">*</span></div>
             <input type="file"
                    class="form-control"
                    name="files"
@@ -39,69 +39,69 @@
                    accept=".jpeg,.jpg,.png,.tiff,.pdf"
                    required>
             <div class="form-text mt-2">
-              You can upload multiple files; metadata/links apply to all uploaded files in this batch.
+              {{ ui_t('media.you_can_upload_multiple_files_metadata_links_apply_to_all') }}
             </div>
 
             <hr class="my-3">
 
-            <div class="fw-semibold mb-2">Metadata</div>
+            <div class="fw-semibold mb-2">{{ ui_t('media.metadata') }}</div>
 
             <div class="mb-2">
-              <label class="form-label">Author (email) <span class="required-marker text-danger">*</span></label>
+              <label class="form-label">{{ ui_t('su.author_email') }} <span class="required-marker text-danger">*</span></label>
               <div class="search-select"
                    data-mode="single"
                    data-endpoint="{{ url_for('photograms.api_search_authors') }}"
                    data-hidden-name="author"
                    data-initial-value="{{ user_email }}"
-                   data-placeholder="Type to search author..."></div>
+                   data-placeholder="{{ ui_t('media.type_to_search_author') }}"></div>
             </div>
 
             <div class="mb-2">
-              <label class="form-label">Photogram type <span class="text-danger">*</span></label>
+              <label class="form-label">{{ ui_t('media.photogram_type') }} <span class="text-danger">*</span></label>
               <select class="form-select" name="photogram_typ" required>
-                <option value="" selected disabled>-- select --</option>
+                <option value="" selected disabled>{{ ui_t('common.select') }}</option>
                 {% for t in photogram_typ_choices %}
-                  <option value="{{ t }}">{{ t }}</option>
+                  <option value="{{ t }}">{{ term('photogram_typ', t) }}</option>
                 {% endfor %}
               </select>
             </div>
 
             <div class="mb-2">
-              <label class="form-label">Date <span class="text-danger">*</span></label>
+              <label class="form-label">{{ ui_t('common.date') }} <span class="text-danger">*</span></label>
               <input type="date" class="form-control" name="datum" value="{{ today_iso }}" required>
             </div>
 
             <div class="mb-2">
-              <label class="form-label">Ref sketch (optional)</label>
+              <label class="form-label">{{ ui_t('common.ref_sketch_optional') }}</label>
               <div class="search-select"
                    data-mode="single"
                    data-endpoint="{{ url_for('photograms.api_search_sketches') }}"
                    data-hidden-name="ref_sketch"
-                   data-placeholder="Type to search sketch..."></div>
+                   data-placeholder="{{ ui_t('media.type_to_search_sketch') }}"></div>
             </div>
 
             <div class="row g-2">
               <div class="col-md-6">
-                <label class="form-label">Photo from (optional)</label>
+                <label class="form-label">{{ ui_t('media.photo_from_optional') }}</label>
                 <div class="search-select"
                      data-mode="single"
                      data-endpoint="{{ url_for('photograms.api_search_photos') }}"
                      data-hidden-name="ref_photo_from"
-                     data-placeholder="Type to search photo..."></div>
+                     data-placeholder="{{ ui_t('media.type_to_search_photo') }}"></div>
               </div>
               <div class="col-md-6">
-                <label class="form-label">Photo to (optional)</label>
+                <label class="form-label">{{ ui_t('media.photo_to_optional') }}</label>
                 <div class="search-select"
                      data-mode="single"
                      data-endpoint="{{ url_for('photograms.api_search_photos') }}"
                      data-hidden-name="ref_photo_to"
-                     data-placeholder="Type to search photo..."></div>
+                     data-placeholder="{{ ui_t('media.type_to_search_photo') }}"></div>
               </div>
             </div>
 
             <div class="mt-2">
-              <label class="form-label">Notes</label>
-              <input type="text" class="form-control" name="notes" placeholder="optional">
+              <label class="form-label">{{ ui_t('common.notes') }}</label>
+              <input type="text" class="form-control" name="notes" placeholder="{{ ui_t('common.optional') }}">
             </div>
           </div>
         </div>
@@ -110,45 +110,45 @@
         <div class="col-lg-6">
           <div class="border rounded-3 p-3 bg-white h-100">
             <div class="fw-semibold mb-2">
-              Links to terrain entities <span class="text-muted fw-normal">(optional, multi)</span>
+              {{ ui_t('media.links_to_terrain_entities') }} <span class="text-muted fw-normal">{{ ui_t('media.optional_multi') }}</span>
             </div>
 
             <div class="row g-2">
               <div class="col-md-6">
-                <label class="form-label">SUs</label>
+                <label class="form-label">{{ ui_t('common.sus') }}</label>
                 <div class="search-select"
                      data-mode="multi"
                      data-endpoint="{{ url_for('photograms.api_search_sj') }}"
                      data-hidden-name="ref_sj"
-                     data-placeholder="Type to search SU..."></div>
+                     data-placeholder="{{ ui_t('media.type_to_search_su') }}"></div>
               </div>
 
               <div class="col-md-6">
-                <label class="form-label">Polygons</label>
+                <label class="form-label">{{ ui_t('common.polygons') }}</label>
                 <div class="search-select"
                      data-mode="multi"
                      data-endpoint="{{ url_for('photograms.api_search_polygons') }}"
                      data-hidden-name="ref_polygon"
-                     data-placeholder="Type to search polygon..."></div>
+                     data-placeholder="{{ ui_t('media.type_to_search_polygon') }}"></div>
               </div>
 
               <div class="col-12">
-                <label class="form-label">Sections</label>
+                <label class="form-label">{{ ui_t('common.sections') }}</label>
                 <div class="search-select"
                      data-mode="multi"
                      data-endpoint="{{ url_for('photograms.api_search_sections') }}"
                      data-hidden-name="ref_section"
-                     data-placeholder="Type to search section..."></div>
+                     data-placeholder="{{ ui_t('media.type_to_search_section') }}"></div>
               </div>
             </div>
 
-            <p class="small text-muted mt-3">After upload, use Define geometry to select FO points and upload / download an optional world file.</p>
+            <p class="small text-muted mt-3">{{ ui_t('media.after_upload_use_define_geometry_to_select_fo_points_and') }}</p>
           </div>
         </div>
       </div>
 
       <div class="mt-3 d-flex gap-2">
-        <button type="submit" class="btn btn-primary">Upload</button>
+        <button type="submit" class="btn btn-primary">{{ ui_t('common.upload') }}</button>
       </div>
     </form>
   </div>
@@ -157,41 +157,41 @@
   <!-- SECTION 2: GALLERY -->
   <div class="p-3 rounded-3 border gallery-panel mb-3">
     <div class="d-flex align-items-center justify-content-between mb-3">
-      <h4 class="mb-0">Existing photograms</h4>
+      <h4 class="mb-0">{{ ui_t('common.existing_photograms') }}</h4>
     </div>
 
     <form method="post" action="{{ url_for('photograms.bulk_photograms') }}" id="bulkForm" class="mb-3">
       <div class="d-flex flex-wrap gap-2 align-items-center">
-        <button type="button" class="btn btn-sm btn-outline-secondary" id="btnSelectAll">Select all</button>
-        <button type="button" class="btn btn-sm btn-outline-secondary" id="btnClearSelection">Clear</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="btnSelectAll">{{ ui_t('media.select_all') }}</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="btnClearSelection">{{ ui_t('common.clear') }}</button>
 
         <select class="form-select form-select-sm" name="action" style="width: 200px;" required>
-          <option value="" selected disabled>-- bulk action --</option>
-          <option value="add_links">Add links</option>
-          <option value="remove_links">Remove links</option>
-          <option value="download">Download selected</option>
-          <option value="delete">Delete selected</option>
+          <option value="" selected disabled>{{ ui_t('media.bulk_action') }}</option>
+          <option value="add_links">{{ ui_t('media.add_links') }}</option>
+          <option value="remove_links">{{ ui_t('media.remove_links') }}</option>
+          <option value="download">{{ ui_t('media.download_selected') }}</option>
+          <option value="delete">{{ ui_t('media.delete_selected') }}</option>
         </select>
 
         <div class="search-select"
              data-mode="multi"
              data-endpoint="{{ url_for('photograms.api_search_sj') }}"
              data-hidden-name="ref_sj"
-             data-placeholder="Bulk: SU"></div>
+             data-placeholder="{{ ui_t('media.bulk_su') }}"></div>
 
         <div class="search-select"
              data-mode="multi"
              data-endpoint="{{ url_for('photograms.api_search_polygons') }}"
              data-hidden-name="ref_polygon"
-             data-placeholder="Bulk: Polygon"></div>
+             data-placeholder="{{ ui_t('media.bulk_polygon') }}"></div>
 
         <div class="search-select"
              data-mode="multi"
              data-endpoint="{{ url_for('photograms.api_search_sections') }}"
              data-hidden-name="ref_section"
-             data-placeholder="Bulk: Section"></div>
+             data-placeholder="{{ ui_t('media.bulk_section') }}"></div>
 
-        <button type="submit" class="btn btn-sm btn-primary">Apply</button>
+        <button type="submit" class="btn btn-sm btn-primary">{{ ui_t('common.apply') }}</button>
       </div>
       <div id="bulkSelectedContainer"></div>
     </form>
@@ -217,30 +217,26 @@
 
           <div class="card-body">
             <div class="small text-muted mb-1">{{ g.id_photogram }}</div>
-            <div>Has geometry: {{ geometry_status('photogram', g.id_photogram) }}</div>
-            <div class="small mb-2"><span class="text-muted">Date:</span> {{ g.datum }}</div>
-            <div class="small mb-2"><span class="text-muted">Author:</span> {{ g.author or '—' }}</div>
+            <div>{{ ui_t('su.has_geometry') }}: {{ geometry_status('photogram', g.id_photogram) }}</div>
+            <div class="small mb-2"><span class="text-muted">{{ ui_t('media.date') }}</span> {{ g.datum }}</div>
+            <div class="small mb-2"><span class="text-muted">{{ ui_t('field.sj.author') }}</span> {{ g.author or '—' }}</div>
 
             <div class="d-flex flex-wrap gap-1 mb-2">
-              <span class="badge text-bg-secondary">{{ g.photogram_typ }}</span>
+              <span class="badge text-bg-secondary">{{ term('photogram_typ', g.photogram_typ) }}</span>
 
               <span class="badge text-bg-light media-links-badge">
-                Links:
-                {{ entity_group("SUs", "su", g.links.sj_ids) }},
-                {{ entity_group("Polygons", "polygon", g.links.polygon_names) }},
-                {{ entity_group("Sections", "section", g.links.section_ids) }},
-                {{ entity_group("Geopts", "geopt", g.links.geopt_ranges) }}
+                {{ ui_t('common.links') }}: {{ entity_group(ui_t('common.sus'), "su", g.links.sj_ids) }}, {{ entity_group(ui_t('common.polygons'), "polygon", g.links.polygon_names) }}, {{ entity_group(ui_t('common.sections'), "section", g.links.section_ids) }}, {{ entity_group(ui_t('media.geopts'), "geopt", g.links.geopt_ranges) }}
               </span>
             </div>
 
             {% if g.ref_sketch %}
-              <div class="small"><span class="text-muted">Sketch:</span> {{ g.ref_sketch }}</div>
+              <div class="small"><span class="text-muted">{{ ui_t('media.sketch') }}</span> {{ g.ref_sketch }}</div>
             {% endif %}
             {% if g.ref_photo_from %}
-              <div class="small"><span class="text-muted">Photo from:</span> {{ g.ref_photo_from }}</div>
+              <div class="small"><span class="text-muted">{{ ui_t('media.photo_from') }}</span> {{ g.ref_photo_from }}</div>
             {% endif %}
             {% if g.ref_photo_to %}
-              <div class="small"><span class="text-muted">Photo to:</span> {{ g.ref_photo_to }}</div>
+              <div class="small"><span class="text-muted">{{ ui_t('media.photo_to') }}</span> {{ g.ref_photo_to }}</div>
             {% endif %}
             {% if g.notes %}
               <div class="small mt-2">{{ g.notes }}</div>
@@ -249,8 +245,8 @@
 
           <div class="card-footer d-flex gap-2">
             {{ geometry_button('photogram', g.id_photogram) }}
-            <button type="button" class="btn btn-sm btn-outline-primary btnEdit" data-id="{{ g.id_photogram }}">Edit</button>
-            <button type="button" class="btn btn-sm btn-outline-danger btnDelete" data-id="{{ g.id_photogram }}">Delete</button>
+            <button type="button" class="btn btn-sm btn-outline-primary btnEdit" data-id="{{ g.id_photogram }}">{{ ui_t('common.edit') }}</button>
+            <button type="button" class="btn btn-sm btn-outline-danger btnDelete" data-id="{{ g.id_photogram }}">{{ ui_t('common.delete') }}</button>
           </div>
         </div>
       </div>
@@ -258,13 +254,13 @@
     </div>
 
     <div class="d-flex justify-content-between align-items-center mt-3">
-      <div class="text-muted small">Page {{ page }} · {{ per_page }} per page</div>
+      <div class="text-muted small">{{ ui_t('media.page_arg1_arg2_per_page', arg1=page, arg2=per_page) }}</div>
       <div class="d-flex gap-2">
         {% if prev_url %}
-          <a class="btn btn-sm btn-outline-secondary" href="{{ prev_url }}">Prev</a>
+          <a class="btn btn-sm btn-outline-secondary" href="{{ prev_url }}">{{ ui_t('media.prev') }}</a>
         {% endif %}
         {% if next_url %}
-          <a class="btn btn-sm btn-outline-secondary" href="{{ next_url }}">Next</a>
+          <a class="btn btn-sm btn-outline-secondary" href="{{ next_url }}">{{ ui_t('common.next') }}</a>
         {% endif %}
       </div>
     </div>
@@ -273,22 +269,22 @@
 
   <!-- SECTION 3: STATS + FILTER -->
   <div class="p-3 rounded-3 border bg-light mb-3">
-    <h4 class="mb-3">Stats & filter</h4>
+    <h4 class="mb-3">{{ ui_t('media.stats_filter') }}</h4>
 
     <div class="row g-3">
       <div class="col-lg-4">
         <div class="p-3 border rounded-3 bg-white h-100 shadow-sm">
-          <div class="text-muted small">Total photograms</div>
+          <div class="text-muted small">{{ ui_t('media.total_photograms') }}</div>
           <div class="fs-4">{{ stats.total_cnt }}</div>
-          <div class="text-muted small">Total size: {{ stats.total_bytes_h }}</div>
-          <div class="text-muted small">Orphans (no links): {{ stats.orphan_cnt }}</div>
+          <div class="text-muted small">{{ ui_t('media.total_size_arg1', arg1=stats.total_bytes_h) }}</div>
+          <div class="text-muted small">{{ ui_t('media.orphans_no_links_arg1', arg1=stats.orphan_cnt) }}</div>
 
           <hr class="my-3">
 
-          <div class="text-muted small mb-2">By photogram type</div>
+          <div class="text-muted small mb-2">{{ ui_t('media.by_photogram_type') }}</div>
           <div class="d-flex flex-wrap gap-2">
             {% for t, c in stats.by_type %}
-              <span class="badge text-bg-secondary">{{ t }}: {{ c }}</span>
+              <span class="badge text-bg-secondary">{{ term('photogram_typ', t) }}: {{ c }}</span>
             {% endfor %}
           </div>
         </div>
@@ -296,30 +292,30 @@
 
       <div class="col-lg-8">
         <div class="p-3 border rounded-3 bg-white shadow-sm">
-          <div class="fw-semibold mb-2">Filter</div>
+          <div class="fw-semibold mb-2">{{ ui_t('media.filter') }}</div>
 
           <form method="get" action="{{ url_for('photograms.photograms') }}">
             <div class="row g-3">
               <div class="col-md-6">
                 <div class="p-3 border rounded-3 bg-light h-100">
-                  <div class="fw-semibold mb-2">Basic</div>
+                  <div class="fw-semibold mb-2">{{ ui_t('media.basic') }}</div>
 
                   <div class="mb-2">
-                    <label class="form-label">Photogram type</label>
+                    <label class="form-label">{{ ui_t('media.photogram_type') }}</label>
                     <select name="photogram_typ" class="form-select" multiple>
                       {% for t in photogram_typ_choices %}
-                        <option value="{{ t }}" {% if t in filters.photogram_typ %}selected{% endif %}>{{ t }}</option>
+                        <option value="{{ t }}" {% if t in filters.photogram_typ %}selected{% endif %}>{{ term('photogram_typ', t) }}</option>
                       {% endfor %}
                     </select>
                   </div>
 
                   <div class="mb-2">
-                    <label class="form-label">Ref sketch</label>
+                    <label class="form-label">{{ ui_t('media.ref_sketch_2') }}</label>
                     <div class="search-select"
                          data-mode="single"
                          data-endpoint="{{ url_for('photograms.api_search_sketches') }}"
                          data-hidden-name="ref_sketch"
-                         data-placeholder="Filter: sketch...">
+                         data-placeholder="{{ ui_t('media.filter_sketch') }}">
                       {% if filters.ref_sketch %}
                         <input type="hidden" name="ref_sketch" value="{{ filters.ref_sketch }}">
                       {% endif %}
@@ -328,24 +324,24 @@
 
                   <div class="row g-2">
                     <div class="col-md-6">
-                      <label class="form-label">Photo from</label>
+                      <label class="form-label">{{ ui_t('field.photogram.ref_photo_from') }}</label>
                       <div class="search-select"
                            data-mode="single"
                            data-endpoint="{{ url_for('photograms.api_search_photos') }}"
                            data-hidden-name="ref_photo_from"
-                           data-placeholder="Filter: photo...">
+                           data-placeholder="{{ ui_t('media.filter_photo') }}">
                         {% if filters.ref_photo_from %}
                           <input type="hidden" name="ref_photo_from" value="{{ filters.ref_photo_from }}">
                         {% endif %}
                       </div>
                     </div>
                     <div class="col-md-6">
-                      <label class="form-label">Photo to</label>
+                      <label class="form-label">{{ ui_t('field.photogram.ref_photo_to') }}</label>
                       <div class="search-select"
                            data-mode="single"
                            data-endpoint="{{ url_for('photograms.api_search_photos') }}"
                            data-hidden-name="ref_photo_to"
-                           data-placeholder="Filter: photo...">
+                           data-placeholder="{{ ui_t('media.filter_photo') }}">
                         {% if filters.ref_photo_to %}
                           <input type="hidden" name="ref_photo_to" value="{{ filters.ref_photo_to }}">
                         {% endif %}
@@ -356,22 +352,22 @@
                   <div class="form-check mt-2">
                     <input class="form-check-input" type="checkbox" name="orphan_only" value="1" id="chkOrphan"
                            {% if filters.orphan_only %}checked{% endif %}>
-                    <label class="form-check-label" for="chkOrphan">Orphans only</label>
+                    <label class="form-check-label" for="chkOrphan">{{ ui_t('media.orphans_only') }}</label>
                   </div>
                 </div>
               </div>
 
               <div class="col-md-6">
                 <div class="p-3 border rounded-3 bg-light h-100">
-                  <div class="fw-semibold mb-2">Entities</div>
+                  <div class="fw-semibold mb-2">{{ ui_t('media.entities') }}</div>
 
                   <div class="mb-2">
-                    <label class="form-label">Filter: SUs</label>
+                    <label class="form-label">{{ ui_t('media.filter_sus') }}</label>
                     <div class="search-select"
                          data-mode="multi"
                          data-endpoint="{{ url_for('photograms.api_search_sj') }}"
                          data-hidden-name="ref_sj"
-                         data-placeholder="Type to search SU...">
+                         data-placeholder="{{ ui_t('media.type_to_search_su') }}">
                       {% for sj in (filters.ref_sj or []) %}
                         <input type="hidden" name="ref_sj" value="{{ sj }}">
                       {% endfor %}
@@ -379,12 +375,12 @@
                   </div>
 
                   <div class="mb-2">
-                    <label class="form-label">Filter: Polygons</label>
+                    <label class="form-label">{{ ui_t('media.filter_polygons') }}</label>
                     <div class="search-select"
                          data-mode="multi"
                          data-endpoint="{{ url_for('photograms.api_search_polygons') }}"
                          data-hidden-name="ref_polygon"
-                         data-placeholder="Type to search polygon...">
+                         data-placeholder="{{ ui_t('media.type_to_search_polygon') }}">
                       {% for p in (filters.ref_polygon or []) %}
                         <input type="hidden" name="ref_polygon" value="{{ p }}">
                       {% endfor %}
@@ -392,25 +388,25 @@
                   </div>
 
                   <div class="mb-2">
-                    <label class="form-label">Filter: Sections</label>
+                    <label class="form-label">{{ ui_t('media.filter_sections') }}</label>
                     <div class="search-select"
                          data-mode="multi"
                          data-endpoint="{{ url_for('photograms.api_search_sections') }}"
                          data-hidden-name="ref_section"
-                         data-placeholder="Type to search section...">
+                         data-placeholder="{{ ui_t('media.type_to_search_section') }}">
                       {% for s in (filters.ref_section or []) %}
                         <input type="hidden" name="ref_section" value="{{ s }}">
                       {% endfor %}
                     </div>
                   </div>
 
-                  <div class="form-text">Entity filters are applied via EXISTS(...) in SQL.</div>
+                  <div class="form-text">{{ ui_t('media.entity_filters_are_applied_via_exists_in_sql') }}</div>
                 </div>
               </div>
 
               <div class="col-12 d-flex gap-2">
-                <button type="submit" class="btn btn-primary">Apply filter</button>
-                <a class="btn btn-outline-secondary" href="{{ url_for('photograms.photograms') }}">Reset</a>
+                <button type="submit" class="btn btn-primary">{{ ui_t('media.apply_filter') }}</button>
+                <a class="btn btn-outline-secondary" href="{{ url_for('photograms.photograms') }}">{{ ui_t('media.reset') }}</a>
               </div>
             </div>
           </form>
@@ -428,7 +424,7 @@
   <div class="modal-dialog modal-lg modal-dialog-scrollable">
     <form method="post" class="modal-content" id="editForm" enctype="multipart/form-data">
       <div class="modal-header">
-        <h5 class="modal-title">Edit photogram</h5>
+        <h5 class="modal-title">{{ ui_t('media.edit_photogram') }}</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
 
@@ -438,61 +434,61 @@
         <div class="row g-3">
           <div class="col-lg-6">
             <div class="border rounded-3 p-3 bg-light h-100">
-              <div class="fw-semibold mb-2">Metadata</div>
+              <div class="fw-semibold mb-2">{{ ui_t('media.metadata') }}</div>
 
               <div class="mb-2">
-                <label class="form-label">Author (email)</label>
+                <label class="form-label">{{ ui_t('su.author_email') }}</label>
                 <div class="search-select"
                      data-mode="single"
                      data-endpoint="{{ url_for('photograms.api_search_authors') }}"
                      data-hidden-name="author"
-                     data-placeholder="Type to search author..."></div>
+                     data-placeholder="{{ ui_t('media.type_to_search_author') }}"></div>
               </div>
 
               <div class="mb-2">
-                <label class="form-label">Photogram type <span class="text-danger">*</span></label>
+                <label class="form-label">{{ ui_t('media.photogram_type') }} <span class="text-danger">*</span></label>
                 <select class="form-select" name="photogram_typ" id="editTyp" required>
                   {% for t in photogram_typ_choices %}
-                    <option value="{{ t }}">{{ t }}</option>
+                    <option value="{{ t }}">{{ term('photogram_typ', t) }}</option>
                   {% endfor %}
                 </select>
               </div>
 
               <div class="mb-2">
-                <label class="form-label">Date <span class="text-danger">*</span></label>
+                <label class="form-label">{{ ui_t('common.date') }} <span class="text-danger">*</span></label>
                 <input type="date" class="form-control" name="datum" id="editDatum" required>
               </div>
 
               <div class="mb-2">
-                <label class="form-label">Ref sketch (optional)</label>
+                <label class="form-label">{{ ui_t('common.ref_sketch_optional') }}</label>
                 <div class="search-select"
                      data-mode="single"
                      data-endpoint="{{ url_for('photograms.api_search_sketches') }}"
                      data-hidden-name="ref_sketch"
-                     data-placeholder="Type to search sketch..."></div>
+                     data-placeholder="{{ ui_t('media.type_to_search_sketch') }}"></div>
               </div>
 
               <div class="row g-2">
                 <div class="col-md-6">
-                  <label class="form-label">Photo from (optional)</label>
+                  <label class="form-label">{{ ui_t('media.photo_from_optional') }}</label>
                   <div class="search-select"
                        data-mode="single"
                        data-endpoint="{{ url_for('photograms.api_search_photos') }}"
                        data-hidden-name="ref_photo_from"
-                       data-placeholder="Type to search photo..."></div>
+                       data-placeholder="{{ ui_t('media.type_to_search_photo') }}"></div>
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label">Photo to (optional)</label>
+                  <label class="form-label">{{ ui_t('media.photo_to_optional') }}</label>
                   <div class="search-select"
                        data-mode="single"
                        data-endpoint="{{ url_for('photograms.api_search_photos') }}"
                        data-hidden-name="ref_photo_to"
-                       data-placeholder="Type to search photo..."></div>
+                       data-placeholder="{{ ui_t('media.type_to_search_photo') }}"></div>
                 </div>
               </div>
 
               <div class="mt-2">
-                <label class="form-label">Notes</label>
+                <label class="form-label">{{ ui_t('common.notes') }}</label>
                 <input type="text" class="form-control" name="notes" id="editNotes">
               </div>
             </div>
@@ -501,43 +497,43 @@
           <div class="col-lg-6">
             <div class="border rounded-3 p-3 bg-white h-100">
               <div class="fw-semibold mb-2">
-                Links to terrain entities <span class="text-muted fw-normal">(optional, multi)</span>
+                {{ ui_t('media.links_to_terrain_entities') }} <span class="text-muted fw-normal">{{ ui_t('media.optional_multi') }}</span>
               </div>
 
               <div class="row g-2">
                 <div class="col-md-6">
-                  <label class="form-label">SUs</label>
+                  <label class="form-label">{{ ui_t('common.sus') }}</label>
                   <div class="search-select"
                        data-mode="multi"
                        data-endpoint="{{ url_for('photograms.api_search_sj') }}"
                        data-hidden-name="ref_sj"
-                       data-placeholder="Type to search SU..."></div>
+                       data-placeholder="{{ ui_t('media.type_to_search_su') }}"></div>
                 </div>
 
                 <div class="col-md-6">
-                  <label class="form-label">Polygons</label>
+                  <label class="form-label">{{ ui_t('common.polygons') }}</label>
                   <div class="search-select"
                        data-mode="multi"
                        data-endpoint="{{ url_for('photograms.api_search_polygons') }}"
                        data-hidden-name="ref_polygon"
-                       data-placeholder="Type to search polygon..."></div>
+                       data-placeholder="{{ ui_t('media.type_to_search_polygon') }}"></div>
                 </div>
 
                 <div class="col-12">
-                  <label class="form-label">Sections</label>
+                  <label class="form-label">{{ ui_t('common.sections') }}</label>
                   <div class="search-select"
                        data-mode="multi"
                        data-endpoint="{{ url_for('photograms.api_search_sections') }}"
                        data-hidden-name="ref_section"
-                       data-placeholder="Type to search section..."></div>
+                       data-placeholder="{{ ui_t('media.type_to_search_section') }}"></div>
                 </div>
               </div>
 
-              <p class="small text-muted mt-3">Geometry and world file are managed with Define geometry in the gallery.</p>
+              <p class="small text-muted mt-3">{{ ui_t('media.geometry_and_world_file_are_managed_with_define_geometry_in') }}</p>
               <div class="mt-3">
-                <label class="form-label">Replace file (optional)</label>
+                <label class="form-label">{{ ui_t('media.replace_file_optional') }}</label>
                 <input type="file" name="replace_file" class="form-control" accept=".jpeg,.jpg,.png,.tiff,.pdf">
-                <div class="form-check mt-2"><input class="form-check-input" type="checkbox" name="keep_world_file" value="yes" id="keepPhotogramWorld"><label class="form-check-label" for="keepPhotogramWorld">Keep the existing world file when replacing the raster (verify alignment).</label></div>
+                <div class="form-check mt-2"><input class="form-check-input" type="checkbox" name="keep_world_file" value="yes" id="keepPhotogramWorld"><label class="form-check-label" for="keepPhotogramWorld">{{ ui_t('media.keep_the_existing_world_file_when_replacing_the_raster_verify') }}</label></div>
               </div>
             </div>
           </div>
@@ -545,8 +541,8 @@
       </div>
 
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-        <button type="submit" class="btn btn-primary">Save</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.cancel') }}</button>
+        <button type="submit" class="btn btn-primary">{{ ui_t('common.save') }}</button>
       </div>
     </form>
   </div>
@@ -558,17 +554,17 @@
   <div class="modal-dialog">
     <form method="post" class="modal-content" id="deleteForm">
       <div class="modal-header">
-        <h5 class="modal-title">Delete photogram</h5>
+        <h5 class="modal-title">{{ ui_t('media.delete_photogram_2') }}</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body">
-        <p class="mb-1">Delete photogram:</p>
+        <p class="mb-1">{{ ui_t('media.delete_photogram') }}</p>
         <div class="fw-semibold" id="deleteId"></div>
-        <div class="text-muted small mt-2">Deletes DB record, links and files on disk.</div>
+        <div class="text-muted small mt-2">{{ ui_t('media.deletes_db_record_links_and_files_on_disk') }}</div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-        <button type="submit" class="btn btn-danger">Delete</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.cancel') }}</button>
+        <button type="submit" class="btn btn-danger">{{ ui_t('common.delete') }}</button>
       </div>
     </form>
   </div>
@@ -580,14 +576,14 @@
   <div class="modal-dialog modal-lg modal-dialog-scrollable">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">Help: Photograms</h5>
+        <h5 class="modal-title">{{ ui_t('media.help_photograms') }}</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body">
         {% include 'help/photograms_help.html' %}
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.close') }}</button>
       </div>
     </div>
   </div>

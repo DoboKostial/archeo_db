@@ -1,7 +1,8 @@
 {% from 'macros/geometry.html' import actions as geometry_actions, button as geometry_button, status as geometry_status %}
 {# app/templates/polygons.html #}
 {% extends "base.html" %}
-{% block title %}Polygons{% endblock %}
+{% from 'macros/term_preview.html' import term_preview %}
+{% block title %}{{ ui_t('common.polygons') }}{% endblock %}
 {% from "macros/list_table.html" import column_header as polygon_column_header, items_modal %}
 
 {% macro polygon_item_link(kind, value) -%}
@@ -28,8 +29,8 @@
             data-bs-toggle="modal" data-bs-target="#polygonItemsModal"
             data-items-template="polygon-items-{{ polygon.id }}-{{ kind }}"
             data-items-title="{{ label }}: {{ polygon.name }} ({{ values|length }})"
-            title="Show all {{ label }} for polygon {{ polygon.name }}"
-            aria-label="Show all {{ label }} for polygon {{ polygon.name }}">+{{ values|length - polygon_cell_limit }}</button>
+            title="{{ ui_t('polygons.show_all_arg1_for_polygon_arg2', arg1=label, arg2=polygon.name) }}"
+            aria-label="{{ ui_t('polygons.show_all_arg1_for_polygon_arg2', arg1=label, arg2=polygon.name) }}">+{{ values|length - polygon_cell_limit }}</button>
     <template id="polygon-items-{{ polygon.id }}-{{ kind }}">
       <ul class="list-unstyled mb-0">
         {% for value in values %}
@@ -54,7 +55,7 @@
 
 {% block content %}
 <div class="alert alert-info" role="alert">
-  You are working with database <strong>{{ selected_db }}</strong>.
+  {{ ui_t('common.you_are_working_with_database') }} <strong>{{ selected_db }}</strong>.
 </div>
 
 <div class="container mt-3">
@@ -66,12 +67,12 @@
 <div class="col-md-6">
   <div class="p-3 rounded-3 border bg-light">
     <h4 class="mb-3 d-flex align-items-center gap-2">
-  Define polygon manualy
+  {{ ui_t('polygons.define_polygon_manualy') }}
   <button type="button"
           class="btn btn-sm btn-outline-secondary"
           data-bs-toggle="modal"
           data-bs-target="#helpManualPolygon"
-          title="Help">
+          title="{{ ui_t('common.help') }}">
     ?
   </button>
 </h4>
@@ -81,13 +82,13 @@
       <!-- Polygon metadata -->
       <div class="row g-2">
         <div class="col-md-8">
-          <label class="form-label">Polygon name</label>
+          <label class="form-label">{{ ui_t('su.linked_polygon') }}</label>
           <input type="text" class="form-control" name="polygon_name" required>
         </div>
 
         <div class="col-md-4">
-          <label class="form-label">Parent polygon</label>
-          <input type="text" class="form-control" name="parent_name" list="parent-polygons" placeholder="optional">
+          <label class="form-label">{{ ui_t('common.parent_polygon') }}</label>
+          <input type="text" class="form-control" name="parent_name" list="parent-polygons" placeholder="{{ ui_t('common.optional') }}">
           <datalist id="parent-polygons">
             {% for a in polygons %}
               <option value="{{ a.name }}"></option>
@@ -98,50 +99,50 @@
 
       <div class="row g-2 mt-2">
         <div class="col-md-6">
-          <label class="form-label">Allocation reason</label>
+          <label class="form-label">{{ ui_t('field.polygon.allocation_reason') }}</label>
           <select name="allocation_reason" class="form-control" required>
-            <option value="" selected disabled>-- select --</option>
-            <option value="physical_separation">physical_separation</option>
-            <option value="research_phase">research_phase</option>
-            <option value="horizontal_stratigraphy">horizontal_stratigraphy</option>
-            <option value="other">other</option>
+            <option value="" selected disabled>{{ ui_t('common.select') }}</option>
+            <option value="physical_separation">{{ term('allocation_reason', 'physical_separation') }}</option>
+            <option value="research_phase">{{ term('allocation_reason', 'research_phase') }}</option>
+            <option value="horizontal_stratigraphy">{{ term('allocation_reason', 'horizontal_stratigraphy') }}</option>
+            <option value="other">{{ term('allocation_reason', 'other') }}</option>
           </select>
         </div>
 
         <div class="col-md-6">
-          <label class="form-label">Notes</label>
-          <input type="text" class="form-control" name="notes" placeholder="optional">
+          <label class="form-label">{{ ui_t('common.notes') }}</label>
+          <input type="text" class="form-control" name="notes" placeholder="{{ ui_t('common.optional') }}">
         </div>
       </div>
 
-      {% for side, label in [('top', 'TOP (upper polygon)'), ('bottom', 'BOTTOM (lower polygon)')] %}
+      {% for side, label in [('top', 'TOP (upper polygon)' if ui_language == 'en' else term('polygon_side', 'top')), ('bottom', 'BOTTOM (lower polygon)' if ui_language == 'en' else term('polygon_side', 'bottom'))] %}
       <div class="mt-3">
-        <h6 class="mb-2">{{ label }} point ranges (FROM–TO)</h6>
+        <h6 class="mb-2">{{ ui_t('polygons.arg1_point_ranges_fromto', arg1=label) }}</h6>
         <div id="{{ side }}-ranges-container">
           <div class="row g-2 align-items-end range-row">
             <div class="col-5">
-              <label class="form-label">FROM</label>
+              <label class="form-label">{{ ui_t('polygons.from') }}</label>
               <input type="number" class="form-control" name="{{ side }}_range_from[]" step="1">
             </div>
             <div class="col-5">
-              <label class="form-label">TO</label>
+              <label class="form-label">{{ ui_t('polygons.to') }}</label>
               <input type="number" class="form-control" name="{{ side }}_range_to[]" step="1">
             </div>
             <div class="col-2 d-flex gap-1">
-              <button type="button" class="btn btn-outline-secondary" onclick="addPolygonRangeRow('{{ side }}')" aria-label="Add {{ side }} range">+</button>
-              <button type="button" class="btn btn-outline-danger" onclick="removePolygonRangeRow(this)" aria-label="Remove {{ side }} range">−</button>
+              <button type="button" class="btn btn-outline-secondary" onclick="addPolygonRangeRow('{{ side }}')" aria-label="{{ ui_t('polygons.add_arg1_range', arg1=term('polygon_side', side)) }}">+</button>
+              <button type="button" class="btn btn-outline-danger" onclick="removePolygonRangeRow(this)" aria-label="{{ ui_t('polygons.remove_arg1_range', arg1=term('polygon_side', side)) }}">−</button>
             </div>
           </div>
         </div>
       </div>
       {% endfor %}
-      <div class="form-text mt-2">Point ranges are optional. Points are ordered by ID. An omitted side keeps its existing geometry.</div>
+      <div class="form-text mt-2">{{ ui_t('polygons.point_ranges_are_optional_points_are_ordered_by_id_an') }}</div>
       <div class="form-check mt-3">
         <input class="form-check-input" type="checkbox" name="replace_geometry" value="yes" id="replaceManualGeometry">
-        <label class="form-check-label" for="replaceManualGeometry">Allow replacing existing geometry edits and changing their source method to measured points.</label>
+        <label class="form-check-label" for="replaceManualGeometry">{{ ui_t('common.allow_replacing_existing_geometry_edits_and_changing_their_source_method') }}</label>
       </div>
       <div class="mt-3">
-        <button type="submit" class="btn btn-primary">Save polygon</button>
+        <button type="submit" class="btn btn-primary">{{ ui_t('polygons.save_polygon') }}</button>
       </div>
     </form>
   </div>
@@ -164,7 +165,7 @@
 
   function confirmManualPolygonRebuild(form) {
     return !form.elements.replace_geometry.checked || window.confirm(
-      'Rebuild the supplied polygon sides from measured points? Existing GIS edits will be overwritten and their source method will change to measured points.'
+      window.ArcheoI18n.t('polygons.rebuild_the_supplied_polygon_sides_from_measured_points_existing_gis')
     );
   }
 </script>
@@ -177,12 +178,12 @@
 <div class="col-md-6">
   <div class="p-3 rounded-3 border bg-light">
     <h4 class="mb-3 d-flex align-items-center gap-2">
-  Import polygon(s) from TXT/CSV
+  {{ ui_t('polygons.import_polygon_s_from_txt_csv') }}
   <button type="button"
           class="btn btn-sm btn-outline-secondary"
           data-bs-toggle="modal"
           data-bs-target="#helpUploadPolygon"
-          title="Help">
+          title="{{ ui_t('common.help') }}">
     ?
   </button>
 </h4>
@@ -190,16 +191,16 @@
 
     <form action="{{ url_for('polygons.upload_polygons') }}" method="post" enctype="multipart/form-data">
       <div class="mb-3">
-        <label class="form-label">Select TXT/CSV file</label>
+        <label class="form-label">{{ ui_t('polygons.select_txt_csv_file') }}</label>
         <input type="file" name="file" class="form-control" accept=".csv,.txt" required>
         <small class="text-muted">
-          Format: id_pts,x,y,h,code,polygon_name (polygon_name is last column)
+          {{ ui_t('polygons.format_id_pts_x_y_h_code_polygon_name_polygon') }}
         </small>
       </div>
 
       <div class="row g-2">
         <div class="col-md-6">
-          <label class="form-label">Source EPSG</label>
+          <label class="form-label">{{ ui_t('common.source_epsg') }}</label>
           <select name="epsg" class="form-control" required>
             <option value="5514">S-JTSK / Křovák East North (EPSG:5514)</option>
             <option value="4326">WGS 84 (EPSG:4326)</option>
@@ -211,29 +212,29 @@
         </div>
 
         <div class="col-md-6">
-          <label class="form-label">Imported side</label>
+          <label class="form-label">{{ ui_t('common.imported_side') }}</label>
           <select name="side" class="form-control" required>
-            <option value="top" selected>TOP (upper)</option>
-            <option value="bottom">BOTTOM (lower)</option>
+            <option value="top" selected>{{ ui_t('polygons.top_upper') }}</option>
+            <option value="bottom">{{ ui_t('polygons.bottom_lower') }}</option>
           </select>
         </div>
       </div>
 
       <div class="row g-2 mt-2">
         <div class="col-md-6">
-          <label class="form-label">Allocation reason</label>
+          <label class="form-label">{{ ui_t('field.polygon.allocation_reason') }}</label>
           <select name="allocation_reason" class="form-control" required>
-            <option value="" selected disabled>-- select --</option>
-            <option value="physical_separation">physical_separation</option>
-            <option value="research_phase">research_phase</option>
-            <option value="horizontal_stratigraphy">horizontal_stratigraphy</option>
-            <option value="other">other</option>
+            <option value="" selected disabled>{{ ui_t('common.select') }}</option>
+            <option value="physical_separation">{{ term('allocation_reason', 'physical_separation') }}</option>
+            <option value="research_phase">{{ term('allocation_reason', 'research_phase') }}</option>
+            <option value="horizontal_stratigraphy">{{ term('allocation_reason', 'horizontal_stratigraphy') }}</option>
+            <option value="other">{{ term('allocation_reason', 'other') }}</option>
           </select>
         </div>
 
         <div class="col-md-6">
-          <label class="form-label">Parent polygon (optional)</label>
-          <input type="text" class="form-control" name="parent_name" list="parent-polygons-upload" placeholder="optional">
+          <label class="form-label">{{ ui_t('polygons.parent_polygon_optional') }}</label>
+          <input type="text" class="form-control" name="parent_name" list="parent-polygons-upload" placeholder="{{ ui_t('common.optional') }}">
           <datalist id="parent-polygons-upload">
             {% for p in polygons %}
               <option value="{{ p.name }}"></option>
@@ -243,12 +244,12 @@
       </div>
 
       <div class="mt-2">
-        <label class="form-label">Notes (optional)</label>
-        <input type="text" class="form-control" name="notes" placeholder="optional">
+        <label class="form-label">{{ ui_t('polygons.notes_optional') }}</label>
+        <input type="text" class="form-control" name="notes" placeholder="{{ ui_t('common.optional') }}">
       </div>
 
-      <div class="form-check mt-3"><input class="form-check-input" type="checkbox" name="replace_geometry" value="yes" id="replaceImportedGeometry"><label class="form-check-label" for="replaceImportedGeometry">Allow replacing existing geometry edits and changing their source method to measured points.</label></div>
-      <button type="submit" class="btn btn-primary mt-3">Upload → Save → Rebuild</button>
+      <div class="form-check mt-3"><input class="form-check-input" type="checkbox" name="replace_geometry" value="yes" id="replaceImportedGeometry"><label class="form-check-label" for="replaceImportedGeometry">{{ ui_t('common.allow_replacing_existing_geometry_edits_and_changing_their_source_method') }}</label></div>
+      <button type="submit" class="btn btn-primary mt-3">{{ ui_t('polygons.upload_save_rebuild') }}</button>
     </form>
   </div>
 </div>
@@ -259,14 +260,14 @@
 <div class="row g-3 mt-3">
   <div class="col-12">
     <fieldset class="border p-3 bg-success-subtle">
-      <legend class="w-auto px-2">Attach graphic documentation</legend>
+      <legend class="w-auto px-2">{{ ui_t('su.attach_media') }}</legend>
 
       <!-- Polygon selector -->
       <div class="row g-2 align-items-end mb-3">
         <div class="col-md-6">
-          <label class="form-label">Select polygon</label>
+          <label class="form-label">{{ ui_t('polygons.select_polygon_2') }}</label>
           <select id="polyDocSelect" class="form-select">
-            <option value="" selected>-- select polygon --</option>
+            <option value="" selected>{{ ui_t('polygons.select_polygon') }}</option>
             {% for p in polygons %}
               <option value="{{ p.name }}">{{ p.name }}</option>
             {% endfor %}
@@ -274,7 +275,7 @@
         </div>
         <div class="col-md-6">
           <div class="alert alert-light border mb-0 py-2">
-            <span class="text-muted">Selected:</span>
+            <span class="text-muted">{{ ui_t('common.selected_2') }}</span>
             <strong id="polyDocSelectedLabel" class="ms-1">—</strong>
           </div>
         </div>
@@ -284,19 +285,19 @@
       <div class="d-flex gap-2 flex-wrap">
         <button type="button" class="btn btn-primary polyDocBtn"
                 data-bs-toggle="modal" data-bs-target="#modalPolyPhotos">
-          Upload photos
+          {{ ui_t('media.upload_photos') }}
         </button>
         <button type="button" class="btn btn-secondary polyDocBtn"
                 data-bs-toggle="modal" data-bs-target="#modalPolySketches">
-          Upload sketches
+          {{ ui_t('media.upload_sketches') }}
         </button>
         <button type="button" class="btn btn-warning polyDocBtn"
                 data-bs-toggle="modal" data-bs-target="#modalPolyPhotograms">
-          Upload photograms
+          {{ ui_t('media.upload_photograms') }}
         </button>
       </div>
 
-      <small class="text-muted d-block mt-2">Allowed: .jpeg .jpg .png .tiff .pdf</small>
+      <small class="text-muted d-block mt-2">{{ ui_t('media.allowed') }}</small>
     </fieldset>
   </div>
 </div>
@@ -308,10 +309,10 @@
     <div class="p-3 rounded-3 border polygons-list-panel">
       <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
         <div class="d-flex align-items-center gap-2">
-          <h4 class="mb-0">Existing polygons</h4>
+          <h4 class="mb-0">{{ ui_t('polygons.existing_polygons') }}</h4>
           {% if polygons %}
             <button type="button" id="polygonsResetTable" class="polygon-column-button"
-                    title="Clear filters and sorting" aria-label="Clear filters and sorting" disabled>
+                    title="{{ ui_t('common.clear_filters') }}" aria-label="{{ ui_t('common.clear_filters') }}" disabled>
               <span class="polygon-list-icon polygon-icon-reset" aria-hidden="true"></span>
             </button>
           {% endif %}
@@ -319,7 +320,7 @@
         <!-- Here buttons for actions -->
         <div class="d-flex flex-wrap gap-2">
           {{ geometry_actions('polygon') }}
-          <button type="button" class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#modalShowPolygonHierarchy">Show hierarchy</button>
+          <button type="button" class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#modalShowPolygonHierarchy">{{ ui_t('polygons.show_hierarchy') }}</button>
         </div>
       
       </div>
@@ -330,16 +331,16 @@
             <thead class="table-light">
               <tr>
                 <th scope="col" class="text-end" style="width:44px;" data-column="id" data-sort-type="number" aria-sort="none">{{ polygon_column_header("ID", "id") }}</th>
-                <th scope="col" style="min-width:130px;" data-column="name" aria-sort="none">{{ polygon_column_header("Name", "name") }}</th>
-                <th scope="col" style="width:120px;" data-column="parent" aria-sort="none">{{ polygon_column_header("Parent", "parent") }}</th>
-                <th scope="col" style="width:250px;" data-column="allocation" aria-sort="none">{{ polygon_column_header("Allocation reason", "allocation") }}</th>
-                <th scope="col" class="text-center" style="width:80px;" data-column="top" aria-sort="none">{{ polygon_column_header("TOP", "top") }}</th>
-                <th scope="col" class="text-center" style="width:80px;" data-column="bottom" aria-sort="none">{{ polygon_column_header("BOTTOM", "bottom") }}</th>
-                <th scope="col" class="text-end" style="width:72px;" data-column="points" data-sort-type="number" aria-sort="none">{{ polygon_column_header("POINTS NR.", "points") }}</th>
-                <th scope="col" style="width:120px;" data-column="sus" aria-sort="none">{{ polygon_column_header("SUs", "sus") }}</th>
-                <th scope="col" style="width:260px;" data-column="documentation" aria-sort="none">{{ polygon_column_header("Is documented by:", "documentation") }}</th>
-                <th scope="col">Has geometry</th>
-                <th scope="col" class="text-end" style="width:150px;">ACTIONS</th>
+                <th scope="col" style="min-width:130px;" data-column="name" aria-sort="none">{{ polygon_column_header(ui_t('common.name'), "name") }}</th>
+                <th scope="col" style="width:120px;" data-column="parent" aria-sort="none">{{ polygon_column_header(ui_t('field.polygon.parent'), "parent") }}</th>
+                <th scope="col" style="width:250px;" data-column="allocation" aria-sort="none">{{ polygon_column_header(ui_t('field.polygon.allocation_reason'), "allocation") }}</th>
+                <th scope="col" class="text-center" style="width:80px;" data-column="top" aria-sort="none">{{ polygon_column_header(ui_t('polygons.top'), "top") }}</th>
+                <th scope="col" class="text-center" style="width:80px;" data-column="bottom" aria-sort="none">{{ polygon_column_header(ui_t('polygons.bottom'), "bottom") }}</th>
+                <th scope="col" class="text-end" style="width:72px;" data-column="points" data-sort-type="number" aria-sort="none">{{ polygon_column_header(ui_t('polygons.points_nr'), "points") }}</th>
+                <th scope="col" style="width:120px;" data-column="sus" aria-sort="none">{{ polygon_column_header(ui_t('common.sus'), "sus") }}</th>
+                <th scope="col" style="width:260px;" data-column="documentation" aria-sort="none">{{ polygon_column_header(ui_t('su.documented_by'), "documentation") }}</th>
+                <th scope="col">{{ ui_t('su.has_geometry') }}</th>
+                <th scope="col" class="text-end" style="width:150px;">{{ ui_t('common.actions_2') }}</th>
               </tr>
             </thead>
             <tbody id="polygonsTableBody">
@@ -365,23 +366,23 @@
                   {% endif %}
                 </td>
 
-                <td>
-                  {{ p.allocation_reason }}
+                <td data-sort-value="{{ term('allocation_reason', p.allocation_reason) }}" data-search-value="{{ p.allocation_reason }} {{ term('allocation_reason', p.allocation_reason) }}">
+                  {{ term('allocation_reason', p.allocation_reason) }}
                 </td>
 
                 <td class="text-center">
                   {% if p.has_top %}
-                    <span class="badge bg-success">yes</span>
+                    <span class="badge bg-success">{{ ui_t('common.yes') }}</span>
                   {% else %}
-                    <span class="badge bg-secondary">no</span>
+                    <span class="badge bg-secondary">{{ ui_t('common.no') }}</span>
                   {% endif %}
                 </td>
 
                 <td class="text-center">
                   {% if p.has_bottom %}
-                    <span class="badge bg-success">yes</span>
+                    <span class="badge bg-success">{{ ui_t('common.yes') }}</span>
                   {% else %}
-                    <span class="badge bg-secondary">no</span>
+                    <span class="badge bg-secondary">{{ ui_t('common.no') }}</span>
                   {% endif %}
                 </td>
 
@@ -389,7 +390,7 @@
 
                 <td data-search-value="{{ p.sj_ids|join(', ') }}">
                   {% if p.sj_ids %}
-                    {{ polygon_item_list("SUs", "sus", p.sj_ids, p) }}
+                    {{ polygon_item_list(ui_t('common.sus'), "sus", p.sj_ids, p) }}
                   {% else %}
                     <span class="text-muted">—</span>
                   {% endif %}
@@ -397,11 +398,11 @@
 
                 <td class="small" data-search-value="Photos ({{ docs.photos|join(', ') if docs.photos else '0' }}) Photograms ({{ docs.photograms|join(', ') if docs.photograms else '0' }}) Sketches ({{ docs.sketches|join(', ') if docs.sketches else '0' }})">
                   <div>
-                    {{ polygon_doc_group("Photos", "photos", docs.photos, p) }}
-                    {{ polygon_doc_group("Photograms", "photograms", docs.photograms, p) }}
+                    {{ polygon_doc_group(ui_t('media.photos'), "photos", docs.photos, p) }}
+                    {{ polygon_doc_group(ui_t('media.photograms'), "photograms", docs.photograms, p) }}
                   </div>
                   <div>
-                    {{ polygon_doc_group("Sketches", "sketches", docs.sketches, p) }}
+                    {{ polygon_doc_group(ui_t('media.sketches'), "sketches", docs.sketches, p) }}
                   </div>
                 </td>
 
@@ -414,14 +415,14 @@
                             data-bs-toggle="modal"
                             data-bs-target="#editPolygonModal"
                             data-polygon='{{ edit_payload|tojson }}'>
-                      Edit
+                      {{ ui_t('common.edit') }}
                     </button>
                     <button type="button"
                             class="btn btn-sm btn-outline-danger"
                             data-bs-toggle="modal"
                             data-bs-target="#deletePolygonModal"
                             data-polygon-name="{{ p.name }}">
-                      Delete
+                      {{ ui_t('common.delete') }}
                     </button>
                   </div>
                 </td>
@@ -429,7 +430,7 @@
               </tr>
               {% endfor %}
               <tr id="polygonsNoMatches" hidden>
-                <td colspan="11" class="text-center text-muted py-3">No polygons match the filters.</td>
+                <td colspan="11" class="text-center text-muted py-3">{{ ui_t('polygons.no_polygons_match_the_filters') }}</td>
               </tr>
             </tbody>
           </table>
@@ -437,12 +438,12 @@
         <div id="polygonsPaginationWrap"
              class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
           <div id="polygonsPaginationSummary" class="text-muted small"></div>
-          <nav aria-label="Existing polygons pagination">
+          <nav aria-label="{{ ui_t('polygons.existing_polygons_pagination') }}">
             <ul id="polygonsPagination" class="pagination pagination-sm mb-0"></ul>
           </nav>
         </div>
       {% else %}
-        <p class="text-muted mb-0">No polygons stored yet.</p>
+        <p class="text-muted mb-0">{{ ui_t('polygons.no_polygons_stored_yet') }}</p>
       {% endif %}
     </div>
   </div>
@@ -452,7 +453,7 @@
 
 {{ items_modal('polygonItemsModal') }}
 
-<script src="{{ url_for('static', filename='js/list_table.js', v='list-layout-2') }}"></script>
+<script src="{{ url_for('static', filename='js/list_table.js', v='su-localization-2') }}"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   ArcheoDBInitListItemsModal('polygonItemsModal');
@@ -471,45 +472,46 @@ document.addEventListener('DOMContentLoaded', () => {
           enctype="multipart/form-data"
           class="modal-content polyDocForm">
       <div class="modal-header">
-        <h5 class="modal-title">Upload photos to polygon</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h5 class="modal-title">{{ ui_t('polygons.upload_photos_to_polygon') }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ ui_t('common.close') }}"></button>
       </div>
 
       <div class="modal-body">
         <input type="hidden" name="polygon_name" class="polyDocHidden" value="">
 
         <div id="filesPolyPhotos" class="mb-3">
-          <label class="form-label">Files</label>
+          <label class="form-label">{{ ui_t('common.files') }}</label>
           <input type="file" name="files" class="form-control mb-2"
                  accept=".jpeg,.jpg,.png,.tiff,.pdf" multiple>
         </div>
         <button type="button" class="btn btn-sm btn-outline-secondary mb-3"
-                onclick="addFileInput('filesPolyPhotos')">+ add files input</button>
+                onclick="addFileInput('filesPolyPhotos')">{{ ui_t('common.add_file_input') }}</button>
 
         <div class="row g-2">
           <div class="col-md-4">
-            <label class="form-label">Photo type</label>
-            <input type="text" name="photo_typ" class="form-control">
+            <label class="form-label">{{ ui_t('media.photo_type') }}</label>
+            <input type="text" name="photo_typ" class="form-control" id="polygons_media_photo_typ_1">
+            {{ term_preview('polygons_media_photo_typ_1', 'photo_typ') }}
           </div>
           <div class="col-md-4">
-            <label class="form-label">Date</label>
+            <label class="form-label">{{ ui_t('common.date') }}</label>
             <input type="date" name="datum" class="form-control">
           </div>
           <div class="col-md-4">
-            <label class="form-label">Author (email)</label>
+            <label class="form-label">{{ ui_t('su.author_email') }}</label>
             <input type="email" name="author" class="form-control" value="{{ user_email }}" data-default-author>
           </div>
           <div class="col-12">
-            <label class="form-label">Notes</label>
+            <label class="form-label">{{ ui_t('common.notes') }}</label>
             <input type="text" name="notes" class="form-control">
           </div>
         </div>
       </div>
 
       <div class="modal-footer">
-        <span class="text-muted me-auto">Polygon: <span class="polyDocPreview"></span></span>
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-        <button type="submit" class="btn btn-primary">Upload</button>
+        <span class="text-muted me-auto">{{ ui_t('polygons.polygon') }} <span class="polyDocPreview"></span></span>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.cancel') }}</button>
+        <button type="submit" class="btn btn-primary">{{ ui_t('common.upload') }}</button>
       </div>
     </form>
   </div>
@@ -525,45 +527,46 @@ document.addEventListener('DOMContentLoaded', () => {
           enctype="multipart/form-data"
           class="modal-content polyDocForm">
       <div class="modal-header">
-        <h5 class="modal-title">Upload sketches to polygon</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h5 class="modal-title">{{ ui_t('polygons.upload_sketches_to_polygon') }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ ui_t('common.close') }}"></button>
       </div>
 
       <div class="modal-body">
         <input type="hidden" name="polygon_name" class="polyDocHidden" value="">
 
         <div id="filesPolySketches" class="mb-3">
-          <label class="form-label">Files</label>
+          <label class="form-label">{{ ui_t('common.files') }}</label>
           <input type="file" name="files" class="form-control mb-2"
                  accept=".jpeg,.jpg,.png,.tiff,.pdf" multiple>
         </div>
         <button type="button" class="btn btn-sm btn-outline-secondary mb-3"
-                onclick="addFileInput('filesPolySketches')">+ add files input</button>
+                onclick="addFileInput('filesPolySketches')">{{ ui_t('common.add_file_input') }}</button>
 
         <div class="row g-2">
           <div class="col-md-4">
-            <label class="form-label">Sketch type</label>
-            <input type="text" name="sketch_typ" class="form-control">
+            <label class="form-label">{{ ui_t('media.sketch_type') }}</label>
+            <input type="text" name="sketch_typ" class="form-control" id="polygons_media_sketch_typ_2">
+            {{ term_preview('polygons_media_sketch_typ_2', 'sketch_typ') }}
           </div>
           <div class="col-md-4">
-            <label class="form-label">Author (email)</label>
+            <label class="form-label">{{ ui_t('su.author_email') }}</label>
             <input type="email" name="author" class="form-control" value="{{ user_email }}" data-default-author>
           </div>
           <div class="col-md-4">
-            <label class="form-label">Date</label>
+            <label class="form-label">{{ ui_t('common.date') }}</label>
             <input type="date" name="datum" class="form-control">
           </div>
           <div class="col-12">
-            <label class="form-label">Notes</label>
+            <label class="form-label">{{ ui_t('common.notes') }}</label>
             <input type="text" name="notes" class="form-control">
           </div>
         </div>
       </div>
 
       <div class="modal-footer">
-        <span class="text-muted me-auto">Polygon: <span class="polyDocPreview"></span></span>
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-        <button type="submit" class="btn btn-primary">Upload</button>
+        <span class="text-muted me-auto">{{ ui_t('polygons.polygon') }} <span class="polyDocPreview"></span></span>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.cancel') }}</button>
+        <button type="submit" class="btn btn-primary">{{ ui_t('common.upload') }}</button>
       </div>
     </form>
   </div>
@@ -578,41 +581,42 @@ document.addEventListener('DOMContentLoaded', () => {
           enctype="multipart/form-data"
           class="modal-content polyDocForm">
       <div class="modal-header">
-        <h5 class="modal-title">Upload photograms to polygon</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h5 class="modal-title">{{ ui_t('polygons.upload_photograms_to_polygon') }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ ui_t('common.close') }}"></button>
       </div>
 
       <div class="modal-body">
         <input type="hidden" name="polygon_name" class="polyDocHidden" value="">
 
         <div id="filesPolyPhotograms" class="mb-3">
-          <label class="form-label">Files</label>
+          <label class="form-label">{{ ui_t('common.files') }}</label>
           <input type="file" name="files" class="form-control mb-2"
                  accept=".jpeg,.jpg,.png,.tiff,.pdf" multiple>
         </div>
         <button type="button" class="btn btn-sm btn-outline-secondary mb-3"
-                onclick="addFileInput('filesPolyPhotograms')">+ add files input</button>
+                onclick="addFileInput('filesPolyPhotograms')">{{ ui_t('common.add_file_input') }}</button>
 
         <div class="row g-2">
           <div class="col-md-6">
-            <label class="form-label">Photogram type <span class="text-danger">*</span></label>
-            <input type="text" name="photogram_typ" class="form-control" required>
+            <label class="form-label">{{ ui_t('media.photogram_type') }} <span class="text-danger">*</span></label>
+            <input type="text" name="photogram_typ" class="form-control" required id="polygons_media_photogram_typ_3">
+            {{ term_preview('polygons_media_photogram_typ_3', 'photogram_typ') }}
           </div>
           <div class="col-md-6">
-            <label class="form-label">Date <span class="text-danger">*</span></label>
+            <label class="form-label">{{ ui_t('common.date') }} <span class="text-danger">*</span></label>
             <input type="date" name="datum" class="form-control" value="{{ today_iso }}" required>
           </div>
           <div class="col-12">
-            <label class="form-label">Notes</label>
+            <label class="form-label">{{ ui_t('common.notes') }}</label>
             <input type="text" name="notes" class="form-control">
           </div>
         </div>
       </div>
 
       <div class="modal-footer">
-        <span class="text-muted me-auto">Polygon: <span class="polyDocPreview"></span></span>
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-        <button type="submit" class="btn btn-primary">Upload</button>
+        <span class="text-muted me-auto">{{ ui_t('polygons.polygon') }} <span class="polyDocPreview"></span></span>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.cancel') }}</button>
+        <button type="submit" class="btn btn-primary">{{ ui_t('common.upload') }}</button>
       </div>
     </form>
   </div>
@@ -668,7 +672,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const val = form.querySelector('.polyDocHidden')?.value?.trim();
         if (!val) {
           e.preventDefault();
-          alert('Please select a polygon first.');
+          alert(window.ArcheoI18n.t('polygons.please_select_a_polygon_first'));
         }
       });
     });
@@ -682,14 +686,14 @@ document.addEventListener('DOMContentLoaded', () => {
   <div class="modal-dialog modal-lg modal-dialog-scrollable">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">Help: Manual polygon</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h5 class="modal-title">{{ ui_t('polygons.help_manual_polygon') }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ ui_t('common.close') }}"></button>
       </div>
       <div class="modal-body">
         {% include "help/polygons_manual_help.html" %}
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.close') }}</button>
       </div>
     </div>
   </div>
@@ -700,14 +704,14 @@ document.addEventListener('DOMContentLoaded', () => {
   <div class="modal-dialog modal-lg modal-dialog-scrollable">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">Help: Upload polygon(s)</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h5 class="modal-title">{{ ui_t('polygons.help_upload_polygon_s') }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ ui_t('common.close') }}"></button>
       </div>
       <div class="modal-body">
         {% include "help/polygons_upload_help.html" %}
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.close') }}</button>
       </div>
     </div>
   </div>
@@ -722,9 +726,9 @@ document.addEventListener('DOMContentLoaded', () => {
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">
-          Polygon preview: <span id="polyModalTitle" class="fw-bold"></span>
+          {{ ui_t('polygons.polygon_preview') }} <span id="polyModalTitle" class="fw-bold"></span>
         </h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ ui_t('common.close') }}"></button>
       </div>
 
       <div class="modal-body">
@@ -732,15 +736,15 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="d-flex flex-wrap gap-3 mb-2 align-items-center">
           <div class="form-check form-switch">
             <input class="form-check-input" type="checkbox" id="chkTop" checked>
-            <label class="form-check-label" for="chkTop">Show TOP</label>
+            <label class="form-check-label" for="chkTop">{{ ui_t('polygons.show_top') }}</label>
           </div>
 
           <div class="form-check form-switch">
             <input class="form-check-input" type="checkbox" id="chkBottom" checked>
-            <label class="form-check-label" for="chkBottom">Show BOTTOM</label>
+            <label class="form-check-label" for="chkBottom">{{ ui_t('polygons.show_bottom') }}</label>
           </div>
 
-          <small class="text-muted">Map uses WGS844 (EPSG:4326)</small>
+          <small class="text-muted">{{ ui_t('polygons.map_uses_wgs844_epsg_4326') }}</small>
         </div>
 
         <!-- Map -->
@@ -753,7 +757,7 @@ document.addEventListener('DOMContentLoaded', () => {
       </div>
 
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.close') }}</button>
       </div>
     </div>
   </div>
@@ -764,8 +768,8 @@ document.addEventListener('DOMContentLoaded', () => {
   <div class="modal-dialog modal-lg modal-dialog-scrollable">
     <form class="modal-content" method="POST" action="{{ url_for('polygons.edit_polygon') }}">
       <div class="modal-header">
-        <h5 class="modal-title">Edit polygon <span id="editPolygonTitle">—</span></h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h5 class="modal-title">{{ ui_t('polygons.edit_polygon') }} <span id="editPolygonTitle">—</span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ ui_t('common.close') }}"></button>
       </div>
 
       <div class="modal-body">
@@ -773,18 +777,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
         <div class="row g-2">
           <div class="col-md-5">
-            <label class="form-label">Polygon name</label>
+            <label class="form-label">{{ ui_t('su.linked_polygon') }}</label>
             <input type="text" class="form-control" id="editPolygonNameDisplay" disabled>
           </div>
 
           <div class="col-md-4">
-            <label class="form-label">Parent polygon</label>
+            <label class="form-label">{{ ui_t('common.parent_polygon') }}</label>
             <input type="text"
                    class="form-control"
                    name="parent_name"
                    id="editPolygonParent"
                    list="edit-parent-polygons"
-                   placeholder="optional">
+                   placeholder="{{ ui_t('common.optional') }}">
             <datalist id="edit-parent-polygons">
               {% for p in polygons %}
                 <option value="{{ p.name }}"></option>
@@ -793,27 +797,27 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
 
           <div class="col-md-3">
-            <label class="form-label">Allocation reason</label>
+            <label class="form-label">{{ ui_t('field.polygon.allocation_reason') }}</label>
             <select name="allocation_reason" class="form-select" id="editPolygonAllocation" required>
-              <option value="physical_separation">physical_separation</option>
-              <option value="research_phase">research_phase</option>
-              <option value="horizontal_stratigraphy">horizontal_stratigraphy</option>
-              <option value="other">other</option>
+              <option value="physical_separation">{{ term('allocation_reason', 'physical_separation') }}</option>
+              <option value="research_phase">{{ term('allocation_reason', 'research_phase') }}</option>
+              <option value="horizontal_stratigraphy">{{ term('allocation_reason', 'horizontal_stratigraphy') }}</option>
+              <option value="other">{{ term('allocation_reason', 'other') }}</option>
             </select>
           </div>
         </div>
 
         <div class="mt-2">
-          <label class="form-label">Notes</label>
-          <input type="text" class="form-control" name="notes" id="editPolygonNotes" placeholder="optional">
+          <label class="form-label">{{ ui_t('common.notes') }}</label>
+          <input type="text" class="form-control" name="notes" id="editPolygonNotes" placeholder="{{ ui_t('common.optional') }}">
         </div>
 
-        <p class="small text-muted mt-3">Manage measured points and geometry with Define geometry in the listing.</p>
+        <p class="small text-muted mt-3">{{ ui_t('polygons.manage_measured_points_and_geometry_with_define_geometry_in_the') }}</p>
       </div>
 
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-        <button type="submit" class="btn btn-primary">Save changes</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.cancel') }}</button>
+        <button type="submit" class="btn btn-primary">{{ ui_t('common.save_changes') }}</button>
       </div>
     </form>
   </div>
@@ -827,7 +831,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const navigation = window.ArcheoEntityNavigation?.register('editPolygonModal', 'polygon', name => {
       const button = Array.from(document.querySelectorAll('[data-polygon]'))
         .find(btn => JSON.parse(btn.dataset.polygon).name === name);
-      if (!button) throw new Error('Polygon not found. Reload the page.');
+      if (!button) throw new Error(window.ArcheoI18n.t('polygons.polygon_not_found_reload_the_page'));
       populatePolygon(JSON.parse(button.dataset.polygon));
     });
     function populatePolygon(polygon) {
@@ -879,8 +883,8 @@ document.addEventListener('DOMContentLoaded', () => {
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">Delete polygon</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h5 class="modal-title">{{ ui_t('polygons.delete_polygon') }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ ui_t('common.close') }}"></button>
       </div>
 
       <form method="POST" action="{{ url_for('polygons.delete_polygon') }}">
@@ -888,18 +892,18 @@ document.addEventListener('DOMContentLoaded', () => {
           <input type="hidden" name="polygon_name" id="deletePolygonName">
 
           <p class="mb-0">
-            Do you really want to delete polygon
+            {{ ui_t('polygons.do_you_really_want_to_delete_polygon') }}
             <strong id="deletePolygonLabel"></strong>?
           </p>
           <small class="text-muted">
-            This deletes only the selected polygon. Its children will be re-linked to the deleted polygon’s parent.
+            {{ ui_t('polygons.this_deletes_only_the_selected_polygon_its_children_will_be') }}
           </small>
 
         </div>
 
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-          <button type="submit" class="btn btn-danger">Delete</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.cancel') }}</button>
+          <button type="submit" class="btn btn-danger">{{ ui_t('common.delete') }}</button>
         </div>
       </form>
     </div>
@@ -925,14 +929,14 @@ document.addEventListener('DOMContentLoaded', () => {
   <div class="modal-dialog modal-xl modal-dialog-scrollable">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">All polygons (TOP + BOTTOM)</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h5 class="modal-title">{{ ui_t('polygons.all_polygons_top_bottom') }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ ui_t('common.close') }}"></button>
       </div>
 
       <div class="modal-body">
         <div class="alert alert-light border py-2 mb-2">
           <small class="text-muted">
-            Layers: <strong>TOP</strong> and <strong>BOTTOM</strong>. You can toggle them in the layer control.
+            {{ ui_t('polygons.layers') }} <strong>{{ ui_t('polygons.top') }}</strong> {{ ui_t('polygons.and') }} <strong>{{ ui_t('polygons.bottom') }}</strong>{{ ui_t('polygons.you_can_toggle_them_in_the_layer_control') }}
           </small>
         </div>
 
@@ -941,7 +945,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       <div class="modal-footer">
         <span class="text-muted me-auto" id="allPolygonsStatus">—</span>
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.close') }}</button>
       </div>
     </div>
   </div>
@@ -954,14 +958,14 @@ document.addEventListener('DOMContentLoaded', () => {
   <div class="modal-dialog modal-xl modal-dialog-scrollable">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">Polygon hierarchy (box-in-box)</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h5 class="modal-title">{{ ui_t('polygons.polygon_hierarchy_box_in_box') }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ ui_t('common.close') }}"></button>
       </div>
 
       <div class="modal-body">
         <div class="alert alert-light border py-2 mb-2">
           <small class="text-muted">
-            Parent polygon <strong>contains</strong> its child polygons (nested boxes).
+            {{ ui_t('common.parent_polygon') }} <strong>{{ ui_t('polygons.contains') }}</strong> {{ ui_t('polygons.its_child_polygons_nested_boxes') }}
           </small>
         </div>
 
@@ -985,7 +989,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       <div class="modal-footer">
         <span class="text-muted me-auto" id="hierarchyStatus">—</span>
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.close') }}</button>
       </div>
     </div>
   </div>
@@ -1021,7 +1025,7 @@ function initAllPolygonsMap() {
 
 async function loadAllPolygonsToMap() {
   const statusEl = document.getElementById('allPolygonsStatus');
-  statusEl.textContent = 'Loading…';
+  statusEl.textContent = window.ArcheoI18n.t('common.loading');
 
   const map = initAllPolygonsMap();
 
@@ -1032,8 +1036,8 @@ async function loadAllPolygonsToMap() {
 
   const resp = await fetch('{{ url_for("polygons.polygons_geojson") }}?mode=all', { cache: 'no-store' });
   if (!resp.ok) {
-    statusEl.textContent = 'Failed to load data.';
-    throw new Error('Failed to fetch polygons geojson');
+    statusEl.textContent = window.ArcheoI18n.t('polygons.failed_to_load_data');
+    throw new Error(window.ArcheoI18n.t('polygons.failed_to_fetch_polygons_geojson'));
   }
   const data = await resp.json();
 
@@ -1088,8 +1092,8 @@ async function loadAllPolygonsToMap() {
 
   // Layer control
   _allPolyLayerCtrl = L.control.layers(null, {
-    'Top edges': _allPolyLayers.top,
-    'Bottom edges': _allPolyLayers.bottom
+    [window.ArcheoI18n.t('polygons.top_edges')]: _allPolyLayers.top,
+    [window.ArcheoI18n.t('polygons.bottom_edges')]: _allPolyLayers.bottom
   }, { collapsed: false }).addTo(map);
 
   // Fit bounds
@@ -1102,10 +1106,10 @@ async function loadAllPolygonsToMap() {
     let b = allBounds[0];
     for (let i = 1; i < allBounds.length; i++) b = b.extend(allBounds[i]);
     map.fitBounds(b.pad(0.05));
-    statusEl.textContent = `Loaded TOP: ${topFeatures.length}, BOTTOM: ${bottomFeatures.length}`;
+    statusEl.textContent = window.ArcheoI18n.t('polygons.loaded_top_arg1_bottom_arg2', {arg1: topFeatures.length, arg2: bottomFeatures.length});
   } else {
     map.setView([0, 0], 2);
-    statusEl.textContent = 'No geometries to display.';
+    statusEl.textContent = window.ArcheoI18n.t('polygons.no_geometries_to_display');
   }
 
   // Fix Leaflet sizing in modal
@@ -1172,24 +1176,24 @@ function renderNodeNested(name, childrenMap) {
 async function loadHierarchyNested() {
   const statusEl = document.getElementById('hierarchyStatus');
   const root = document.getElementById('polyHierarchyNested');
-  statusEl.textContent = 'Loading…';
+  statusEl.textContent = window.ArcheoI18n.t('common.loading');
   root.innerHTML = '';
 
   const resp = await fetch('{{ url_for("polygons.polygons_geojson") }}?mode=hierarchy', { cache: 'no-store' });
   if (!resp.ok) {
-    statusEl.textContent = 'Failed to load hierarchy.';
+    statusEl.textContent = window.ArcheoI18n.t('polygons.failed_to_load_hierarchy');
     return;
   }
   const data = await resp.json();
   const nodes = data.nodes || [];
   if (!nodes.length) {
-    statusEl.textContent = 'No polygons.';
+    statusEl.textContent = window.ArcheoI18n.t('polygons.no_polygons');
     return;
   }
 
   const g = buildHierarchy(nodes);
   g.roots.forEach(r => root.appendChild(renderNodeNested(r, g.children)));
-  statusEl.textContent = `Roots: ${g.roots.length}, Nodes: ${nodes.length}`;
+  statusEl.textContent = window.ArcheoI18n.t('polygons.roots_arg1_nodes_arg2', {arg1: g.roots.length, arg2: nodes.length});
 }
 
 document.addEventListener('DOMContentLoaded', () => {

@@ -286,4 +286,4 @@ def test_export_route_rejects_unsupported_format_before_exporter(client, monkeyp
     response = client.post("/reports/export/sql/xlsx_only")
 
     assert response.status_code == 302
-    assert response.headers["Location"].endswith("/reports?lang=en")
+    assert response.headers["Location"].endswith("/reports")

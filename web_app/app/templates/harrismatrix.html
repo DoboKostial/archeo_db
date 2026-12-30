@@ -2,36 +2,36 @@
 
 {% block content %}
 <div class="hmatrix-page">
-  <section class="hmatrix-summary" aria-label="Harris Matrix summary">
+  <section class="hmatrix-summary" aria-label="{{ ui_t('harrismatrix.harris_matrix_summary') }}">
     <div class="hmatrix-title">
-      <h2>Harris Matrix</h2>
-      <span>Database <strong>{{ selected_db }}</strong></span>
+      <h2>{{ ui_t('common.harris_matrix') }}</h2>
+      <span>{{ ui_t('header.database') }} <strong>{{ selected_db }}</strong></span>
     </div>
 
-    <div class="hmatrix-stat-list" aria-label="Overview counts">
+    <div class="hmatrix-stat-list" aria-label="{{ ui_t('harrismatrix.overview_counts') }}">
       <div class="hmatrix-stat">
-        <span>Total SU</span>
+        <span>{{ ui_t('harrismatrix.total_su') }}</span>
         <strong>{{ total_sj_count }}</strong>
       </div>
       <div class="hmatrix-stat">
-        <span>Objects</span>
+        <span>{{ ui_t('harrismatrix.objects') }}</span>
         <strong>{{ object_count }}</strong>
       </div>
       <div class="hmatrix-stat">
-        <span>No relation</span>
+        <span>{{ ui_t('harrismatrix.no_relation') }}</span>
         <strong>{{ sj_without_relation }}</strong>
       </div>
     </div>
 
-    <div class="hmatrix-type-list" aria-label="SU counts by type">
+    <div class="hmatrix-type-list" aria-label="{{ ui_t('harrismatrix.su_counts_by_type') }}">
       {% for sj_typ, count in sj_type_counts %}
         {% set typ_key = (sj_typ or "")|lower %}
         {% set typ_label = {
-          "deposit": "deposits:",
-          "negativ": "negatives:",
-          "negative": "negatives:",
-          "structure": "structures:"
-        }.get(typ_key, (sj_typ or "unknown") ~ ":") %}
+          "deposit": ui_t('su.deposits') ~ ':',
+          "negativ": ui_t('su.negatives') ~ ':',
+          "negative": ui_t('su.negatives') ~ ':',
+          "structure": ui_t('su.structures') ~ ':'
+        }.get(typ_key, (sj_typ or ui_t('common.unknown')) ~ ':') %}
         <span class="hmatrix-type-chip">
           <span>{{ typ_label }}</span>
           <strong>{{ count }}</strong>
@@ -41,18 +41,18 @@
   </section>
 
   <form action="{{ url_for('su.generate_harrismatrix') }}" method="post" class="hmatrix-toolbar">
-    <div class="hmatrix-toolbar-group hmatrix-color-controls" aria-label="SU colors">
-      <span class="hmatrix-toolbar-label">SU colors</span>
+    <div class="hmatrix-toolbar-group hmatrix-color-controls" aria-label="{{ ui_t('harrismatrix.su_colors') }}">
+      <span class="hmatrix-toolbar-label">{{ ui_t('harrismatrix.su_colors') }}</span>
       <label class="hmatrix-color-field" for="deposit_color">
-        <span>Deposit</span>
+        <span>{{ ui_t('harrismatrix.deposit') }}</span>
         <input type="color" id="deposit_color" name="deposit_color" value="#ADD8E6">
       </label>
       <label class="hmatrix-color-field" for="negative_color">
-        <span>Negative</span>
+        <span>{{ ui_t('harrismatrix.negative') }}</span>
         <input type="color" id="negative_color" name="negative_color" value="#90EE90">
       </label>
       <label class="hmatrix-color-field" for="structure_color">
-        <span>Structure</span>
+        <span>{{ ui_t('harrismatrix.structure') }}</span>
         <input type="color" id="structure_color" name="structure_color" value="#FFD700">
       </label>
     </div>
@@ -60,19 +60,19 @@
     <div class="hmatrix-toolbar-group">
       <div class="form-check hmatrix-object-check">
         <input class="form-check-input" type="checkbox" id="draw_objects" name="draw_objects">
-        <label class="form-check-label" for="draw_objects">Draw higher-level objects</label>
+        <label class="form-check-label" for="draw_objects">{{ ui_t('harrismatrix.draw_higher_level_objects') }}</label>
       </div>
     </div>
 
-    <button type="submit" class="btn btn-primary btn-sm hmatrix-generate">Generate Harris Matrix</button>
+    <button type="submit" class="btn btn-primary btn-sm hmatrix-generate">{{ ui_t('harrismatrix.generate_harris_matrix') }}</button>
   </form>
 
-  <section class="hmatrix-output" aria-label="Generated Harris Matrix">
+  <section class="hmatrix-output" aria-label="{{ ui_t('harrismatrix.generated_harris_matrix') }}">
     {% if harris_image %}
       <div class="hmatrix-image-wrap">
         <img class="hmatrix-image"
              src="{{ url_for('su.harrismatrix_image', filename=harris_image) }}"
-             alt="Harris Matrix">
+             alt="{{ ui_t('common.harris_matrix') }}">
         {% for area in harris_links %}
           <button type="button"
                   class="hmatrix-hotspot hmatrix-hotspot-{{ area.kind }}"
@@ -81,7 +81,7 @@
                   data-hmatrix-id="{{ area.id }}"
                   data-hmatrix-ids="{{ area.ids | join(',') }}"
                   data-hmatrix-label="{{ area.label }}"
-                  aria-label="Edit {{ area.kind }} {{ area.label }}">
+                  aria-label="{{ ui_t('harrismatrix.edit_arg1_arg2', arg1=term('entity', area.kind), arg2=area.label) }}">
           </button>
         {% endfor %}
       </div>
@@ -96,8 +96,8 @@
   <div class="modal-dialog modal-sm modal-dialog-scrollable">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="hmatrixSuPickerTitle">Select SU</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h5 class="modal-title" id="hmatrixSuPickerTitle">{{ ui_t('su.select_existing') }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ ui_t('common.close') }}"></button>
       </div>
       <div class="modal-body">
         <div class="list-group" id="hmatrixSuPickerItems"></div>
@@ -113,7 +113,7 @@
     urlUpdateObject: {{ url_for('archeo_objects.update_object') | tojson }}
   };
 </script>
-<script src="{{ url_for('static', filename='js/list_table.js', v='list-layout-2') }}"></script>
+<script src="{{ url_for('static', filename='js/list_table.js', v='su-localization-2') }}"></script>
 <script src="{{ url_for('static', filename='js/archeo_objects.js', v='hmatrix-edit-1') }}"></script>
 <script src="{{ url_for('static', filename='js/archeo_objects_edit.js', v='entity-navigation-1') }}"></script>
 <script src="{{ url_for('static', filename='js/harrismatrix.js', v='shared-su-editor-1') }}"></script>

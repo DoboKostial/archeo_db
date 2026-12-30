@@ -227,7 +227,7 @@ def _section1_orange(ctx: ReportContext, p: Dict[str, Any]) -> Table:
     ]], colWidths=[26*mm, 74*mm, 20*mm, 70*mm])
 
     line2 = Table([[
-        Paragraph(ctx.t("field.polygon.allocation_reason"), LABEL), Paragraph(_v(p.get("allocation_reason")), VALUE),
+        Paragraph(ctx.t("field.polygon.allocation_reason"), LABEL), Paragraph(ctx.term("allocation_reason", p.get("allocation_reason")), VALUE),
         Paragraph(ctx.t("field.polygon.srid"), LABEL), Paragraph(_v(p.get("srid")) or "—", VALUE),
     ]], colWidths=[36*mm, 84*mm, 16*mm, 54*mm])
 

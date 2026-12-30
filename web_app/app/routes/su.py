@@ -31,6 +31,7 @@ from flask import (
 
 from config import Config
 from app.logger import logger
+from app.i18n.web import ui_t
 from app.database import get_terrain_connection
 from app.utils.decorators import require_selected_db, float_or_none
 from app.utils.admin import get_hmatrix_dirs
@@ -137,10 +138,10 @@ def _percent_or_none(value):
     if not value:
         return None
     if not re.fullmatch(r"\d{1,3}", value):
-        raise ValueError("Excavation extent must be a whole number from 0 to 100.")
+        raise ValueError(ui_t("su.extent_whole"))
     percent = int(value)
     if percent < 0 or percent > 100:
-        raise ValueError("Excavation extent must be between 0 and 100.")
+        raise ValueError(ui_t("su.extent_range"))
     return percent
 
 
@@ -153,9 +154,9 @@ def _su_id_list(value, current_id):
         try:
             sj_id = int(token)
         except ValueError:
-            raise ValueError(f"Invalid related SU ID: {token}")
+            raise ValueError(ui_t("su.related_invalid", token=token))
         if sj_id == current_id:
-            raise ValueError("An SU cannot have a stratigraphic relation to itself.")
+            raise ValueError(ui_t("su.self_relation"))
         if sj_id not in seen:
             ids.append(sj_id)
             seen.add(sj_id)
@@ -225,7 +226,7 @@ def _save_su_fills(cur, sj_id, sj_typ, form):
     field = "fill_ids" if sj_typ == "negativ" else "negative_ids"
     other = "negative_ids" if sj_typ == "negativ" else "fill_ids"
     if _su_id_list(form.get(other), sj_id):
-        raise ValueError("Fills must link a negative to a deposit or structure.")
+        raise ValueError(ui_t("su.fill_link_type"))
     # Older clients/forms omit the field; omission must never erase stored links.
     if field not in form:
         return
@@ -234,7 +235,7 @@ def _save_su_fills(cur, sj_id, sj_typ, form):
     kinds = dict(cur.fetchall())
     allowed = {"deposit", "structure"} if sj_typ == "negativ" else {"negativ"}
     if any(kinds.get(value) not in allowed for value in ids):
-        raise ValueError("Unknown SU or invalid SU type in negative/fill links.")
+        raise ValueError(ui_t("su.fill_invalid"))
     cur.execute(delete_su_fills_sql(sj_typ == "negativ"), (sj_id,))
     for value in ids:
         negative, fill = (sj_id, value) if sj_typ == "negativ" else (value, sj_id)
@@ -267,9 +268,9 @@ def _negative_dimensions(form, existing=None):
         try:
             value = Decimal(str(raw).strip())
         except InvalidOperation:
-            raise ValueError("Negative dimensions must be numeric values in metres.") from None
+            raise ValueError(ui_t("su.dim_numeric")) from None
         if not value.is_finite() or value < 0:
-            raise ValueError("Negative dimensions must be finite, non-negative values in metres.")
+            raise ValueError(ui_t("su.dim_finite"))
         values.append(value)
     return tuple(values)
 
@@ -328,7 +329,7 @@ def _save_su_subtype(cur, sj_id, sj_typ, form):
             ),
         )
     else:
-        raise ValueError("Invalid type of stratigraphic unit.")
+        raise ValueError(ui_t("su.invalid_type"))
 
 
 # -------------------------------------------------------------------
@@ -399,13 +400,13 @@ def add_su():
             try:
                 id_sj = int(request.form.get("id_sj") or "0")
                 if id_sj <= 0:
-                    raise ValueError("Invalid SU ID.")
+                    raise ValueError(ui_t("su.invalid_id"))
 
                 # uniqueness
                 cur.execute("SELECT 1 FROM tab_sj WHERE id_sj = %s;", (id_sj,))
                 if cur.fetchone():
                     flash(
-                        f"ID of stratigraphic unit #{id_sj} already exists. Please provide another ID.",
+                        ui_t("su.duplicate_id", id=id_sj),
                         "warning",
                     )
                     form_data = request.form.to_dict(flat=True)
@@ -501,7 +502,7 @@ def add_su():
                         ),
                     )
                 else:
-                    raise ValueError("Invalid type of stratigraphic unit.")
+                    raise ValueError(ui_t("su.invalid_type"))
 
                 # link SU to polygons (M:N)
                 polygon_names = request.form.getlist("polygon_names")
@@ -512,7 +513,7 @@ def add_su():
                         # validate polygon exists (cheap and clear error)
                         cur.execute("SELECT 1 FROM tab_polygons WHERE polygon_name=%s;", (poly_name,))
                         if not cur.fetchone():
-                            raise ValueError(f'Polygon "{poly_name}" does not exist.')
+                            raise ValueError(ui_t("su.polygon_missing", name=poly_name))
                         cur.execute(sql_link, (id_sj, poly_name))
 
                 # Add section links without replacing the section's other SUs.
@@ -523,12 +524,12 @@ def add_su():
                         if not 0 < section_id < 2 ** 31:
                             raise ValueError
                     except ValueError:
-                        raise ValueError(f'Invalid section ID "{value}".')
+                        raise ValueError(ui_t("su.section_invalid", value=value))
                     section_ids.add(section_id)
                 for section_id in sorted(section_ids):
                     cur.execute(section_exists_sql(), (section_id,))
                     if not cur.fetchone():
-                        raise ValueError(f"Section #{section_id} does not exist.")
+                        raise ValueError(ui_t("su.section_missing", id=section_id))
                     cur.execute(insert_section_sj_link_sql(), (id_sj, section_id))
 
                 # Stratigraphic relations
@@ -550,7 +551,7 @@ def add_su():
                         related_sj = int(sj_str)
                     except ValueError:
                         flash(
-                            f"Invalid stratigraphic unit ID '{sj_str}' for relation '{rel}' — relation not saved.",
+                            ui_t("su.relation_invalid", id=sj_str, relation=rel),
                             "warning",
                         )
                         continue
@@ -565,14 +566,14 @@ def add_su():
 
                 _save_su_fills(cur, id_sj, sj_typ, request.form)
                 conn.commit()
-                flash(f"SU #{id_sj} has been saved.", "success")
+                flash(ui_t("su.saved", id=id_sj), "success")
                 logger.info(f"[{selected_db}] SU saved id={id_sj} type={sj_typ}")
 
                 return redirect(url_for("su.add_su"))
 
             except Exception as e:
                 conn.rollback()
-                flash(f"Error while saving SU: {e}", "danger")
+                flash(ui_t("su.save_error", error=e), "danger")
                 logger.error(f"[{selected_db}] add_su save error: {e}")
                 form_data = request.form.to_dict(flat=True)
                 for field in ("polygon_names", "section_ids"):
@@ -619,7 +620,7 @@ def delete_su():
     try:
         sj_id = int(sj_id_raw)
     except ValueError:
-        flash("Invalid SU ID.", "warning")
+        flash(ui_t("su.invalid_id"), "warning")
         return redirect(url_for("su.add_su"))
 
     conn = get_terrain_connection(selected_db)
@@ -652,12 +653,12 @@ def delete_su():
 
 
         conn.commit()
-        flash(f"SU #{sj_id} deleted.", "success")
+        flash(ui_t("su.deleted", id=sj_id), "success")
         logger.info(f"[{selected_db}] SU deleted id={sj_id}")
 
     except Exception as e:
         conn.rollback()
-        flash(f"Error while deleting SU: {e}", "danger")
+        flash(ui_t("su.delete_error", error=e), "danger")
         logger.error(f"[{selected_db}] SU delete error: {e}")
 
     finally:
@@ -702,11 +703,11 @@ def edit_su():
     try:
         sj_id = int(request.form.get("id_sj") or "0")
         if sj_id <= 0:
-            raise ValueError("Invalid SU ID.")
+            raise ValueError(ui_t("su.invalid_id"))
 
         sj_typ = (request.form.get("sj_typ") or "").strip().lower()
         if sj_typ not in {"deposit", "negativ", "structure"}:
-            raise ValueError("Invalid type of stratigraphic unit.")
+            raise ValueError(ui_t("su.invalid_type"))
 
         recorded = _date_or_none(request.form.get("recorded"))
         description = request.form.get("description")
@@ -726,7 +727,7 @@ def edit_su():
         equal_ids = _su_id_list(request.form.get("equal_ids"), sj_id)
 
     except Exception as e:
-        flash(f"Invalid SU edit data: {e}", "warning")
+        flash(ui_t("su.edit_invalid", error=e), "warning")
         return redirect(return_url)
 
     conn = get_terrain_connection(selected_db)
@@ -736,7 +737,7 @@ def edit_su():
         with conn.cursor() as cur:
             cur.execute(su_exists_sql(), (sj_id,))
             if not cur.fetchone():
-                raise ValueError(f"SU #{sj_id} not found.")
+                raise ValueError(ui_t("su.not_found", id=sj_id))
 
             cur.execute(
                 update_su_base_sql(),
@@ -762,7 +763,7 @@ def edit_su():
                 available_polygons = {r[0] for r in cur.fetchall()}
                 missing = [p for p in polygon_names if p not in available_polygons]
                 if missing:
-                    raise ValueError("Unknown polygon(s): " + ", ".join(missing))
+                    raise ValueError(ui_t("su.unknown_polygons", names=", ".join(missing)))
 
                 insert_link_sql = insert_sj_polygon_link_sql()
                 for polygon_name in polygon_names:
@@ -778,14 +779,14 @@ def edit_su():
                 cur.execute(insert_relation_sql, (sj_id, "=", related_id))
 
         conn.commit()
-        flash(f"SU #{sj_id} updated.", "success")
+        flash(ui_t("su.updated", id=sj_id), "success")
         if return_endpoint == "su.harrismatrix":
-            flash("Regenerate the matrix to reflect changes to stratigraphy or SU types.", "info")
+            flash(ui_t("su.regenerate_matrix"), "info")
         logger.info(f"[{selected_db}] SU updated id={sj_id} type={sj_typ}")
 
     except Exception as e:
         conn.rollback()
-        flash(f"Error while updating SU: {e}", "danger")
+        flash(ui_t("su.update_error", error=e), "danger")
         logger.error(f"[{selected_db}] SU edit error: {e}")
 
     finally:
@@ -806,19 +807,19 @@ def upload_su_media(sj_id, media_type):
     selected_db = session["selected_db"]
 
     if media_type not in MEDIA_TABLES:
-        flash("Invalid media type.", "danger")
+        flash(ui_t("media.invalid_type"), "danger")
         return redirect(request.referrer or url_for("su.add_su"))
 
     files = request.files.getlist("files")
     if not files:
-        flash("No files provided.", "warning")
+        flash(ui_t("media.no_files"), "warning")
         return redirect(request.referrer or url_for("su.add_su"))
 
     if media_type == "photograms":
         try:
             date.fromisoformat((request.form.get("datum") or "").strip())
         except ValueError:
-            flash("Photogram date is required and must be a valid date in YYYY-MM-DD format.", "warning")
+            flash(ui_t("media.photogram_date_required"), "warning")
             return redirect(request.referrer or url_for("su.add_su"))
 
     # verify SU exists (clear error, avoids FS garbage)
@@ -827,7 +828,7 @@ def upload_su_media(sj_id, media_type):
         with conn_chk.cursor() as cur_chk:
             cur_chk.execute("SELECT 1 FROM tab_sj WHERE id_sj=%s;", (sj_id,))
             if not cur_chk.fetchone():
-                flash(f"SU #{sj_id} not found.", "danger")
+                flash(ui_t("su.not_found", id=sj_id), "danger")
                 return redirect(request.referrer or url_for("su.add_su"))
     finally:
         try:
@@ -857,7 +858,7 @@ def upload_su_media(sj_id, media_type):
             media_dir = Config.MEDIA_DIRS[media_type]
             final_path, thumb_path = final_paths(Config.DATA_DIR, selected_db, media_dir, pk_name)
             if os.path.exists(final_path):
-                raise ValueError(f"File already exists: {pk_name}")
+                raise ValueError(ui_t("media.file_exists", filename=pk_name))
 
             # 4) move + mime + checksum + thumb
             move_into_place(tmp_path, final_path)
@@ -957,11 +958,11 @@ def upload_su_media(sj_id, media_type):
 
     if failed:
         flash(
-            f"Uploaded {ok} file(s), {len(failed)} failed: " + "; ".join(failed),
+            ui_t("media.upload_partial", count=ok, failed=len(failed), details="; ".join(failed)),
             "warning" if ok else "danger",
         )
     else:
-        flash(f"Uploaded {ok} file(s).", "success")
+        flash(ui_t("media.upload_result", count=ok), "success")
 
     logger.info(
         f"[{selected_db}] su-media upload: su={sj_id} type={media_type} ok={ok} failed={len(failed)}"
@@ -978,7 +979,7 @@ def unlink_su_media(sj_id, media_type, pk_name):
     selected_db = session["selected_db"]
 
     if media_type not in LINK_TABLES_SJ:
-        flash("Invalid media type.", "danger")
+        flash(ui_t("media.invalid_type"), "danger")
         return redirect(request.referrer or url_for("su.add_su"))
 
     link = LINK_TABLES_SJ[media_type]
@@ -990,10 +991,10 @@ def unlink_su_media(sj_id, media_type, pk_name):
             (sj_id, pk_name),
         )
         conn.commit()
-        flash("Link removed.", "success" if cur.rowcount else "warning")
+        flash(ui_t("media.link_removed"), "success" if cur.rowcount else "warning")
     except Exception as e:
         conn.rollback()
-        flash(f"Unlink failed: {e}", "danger")
+        flash(ui_t("media.unlink_error", error=e), "danger")
     finally:
         try:
             cur.close()
@@ -1160,7 +1161,7 @@ def su_attributes_data():
         return jsonify(rows=rows)
     except Exception as error:
         logger.error(f"[{selected_db}] SU attributes load error: {error}")
-        return jsonify(error="Unable to load SU attributes."), 500
+        return jsonify(error=ui_t("su.attributes_error")), 500
     finally:
         if conn is not None:
             conn.close()
@@ -1171,14 +1172,14 @@ def su_attributes_data():
 def su_link_options():
     kind = request.args.get("kind")
     if kind not in {"negative", "fill"}:
-        return jsonify(error="Invalid link type."), 400
+        return jsonify(error=ui_t("su.invalid_link_type")), 400
     query = request.args.get("q", "").strip()
     try:
         exclude_id = int(request.args.get("exclude_id", "0"))
         if not 0 <= exclude_id < 2 ** 31:
             raise ValueError
     except ValueError:
-        return jsonify(error="Invalid SU ID."), 400
+        return jsonify(error=ui_t("su.invalid_id")), 400
     if not re.fullmatch(r"[0-9]{1,10}", query):
         return jsonify(results=[], more=False)
     conn = None
@@ -1190,14 +1191,18 @@ def su_link_options():
                 exclude_id, f"%{query}%", query, f"{query}%",
             ))
             rows = cur.fetchall()
-        results = [{"id": row[0], "text": f"SU {row[0]} ({row[1]})"
-                    + (f" - {row[2]}" if row[2] else "")} for row in rows[:20]]
+        results = [{
+            "id": row[0],
+            "type": row[1],
+            "description": row[2],
+            "text": f"SU {row[0]} ({row[1]})" + (f" - {row[2]}" if row[2] else ""),
+        } for row in rows[:20]]
         response = jsonify(results=results, more=len(rows) > 20)
         response.headers["Cache-Control"] = "no-store"
         return response
     except Exception:
         logger.exception("Unable to load SU link options")
-        return jsonify(error="Unable to load matching SUs."), 500
+        return jsonify(error=ui_t("su.link_load_error")), 500
     finally:
         if conn is not None:
             conn.close()
@@ -1210,17 +1215,17 @@ def structure_glossaries():
     if request.method == "POST":
         data = request.get_json(silent=True)
         if not isinstance(data, dict):
-            return jsonify(error="A JSON object is required."), 400
+            return jsonify(error=ui_t("glossary.json_required")), 400
         field = data.get("field")
         if not isinstance(field, str) or field not in STRUCTURE_GLOSSARIES:
-            return jsonify(error="Unknown structure glossary."), 400
+            return jsonify(error=ui_t("glossary.unknown")), 400
         value = data.get("value")
         if not isinstance(value, str) or not value.strip() or "\x00" in value:
-            return jsonify(error="Enter a glossary value."), 400
+            return jsonify(error=ui_t("glossary.enter_value")), 400
         value = value.strip()
         limit = STRUCTURE_GLOSSARIES[field][1]
         if len(value) > limit:
-            return jsonify(error=f"Use at most {limit} characters."), 400
+            return jsonify(error=ui_t("glossary.max_length", limit=limit)), 400
 
     conn = None
     try:
@@ -1243,7 +1248,7 @@ def structure_glossaries():
         if conn is not None:
             conn.rollback()
         logger.exception("Unable to access structure glossaries")
-        return jsonify(error="Unable to load or save structure glossary values."), 500
+        return jsonify(error=ui_t("glossary.save_failed")), 500
     finally:
         if conn is not None:
             conn.close()
@@ -1258,7 +1263,7 @@ def su_editor_data(sj_id):
             cur.execute(harris_su_detail_sql(), (sj_id,))
             row = cur.fetchone()
             if not row:
-                return jsonify({"error": f"SU #{sj_id} not found."}), 404
+                return jsonify({"error": ui_t("su.not_found", id=sj_id)}), 404
             # Both entry points use the same field mapping as the SU listing.
             editor = _su_row_to_dict(row[:9] + row[10:])
             cur.execute(list_authors_sql())
@@ -1280,7 +1285,7 @@ def harrismatrix_su_detail(sj_id):
             cur.execute(harris_su_detail_sql(), (sj_id,))
             row = cur.fetchone()
         if not row:
-            return jsonify({"error": f"SU #{sj_id} not found."}), 404
+            return jsonify({"error": ui_t("su.not_found", id=sj_id)}), 404
         return jsonify(_harris_su_payload(row))
     finally:
         try:

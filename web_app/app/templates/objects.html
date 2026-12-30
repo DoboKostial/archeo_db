@@ -1,12 +1,11 @@
 {# web_app/app/templates/objects.html #}
 {% extends "base.html" %}
-{% block title %}Object definition{% endblock %}
+{% block title %}{{ ui_t('object.object_definition') }}{% endblock %}
 {% from "macros/list_table.html" import column_header, su_links, items_modal %}
 
 {% block content %}
 <div class="alert alert-info" role="alert">
-  You are working with database <strong>{{ selected_db }}</strong>.
-  Next suggested object ID is <strong>{{ suggested_id }}</strong>.
+  {{ ui_t('common.you_are_working_with_database') }} <strong>{{ selected_db }}</strong>{{ ui_t('object.next_suggested_object_id_is') }} <strong>{{ suggested_id }}</strong>.
 </div>
 
 <div class="container-fluid mt-3">
@@ -17,20 +16,20 @@
       <div class="card">
         <div class="card-header">
           <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
-            <h5 class="mb-0">New archaeological object</h5>
+            <h5 class="mb-0">{{ ui_t('object.new_archaeological_object') }}</h5>
 
             <div class="d-flex gap-2 align-items-center">
               <button type="button"
                       class="btn btn-sm btn-outline-secondary"
                       data-bs-toggle="modal"
                       data-bs-target="#helpObjects"
-                      title="Help">
+                      title="{{ ui_t('common.help') }}">
                 ?
               </button>
 
-              <span class="badge bg-secondary d-none" id="createInhumBadge">Inhumation grave</span>
+              <span class="badge bg-secondary d-none" id="createInhumBadge">{{ ui_t('section.object.inhum.title') }}</span>
               <button type="button" class="btn btn-sm btn-outline-dark" id="btnCreateInhumModal">
-                Object is a grave
+                {{ ui_t('common.object_is_a_grave') }}
               </button>
             </div>
           </div>
@@ -51,16 +50,16 @@
             <input type="hidden" name="inhum_burial_box_type" id="inhum_burial_box_type" value="{{ form_data.get('inhum_burial_box_type','') if form_data else '' }}">
 
             <div class="mb-3">
-              <label for="id_object" class="form-label">Object ID</label>
+              <label for="id_object" class="form-label">{{ ui_t('object.object_id') }}</label>
               <input type="number" class="form-control" id="id_object" name="id_object" required
                      value="{{ form_data.get('id_object', suggested_id) if form_data else suggested_id }}">
             </div>
 
             <div class="mb-3">
-              <label for="object_typ" class="form-label">Object type</label>
+              <label for="object_typ" class="form-label">{{ ui_t('object.object_type') }}</label>
               <div class="input-group">
                 <select class="form-select" id="object_typ" name="object_typ" required>
-                  <option value="">-- choose type --</option>
+                  <option value="">{{ ui_t('object.choose_type') }}</option>
                   {% for typ in object_types %}
                     <option value="{{ typ }}" {% if form_data and form_data.get('object_typ') == typ %}selected{% endif %}>
                       {{ typ }}
@@ -69,24 +68,24 @@
                 </select>
                 <button type="button" class="btn btn-outline-secondary"
                         data-bs-toggle="modal" data-bs-target="#defineObjectTypeModal">
-                  Define
+                  {{ ui_t('common.define') }}
                 </button>
               </div>
             </div>
 
             <div class="mb-3">
-              <label for="superior_object" class="form-label">Belongs to superior object (optional)</label>
+              <label for="superior_object" class="form-label">{{ ui_t('object.belongs_to_superior_object_optional') }}</label>
               <input type="number" class="form-control" id="superior_object" name="superior_object"
                      value="{{ form_data.get('superior_object','') if form_data else '' }}">
             </div>
 
             <div class="mb-3">
-              <label for="notes" class="form-label">Notes for object</label>
+              <label for="notes" class="form-label">{{ ui_t('object.notes_for_object') }}</label>
               <textarea class="form-control" id="notes" name="notes" rows="3">{{ form_data.get('notes','') if form_data else '' }}</textarea>
             </div>
 
             <div class="mb-3">
-              <label class="form-label">Stratigraphic units belonging to object</label>
+              <label class="form-label">{{ ui_t('object.stratigraphic_units_belonging_to_object') }}</label>
               <div id="sj-container">
                 {% set sj_list = form_data.getlist('sj_ids[]') if form_data else [] %}
                 {% if sj_list %}
@@ -98,18 +97,18 @@
                   {% endfor %}
                 {% else %}
                   <div class="input-group mb-2 sj-input">
-                    <input type="number" name="sj_ids[]" class="form-control" placeholder="Define Sus of object" required>
+                    <input type="number" name="sj_ids[]" class="form-control" placeholder="{{ ui_t('object.define_sus_of_object') }}" required>
                     <button type="button" class="btn btn-outline-danger remove-sj">×</button>
                   </div>
                 {% endif %}
               </div>
-              <button type="button" class="btn btn-sm btn-outline-primary" id="add-sj">+ add SU</button>
-              <div class="form-text">At least 2 SUs are mandatory.</div>
+              <button type="button" class="btn btn-sm btn-outline-primary" id="add-sj">{{ ui_t('object.add_su') }}</button>
+              <div class="form-text">{{ ui_t('object.at_least_2_sus_are_mandatory') }}</div>
             </div>
 
             <div class="d-flex gap-2">
-              <button type="submit" class="btn btn-success">Save object</button>
-              <a href="{{ url_for('archeo_objects.list_objects') }}" class="btn btn-outline-secondary">Details listing</a>
+              <button type="submit" class="btn btn-success">{{ ui_t('object.save_object') }}</button>
+              <a href="{{ url_for('archeo_objects.list_objects') }}" class="btn btn-outline-secondary">{{ ui_t('object.details_listing') }}</a>
             </div>
           </form>
         </div>
@@ -120,10 +119,10 @@
     <div class="col-12 col-xxl-6">
       <div class="card list-panel objects-list-panel">
         <div class="card-header d-flex align-items-center gap-2">
-          <h5 class="mb-0">Existing objects</h5>
+          <h5 class="mb-0">{{ ui_t('object.existing_objects') }}</h5>
           {% if objects %}
             <button type="button" id="objectsResetTable" class="polygon-column-button"
-                    title="Clear filters and sorting" aria-label="Clear filters and sorting" disabled>
+                    title="{{ ui_t('common.clear_filters') }}" aria-label="{{ ui_t('common.clear_filters') }}" disabled>
               <span class="polygon-list-icon polygon-icon-reset" aria-hidden="true"></span>
             </button>
           {% endif %}
@@ -135,10 +134,10 @@
                 <thead>
                   <tr>
                     <th scope="col" style="width:44px;" data-column="id" data-sort-type="number" aria-sort="none">{{ column_header("ID", "id", "objects") }}</th>
-                    <th scope="col" style="min-width:100px;" data-column="type" aria-sort="none">{{ column_header("Type", "type", "objects") }}</th>
-                    <th scope="col" data-column="superior" data-sort-type="number" aria-sort="none">{{ column_header("Superior", "superior", "objects") }}</th>
-                    <th scope="col" style="min-width:130px;" data-column="sus" aria-sort="none">{{ column_header("SUs", "sus", "objects") }}</th>
-                    <th scope="col" class="text-end">Actions</th>
+                    <th scope="col" style="min-width:100px;" data-column="type" aria-sort="none">{{ column_header(ui_t('common.type'), "type", "objects") }}</th>
+                    <th scope="col" data-column="superior" data-sort-type="number" aria-sort="none">{{ column_header(ui_t('object.superior'), "superior", "objects") }}</th>
+                    <th scope="col" style="min-width:130px;" data-column="sus" aria-sort="none">{{ column_header(ui_t('common.sus'), "sus", "objects") }}</th>
+                    <th scope="col" class="text-end">{{ ui_t('common.actions') }}</th>
                   </tr>
                 </thead>
                 <tbody id="objectsTableBody">
@@ -147,24 +146,24 @@
                       <td><strong>{{ obj[0] }}</strong></td>
                       <td>{{ obj[1] }}</td>
                       <td data-search-value="{{ obj[2] if obj[2] is not none else '' }}">{{ obj[2] if obj[2] else "—" }}</td>
-                      <td data-search-value="{{ (obj[4] or [])|join(', ') }}">{{ su_links(obj[4], obj[0], "objects", "Object") }}</td>
+                      <td data-search-value="{{ (obj[4] or [])|join(', ') }}">{{ su_links(obj[4], obj[0], "objects", ui_t('field.object.id')) }}</td>
                       <td class="text-end">
                         <div class="d-inline-flex gap-1">
                           <button type="button" class="btn btn-sm btn-outline-primary btn-edit"
                                   data-object-id="{{ obj[0] }}">
-                            Edit
+                            {{ ui_t('common.edit') }}
                           </button>
                           <button type="button" class="btn btn-sm btn-outline-danger btn-delete"
                                   data-object-id="{{ obj[0] }}"
                                   data-bs-toggle="modal" data-bs-target="#deleteObjectModal">
-                            Delete
+                            {{ ui_t('common.delete') }}
                           </button>
                         </div>
                       </td>
                     </tr>
                   {% endfor %}
                   <tr id="objectsNoMatches" hidden>
-                    <td colspan="5" class="text-center text-muted py-3">No objects match the filters.</td>
+                    <td colspan="5" class="text-center text-muted py-3">{{ ui_t('object.no_objects_match_the_filters') }}</td>
                   </tr>
                 </tbody>
               </table>
@@ -172,12 +171,12 @@
             <div id="objectsPaginationWrap"
                  class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
               <div id="objectsPaginationSummary" class="text-muted small"></div>
-              <nav aria-label="Existing objects pagination">
+              <nav aria-label="{{ ui_t('object.existing_objects_pagination') }}">
                 <ul id="objectsPagination" class="pagination pagination-sm mb-0"></ul>
               </nav>
             </div>
           {% else %}
-            <p class="text-muted mb-0">No objects were found.</p>
+            <p class="text-muted mb-0">{{ ui_t('object.no_objects_were_found') }}</p>
           {% endif %}
         </div>
       </div>
@@ -196,14 +195,14 @@
   <div class="modal-dialog modal-lg modal-dialog-scrollable">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">Help: Archaeological objects</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h5 class="modal-title">{{ ui_t('object.help_archaeological_objects') }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ ui_t('common.close') }}"></button>
       </div>
       <div class="modal-body">
         {% include "help/object_help.html" %}
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.close') }}</button>
       </div>
     </div>
   </div>
@@ -215,22 +214,22 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">New type of object</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zavřít"></button>
+        <h5 class="modal-title">{{ ui_t('object.new_type_of_object') }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ ui_t('common.close') }}"></button>
       </div>
       <div class="modal-body">
         <div class="mb-3">
-          <label for="newObjectType" class="form-label">Type name</label>
+          <label for="newObjectType" class="form-label">{{ ui_t('object.type_name') }}</label>
           <input type="text" class="form-control" id="newObjectType" required>
         </div>
         <div class="mb-3">
-          <label for="newDescription" class="form-label">Description</label>
+          <label for="newDescription" class="form-label">{{ ui_t('common.description') }}</label>
           <textarea class="form-control" id="newDescription" rows="2"></textarea>
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-primary" id="submitNewType">Save the type to glossary</button>
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-primary" id="submitNewType">{{ ui_t('object.save_the_type_to_glossary') }}</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.close') }}</button>
       </div>
     </div>
   </div>
@@ -244,16 +243,16 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">Delete object</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zavřít"></button>
+        <h5 class="modal-title">{{ ui_t('object.delete_object') }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ ui_t('common.close') }}"></button>
       </div>
       <div class="modal-body">
         <input type="hidden" id="delete_id_object">
-        Opravdu chcete smazat objekt <strong id="delete_id_object_label"></strong>?
+        {{ ui_t('object.do_you_really_want_to_delete_object') }} <strong id="delete_id_object_label"></strong>?
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-danger" id="confirmDelete">Smazat</button>
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Zrušit</button>
+        <button type="button" class="btn btn-danger" id="confirmDelete">{{ ui_t('common.delete') }}</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.cancel') }}</button>
       </div>
     </div>
   </div>
@@ -272,7 +271,7 @@
   };
 </script>
 
-<script src="{{ url_for('static', filename='js/list_table.js', v='list-layout-2') }}"></script>
+<script src="{{ url_for('static', filename='js/list_table.js', v='su-localization-2') }}"></script>
 <script src="{{ url_for('static', filename='js/archeo_objects.js', v='hmatrix-edit-1') }}"></script>
 <script src="{{ url_for('static', filename='js/archeo_objects_edit.js', v='entity-navigation-1') }}"></script>
 

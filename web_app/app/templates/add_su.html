@@ -1,10 +1,11 @@
 {% from 'macros/geometry.html' import actions as geometry_actions, button as geometry_button, status as geometry_status %}
 {% extends 'base.html' %}
-{% block title %}Stratigraphic units{% endblock %}
+{% block title %}{{ ui_t('su.title') }}{% endblock %}
 {% from "macros/list_table.html" import column_header as su_column_header, items_modal %}
 {% from 'macros/su_links.html' import link_picker %}
 {% from 'macros/negative_shapes.html' import shape_picker %}
 {% from 'macros/structure_glossaries.html' import structure_fields %}
+{% from 'macros/term_preview.html' import term_preview %}
 
 {% macro su_doc_link(kind, value) -%}
   {%- if kind == "photos" -%}
@@ -22,7 +23,7 @@
 
 {% macro su_polygon_link(polygon) -%}
   <a href="{{ url_for('polygons.polygons', edit_polygon=polygon.name) }}">{{ polygon.name }}</a>
-  {%- if polygon.inherited %} <span class="text-muted">(inherited)</span>{% endif -%}
+  {%- if polygon.inherited %} <span class="text-muted">({{ ui_t("su.inherited") }})</span>{% endif -%}
 {%- endmacro %}
 
 {% macro su_list_overflow(label, kind, values, su) -%}
@@ -30,9 +31,9 @@
     <button type="button" class="btn btn-link p-0 align-baseline text-nowrap" style="font-size:inherit;"
             data-bs-toggle="modal" data-bs-target="#suItemsModal"
             data-items-template="su-items-{{ su.id }}-{{ kind }}"
-            data-items-title="{{ label }}: SU {{ su.id }} ({{ values|length }})"
-            title="Show all {{ label }} for SU {{ su.id }}"
-            aria-label="Show all {{ label }} for SU {{ su.id }}">+{{ values|length - 3 }}</button>
+            data-items-title="{{ ui_t('su.items_title',label=label,id=su.id,count=values|length) }}"
+            title="{{ ui_t('su.show_all_items',label=label,id=su.id) }}"
+            aria-label="{{ ui_t('su.show_all_items',label=label,id=su.id) }}">+{{ values|length - 3 }}</button>
     <template id="su-items-{{ su.id }}-{{ kind }}">
       <ul class="list-unstyled mb-0">
         {% for value in values %}
@@ -62,8 +63,8 @@
 
 {% block content %}
 <div class="alert alert-info" role="alert">
-  You are working on DB <strong>{{ selected_db }}</strong>.
-  Next free SU ID is <strong>{{ suggested_id }}</strong>.
+  {{ ui_t('common.database_working') }} <strong>{{ selected_db }}</strong>.
+  {{ ui_t('su.next_id') }} <strong>{{ suggested_id }}</strong>.
 </div>
 
 <div class="container mt-4">
@@ -76,12 +77,12 @@
 
     <!-- Title + help button aligned in one row -->
     <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-      <h4 class="mb-0">New stratigraphic unit</h4>
+      <h4 class="mb-0">{{ ui_t('su.new') }}</h4>
       <button type="button"
               class="btn btn-sm btn-outline-secondary"
               data-bs-toggle="modal"
               data-bs-target="#helpNewSU"
-              title="Help">
+              title="{{ ui_t('common.help') }}">
         ?
       </button>
     </div>
@@ -92,44 +93,44 @@
         <!-- Left: Basic info -->
         <div class="col-lg-4">
           <fieldset class="border p-3 rounded-3 bg-white">
-            <legend class="w-auto px-2">Basic info</legend>
+            <legend class="w-auto px-2">{{ ui_t('su.basic_info') }}</legend>
 
             <div class="mb-3">
-              <label for="id_sj" class="form-label">SU ID</label>
+              <label for="id_sj" class="form-label">{{ ui_t('su.id') }}</label>
               <input type="number" class="form-control" id="id_sj" name="id_sj"
                      value="{{ (form_data.id_sj if form_data else suggested_id) }}" required>
             </div>
 
             <div class="mb-3">
-              <label for="sj_typ" class="form-label">SU type</label>
+              <label for="sj_typ" class="form-label">{{ ui_t('su.type') }}</label>
               <div class="su-type-picker">
                 <select class="form-select" id="sj_typ" name="sj_typ" required>
                   {% set cur_typ = (form_data.sj_typ|lower if form_data and form_data.sj_typ else '') %}
-                  <option value="" {% if not cur_typ %}selected{% endif %}>-- choose --</option>
-                  <option value="deposit" {% if cur_typ == 'deposit' %}selected{% endif %}>Deposit</option>
-                  <option value="negativ" {% if cur_typ == 'negativ' %}selected{% endif %}>Negativ</option>
-                  <option value="structure" {% if cur_typ == 'structure' %}selected{% endif %}>Structure</option>
+                  <option value="" {% if not cur_typ %}selected{% endif %}>{{ ui_t('common.choose') }}</option>
+                  <option value="deposit" {% if cur_typ == 'deposit' %}selected{% endif %}>{{ term('sj_typ', 'deposit') }}</option>
+                  <option value="negativ" {% if cur_typ == 'negativ' %}selected{% endif %}>{{ term('sj_typ', 'negativ') }}</option>
+                  <option value="structure" {% if cur_typ == 'structure' %}selected{% endif %}>{{ term('sj_typ', 'structure') }}</option>
                 </select>
-                <div class="su-type-actions" aria-label="Quick SU type selection">
+                <div class="su-type-actions" aria-label="{{ ui_t('su.choose_type') }}">
                   <button type="button"
                           class="su-type-btn"
                           data-sj-type="deposit"
-                          title="Deposit"
-                          aria-label="Set SU type to Deposit">
+                          title="{{ term('sj_typ', 'deposit') }}"
+                          aria-label="{{ ui_t('su.set_type', type=term('sj_typ', 'deposit')) }}">
                     <span class="su-type-icon su-type-icon-deposit" aria-hidden="true"></span>
                   </button>
                   <button type="button"
                           class="su-type-btn"
                           data-sj-type="negativ"
-                          title="Negativ"
-                          aria-label="Set SU type to Negativ">
+                          title="{{ term('sj_typ', 'negativ') }}"
+                          aria-label="{{ ui_t('su.set_type', type=term('sj_typ', 'negativ')) }}">
                     <span class="su-type-icon su-type-icon-negativ" aria-hidden="true"></span>
                   </button>
                   <button type="button"
                           class="su-type-btn"
                           data-sj-type="structure"
-                          title="Structure"
-                          aria-label="Set SU type to Structure">
+                          title="{{ term('sj_typ', 'structure') }}"
+                          aria-label="{{ ui_t('su.set_type', type=term('sj_typ', 'structure')) }}">
                     <span class="su-type-icon su-type-icon-structure" aria-hidden="true"></span>
                   </button>
                 </div>
@@ -137,7 +138,7 @@
             </div>
 
             <div class="mb-3">
-              <label for="excav_extent" class="form-label">Excavation extent (%)</label>
+              <label for="excav_extent" class="form-label">{{ ui_t('su.excav_extent') }}</label>
               <div class="excav-extent-picker">
                 <input type="number"
                        class="form-control excav-extent-input"
@@ -151,28 +152,28 @@
                 <div class="excav-extent-actions"
                      data-choice-group
                      data-choice-target="excav_extent"
-                     aria-label="Quick excavation extent selection">
-                  <button type="button" class="negative-choice-btn excav-extent-btn" data-choice-value="0" title="0%" aria-label="Excavation extent 0%">
+                     aria-label="{{ ui_t('su.quick_excav_extent') }}">
+                  <button type="button" class="negative-choice-btn excav-extent-btn" data-choice-value="0" title="0%" aria-label="{{ ui_t('su.excav_extent_value', percent=0) }}">
                     <span class="negative-mini-icon extent-choice-icon extent-empty" aria-hidden="true">
                       <span class="extent-percent-label">0%</span>
                     </span>
                   </button>
-                  <button type="button" class="negative-choice-btn excav-extent-btn" data-choice-value="25" title="25%" aria-label="Excavation extent 25%">
+                  <button type="button" class="negative-choice-btn excav-extent-btn" data-choice-value="25" title="25%" aria-label="{{ ui_t('su.excav_extent_value', percent=25) }}">
                     <span class="negative-mini-icon extent-choice-icon extent-quarter" aria-hidden="true">
                       <span class="extent-percent-label">25%</span>
                     </span>
                   </button>
-                  <button type="button" class="negative-choice-btn excav-extent-btn" data-choice-value="50" title="50%" aria-label="Excavation extent 50%">
+                  <button type="button" class="negative-choice-btn excav-extent-btn" data-choice-value="50" title="50%" aria-label="{{ ui_t('su.excav_extent_value', percent=50) }}">
                     <span class="negative-mini-icon extent-choice-icon extent-half" aria-hidden="true">
                       <span class="extent-percent-label">50%</span>
                     </span>
                   </button>
-                  <button type="button" class="negative-choice-btn excav-extent-btn" data-choice-value="75" title="75%" aria-label="Excavation extent 75%">
+                  <button type="button" class="negative-choice-btn excav-extent-btn" data-choice-value="75" title="75%" aria-label="{{ ui_t('su.excav_extent_value', percent=75) }}">
                     <span class="negative-mini-icon extent-choice-icon extent-three-quarter" aria-hidden="true">
                       <span class="extent-percent-label">75%</span>
                     </span>
                   </button>
-                  <button type="button" class="negative-choice-btn excav-extent-btn" data-choice-value="100" title="100%" aria-label="Excavation extent 100%">
+                  <button type="button" class="negative-choice-btn excav-extent-btn" data-choice-value="100" title="100%" aria-label="{{ ui_t('su.excav_extent_value', percent=100) }}">
                     <span class="negative-mini-icon extent-choice-icon extent-full" aria-hidden="true">
                       <span class="extent-percent-label">100%</span>
                     </span>
@@ -182,19 +183,19 @@
             </div>
 
             <div class="mb-3">
-              <label for="description" class="form-label">Description</label>
+              <label for="description" class="form-label">{{ ui_t('common.description') }}</label>
               <textarea class="form-control" id="description" name="description" rows="3">{{ form_data.description if form_data else "" }}</textarea>
             </div>
 
             <div class="mb-3">
-              <label for="interpretation" class="form-label">Interpretation</label>
+              <label for="interpretation" class="form-label">{{ ui_t('common.interpretation') }}</label>
               <textarea class="form-control" id="interpretation" name="interpretation" rows="2">{{ form_data.interpretation if form_data else "" }}</textarea>
             </div>
 
             <div class="mb-3">
-              <label for="author" class="form-label">Author (email)</label>
+              <label for="author" class="form-label">{{ ui_t('su.author_email') }}</label>
               <select class="form-select" id="author" name="author" required>
-                <option value="">-- choose --</option>
+                <option value="">{{ ui_t('common.choose') }}</option>
                 {% for a in authors %}
                   <option value="{{ a }}" {% if a == (form_data.get('author', user_email) if form_data else user_email) %}selected{% endif %}>{{ a }}</option>
                 {% endfor %}
@@ -204,13 +205,13 @@
             <div class="form-check">
               <input class="form-check-input" type="checkbox" id="docu_plan" name="docu_plan"
                      {% if form_data and form_data.get('docu_plan') %}checked{% endif %}>
-              <label class="form-check-label" for="docu_plan">Documentation: plan</label>
+              <label class="form-check-label" for="docu_plan">{{ ui_t('su.docu_plan') }}</label>
             </div>
 
             <div class="form-check">
               <input class="form-check-input" type="checkbox" id="docu_vertical" name="docu_vertical"
                      {% if form_data and form_data.get('docu_vertical') %}checked{% endif %}>
-              <label class="form-check-label" for="docu_vertical">Documentation: vertical</label>
+              <label class="form-check-label" for="docu_vertical">{{ ui_t('su.docu_vertical') }}</label>
             </div>
 
           </fieldset>
@@ -219,117 +220,118 @@
         <!-- Middle: Type-specific + Polygons -->
         <div class="col-lg-4">
           <fieldset class="border p-3 rounded-3 bg-white mb-3 type-specific-fieldset">
-            <legend class="w-auto px-2 type-specific-legend">Type-specific</legend>
+            <legend class="w-auto px-2 type-specific-legend">{{ ui_t('su.type_specific') }}</legend>
 
             <!-- Deposit fields -->
             <div id="deposit_fields" class="sj-type-block">
               <div class="mb-2">
-                <label class="form-label">Deposit type</label>
+                <label class="form-label">{{ ui_t('su.deposit_type') }}</label>
                 <input type="hidden" id="deposit_typ" name="deposit_typ" value="{{ form_data.deposit_typ if form_data else '' }}">
                 <div class="deposit-choice-grid deposit-type-grid" data-choice-group data-choice-target="deposit_typ">
                   <button type="button"
                           class="deposit-choice-btn"
                           data-choice-value="layer"
-                          title="Layer"
-                          aria-label="Deposit type layer">
+                          title="{{ term('deposit_typ', 'layer') }}"
+                          aria-label="{{ term('deposit_typ', 'layer') }}">
                     <span class="deposit-mini-icon deposit-type-layer" aria-hidden="true"></span>
-                    <span>Layer</span>
+                    <span>{{ term('deposit_typ', 'layer') }}</span>
                   </button>
                   <button type="button"
                           class="deposit-choice-btn"
                           data-choice-value="fill"
-                          title="Fill"
-                          aria-label="Deposit type fill">
+                          title="{{ term('deposit_typ', 'fill') }}"
+                          aria-label="{{ term('deposit_typ', 'fill') }}">
                     <span class="deposit-mini-icon deposit-type-fill" aria-hidden="true"></span>
-                    <span>Fill</span>
+                    <span>{{ term('deposit_typ', 'fill') }}</span>
                   </button>
                 </div>
               </div>
               <div class="mb-2">
-                <label class="form-label" for="deposit_color">Color</label>
+                <label class="form-label" for="deposit_color">{{ ui_t('common.color') }}</label>
                 <div class="deposit-color-picker" data-choice-group data-choice-target="deposit_color">
                   <input type="text" class="form-control" id="deposit_color" name="color" value="{{ form_data.color if form_data else '' }}">
                   <button type="button"
                           class="deposit-color-toggle"
                           data-color-toggle
-                          title="Choose color"
-                          aria-label="Choose deposit color"
+                          title="{{ ui_t('su.color_choose') }}"
+                          aria-label="{{ ui_t('su.color_choose') }}"
                           aria-expanded="false">
                     <span class="deposit-color-current" aria-hidden="true"></span>
                   </button>
                   <div class="deposit-color-menu" data-color-menu>
-                    <button type="button" class="deposit-color-btn" data-choice-value="white" style="--swatch:#ffffff;" title="white" aria-label="Color white"></button>
-                    <button type="button" class="deposit-color-btn" data-choice-value="ash white" style="--swatch:#e5e0d2;" title="ash white" aria-label="Color ash white"></button>
-                    <button type="button" class="deposit-color-btn" data-choice-value="pale yellow" style="--swatch:#ffec8a;" title="pale yellow" aria-label="Color pale yellow"></button>
-                    <button type="button" class="deposit-color-btn" data-choice-value="yellow" style="--swatch:#f7d84a;" title="yellow" aria-label="Color yellow"></button>
-                    <button type="button" class="deposit-color-btn" data-choice-value="ochre" style="--swatch:#dfb71e;" title="ochre" aria-label="Color ochre"></button>
-                    <button type="button" class="deposit-color-btn" data-choice-value="yellow brown" style="--swatch:#b99318;" title="yellow brown" aria-label="Color yellow brown"></button>
-                    <button type="button" class="deposit-color-btn" data-choice-value="dark ochre" style="--swatch:#80610e;" title="dark ochre" aria-label="Color dark ochre"></button>
-                    <button type="button" class="deposit-color-btn" data-choice-value="pink" style="--swatch:#faa59a;" title="pink" aria-label="Color pink"></button>
-                    <button type="button" class="deposit-color-btn" data-choice-value="salmon" style="--swatch:#f26955;" title="salmon" aria-label="Color salmon"></button>
-                    <button type="button" class="deposit-color-btn" data-choice-value="red orange" style="--swatch:#d9442d;" title="red orange" aria-label="Color red orange"></button>
-                    <button type="button" class="deposit-color-btn" data-choice-value="red brown" style="--swatch:#ad2e22;" title="red brown" aria-label="Color red brown"></button>
-                    <button type="button" class="deposit-color-btn" data-choice-value="dark red" style="--swatch:#7b2119;" title="dark red" aria-label="Color dark red"></button>
-                    <button type="button" class="deposit-color-btn" data-choice-value="sand" style="--swatch:#d8b58f;" title="sand" aria-label="Color sand"></button>
-                    <button type="button" class="deposit-color-btn" data-choice-value="light brown" style="--swatch:#bd8b5e;" title="light brown" aria-label="Color light brown"></button>
-                    <button type="button" class="deposit-color-btn" data-choice-value="brown" style="--swatch:#9a6842;" title="brown" aria-label="Color brown"></button>
-                    <button type="button" class="deposit-color-btn" data-choice-value="dark brown" style="--swatch:#765034;" title="dark brown" aria-label="Color dark brown"></button>
-                    <button type="button" class="deposit-color-btn" data-choice-value="very dark brown" style="--swatch:#493121;" title="very dark brown" aria-label="Color very dark brown"></button>
-                    <button type="button" class="deposit-color-btn" data-choice-value="light grey" style="--swatch:#9a9a9a;" title="light grey" aria-label="Color light grey"></button>
-                    <button type="button" class="deposit-color-btn" data-choice-value="grey" style="--swatch:#646464;" title="grey" aria-label="Color grey"></button>
-                    <button type="button" class="deposit-color-btn" data-choice-value="dark grey" style="--swatch:#3f3f3f;" title="dark grey" aria-label="Color dark grey"></button>
-                    <button type="button" class="deposit-color-btn" data-choice-value="charcoal" style="--swatch:#202020;" title="charcoal" aria-label="Color charcoal"></button>
-                    <button type="button" class="deposit-color-btn" data-choice-value="black" style="--swatch:#020202;" title="black" aria-label="Color black"></button>
+                    <button type="button" class="deposit-color-btn" data-choice-value="white" style="--swatch:#ffffff;" title="{{ term('deposit_color', 'white') }}" aria-label="{{ term('deposit_color', 'white') }}"></button>
+                    <button type="button" class="deposit-color-btn" data-choice-value="ash white" style="--swatch:#e5e0d2;" title="{{ term('deposit_color', 'ash white') }}" aria-label="{{ term('deposit_color', 'ash white') }}"></button>
+                    <button type="button" class="deposit-color-btn" data-choice-value="pale yellow" style="--swatch:#ffec8a;" title="{{ term('deposit_color', 'pale yellow') }}" aria-label="{{ term('deposit_color', 'pale yellow') }}"></button>
+                    <button type="button" class="deposit-color-btn" data-choice-value="yellow" style="--swatch:#f7d84a;" title="{{ term('deposit_color', 'yellow') }}" aria-label="{{ term('deposit_color', 'yellow') }}"></button>
+                    <button type="button" class="deposit-color-btn" data-choice-value="ochre" style="--swatch:#dfb71e;" title="{{ term('deposit_color', 'ochre') }}" aria-label="{{ term('deposit_color', 'ochre') }}"></button>
+                    <button type="button" class="deposit-color-btn" data-choice-value="yellow brown" style="--swatch:#b99318;" title="{{ term('deposit_color', 'yellow brown') }}" aria-label="{{ term('deposit_color', 'yellow brown') }}"></button>
+                    <button type="button" class="deposit-color-btn" data-choice-value="dark ochre" style="--swatch:#80610e;" title="{{ term('deposit_color', 'dark ochre') }}" aria-label="{{ term('deposit_color', 'dark ochre') }}"></button>
+                    <button type="button" class="deposit-color-btn" data-choice-value="pink" style="--swatch:#faa59a;" title="{{ term('deposit_color', 'pink') }}" aria-label="{{ term('deposit_color', 'pink') }}"></button>
+                    <button type="button" class="deposit-color-btn" data-choice-value="salmon" style="--swatch:#f26955;" title="{{ term('deposit_color', 'salmon') }}" aria-label="{{ term('deposit_color', 'salmon') }}"></button>
+                    <button type="button" class="deposit-color-btn" data-choice-value="red orange" style="--swatch:#d9442d;" title="{{ term('deposit_color', 'red orange') }}" aria-label="{{ term('deposit_color', 'red orange') }}"></button>
+                    <button type="button" class="deposit-color-btn" data-choice-value="red brown" style="--swatch:#ad2e22;" title="{{ term('deposit_color', 'red brown') }}" aria-label="{{ term('deposit_color', 'red brown') }}"></button>
+                    <button type="button" class="deposit-color-btn" data-choice-value="dark red" style="--swatch:#7b2119;" title="{{ term('deposit_color', 'dark red') }}" aria-label="{{ term('deposit_color', 'dark red') }}"></button>
+                    <button type="button" class="deposit-color-btn" data-choice-value="sand" style="--swatch:#d8b58f;" title="{{ term('deposit_color', 'sand') }}" aria-label="{{ term('deposit_color', 'sand') }}"></button>
+                    <button type="button" class="deposit-color-btn" data-choice-value="light brown" style="--swatch:#bd8b5e;" title="{{ term('deposit_color', 'light brown') }}" aria-label="{{ term('deposit_color', 'light brown') }}"></button>
+                    <button type="button" class="deposit-color-btn" data-choice-value="brown" style="--swatch:#9a6842;" title="{{ term('deposit_color', 'brown') }}" aria-label="{{ term('deposit_color', 'brown') }}"></button>
+                    <button type="button" class="deposit-color-btn" data-choice-value="dark brown" style="--swatch:#765034;" title="{{ term('deposit_color', 'dark brown') }}" aria-label="{{ term('deposit_color', 'dark brown') }}"></button>
+                    <button type="button" class="deposit-color-btn" data-choice-value="very dark brown" style="--swatch:#493121;" title="{{ term('deposit_color', 'very dark brown') }}" aria-label="{{ term('deposit_color', 'very dark brown') }}"></button>
+                    <button type="button" class="deposit-color-btn" data-choice-value="light grey" style="--swatch:#9a9a9a;" title="{{ term('deposit_color', 'light grey') }}" aria-label="{{ term('deposit_color', 'light grey') }}"></button>
+                    <button type="button" class="deposit-color-btn" data-choice-value="grey" style="--swatch:#646464;" title="{{ term('deposit_color', 'grey') }}" aria-label="{{ term('deposit_color', 'grey') }}"></button>
+                    <button type="button" class="deposit-color-btn" data-choice-value="dark grey" style="--swatch:#3f3f3f;" title="{{ term('deposit_color', 'dark grey') }}" aria-label="{{ term('deposit_color', 'dark grey') }}"></button>
+                    <button type="button" class="deposit-color-btn" data-choice-value="charcoal" style="--swatch:#202020;" title="{{ term('deposit_color', 'charcoal') }}" aria-label="{{ term('deposit_color', 'charcoal') }}"></button>
+                    <button type="button" class="deposit-color-btn" data-choice-value="black" style="--swatch:#020202;" title="{{ term('deposit_color', 'black') }}" aria-label="{{ term('deposit_color', 'black') }}"></button>
                   </div>
                 </div>
+                {{ term_preview('deposit_color', 'deposit_color') }}
               </div>
               <div class="mb-2">
-                <label class="form-label">Boundary visibility</label>
+                <label class="form-label">{{ ui_t('su.boundary_visibility') }}</label>
                 <input type="hidden" id="boundary_visibility" name="boundary_visibility" value="{{ form_data.boundary_visibility if form_data else '' }}">
                 <div class="deposit-choice-grid deposit-boundary-grid" data-choice-group data-choice-target="boundary_visibility">
-                  <button type="button" class="deposit-choice-btn boundary-choice-option" data-choice-value="very_good" data-choice-aliases="sharp" title="Very good" aria-label="Boundary visibility very good">
+                  <button type="button" class="deposit-choice-btn boundary-choice-option" data-choice-value="very_good" data-choice-aliases="sharp" title="{{ term('boundary_visibility', 'very_good') }}" aria-label="{{ term('boundary_visibility', 'very_good') }}">
                     <span class="boundary-choice-icon boundary-very-good" aria-hidden="true"></span>
-                    <span>Very good</span>
+                    <span>{{ term('boundary_visibility', 'very_good') }}</span>
                   </button>
-                  <button type="button" class="deposit-choice-btn boundary-choice-option" data-choice-value="clear" data-choice-aliases="distinctive" title="Clear" aria-label="Boundary visibility clear">
+                  <button type="button" class="deposit-choice-btn boundary-choice-option" data-choice-value="clear" data-choice-aliases="distinctive" title="{{ term('boundary_visibility', 'clear') }}" aria-label="{{ term('boundary_visibility', 'clear') }}">
                     <span class="boundary-choice-icon boundary-clear" aria-hidden="true"></span>
-                    <span>Clear</span>
+                    <span>{{ term('boundary_visibility', 'clear') }}</span>
                   </button>
-                  <button type="button" class="deposit-choice-btn boundary-choice-option" data-choice-value="not_clear" data-choice-aliases="non-distinctive" title="Not clear" aria-label="Boundary visibility not clear">
+                  <button type="button" class="deposit-choice-btn boundary-choice-option" data-choice-value="not_clear" data-choice-aliases="non-distinctive" title="{{ term('boundary_visibility', 'not_clear') }}" aria-label="{{ term('boundary_visibility', 'not_clear') }}">
                     <span class="boundary-choice-icon boundary-not-clear" aria-hidden="true"></span>
-                    <span>Not clear</span>
+                    <span>{{ term('boundary_visibility', 'not_clear') }}</span>
                   </button>
-                  <button type="button" class="deposit-choice-btn boundary-choice-option" data-choice-value="hypothetical" data-choice-aliases="hypotetical" title="Hypothetical" aria-label="Boundary visibility hypothetical">
+                  <button type="button" class="deposit-choice-btn boundary-choice-option" data-choice-value="hypothetical" data-choice-aliases="hypotetical" title="{{ term('boundary_visibility', 'hypothetical') }}" aria-label="{{ term('boundary_visibility', 'hypothetical') }}">
                     <span class="boundary-choice-icon boundary-hypothetical" aria-hidden="true"></span>
-                    <span>Hypothetical</span>
+                    <span>{{ term('boundary_visibility', 'hypothetical') }}</span>
                   </button>
                 </div>
               </div>
               <div class="mb-2">
-                <label class="form-label">Structure</label>
+                <label class="form-label">{{ ui_t('su.deposit_structure') }}</label>
                 <input type="text" class="form-control" name="structure" value="{{ form_data.structure if form_data else '' }}">
               </div>
               <div class="mb-2">
-                <label class="form-label">Compactness</label>
+                <label class="form-label">{{ ui_t('su.compactness') }}</label>
                 <input type="text" class="form-control" name="compactness" value="{{ form_data.compactness if form_data else '' }}">
               </div>
               <div class="mb-2">
-                <label class="form-label">Deposit removed</label>
+                <label class="form-label">{{ ui_t('su.deposit_removed') }}</label>
                 <input type="hidden" id="deposit_removed" name="deposit_removed" value="{{ form_data.deposit_removed if form_data else '' }}">
                 <div class="deposit-choice-grid deposit-removed-grid" data-choice-group data-choice-target="deposit_removed">
-                  <button type="button" class="deposit-choice-btn deposit-removed-option" data-choice-value="excavator" title="excavator" aria-label="Deposit removed by excavator">
+                  <button type="button" class="deposit-choice-btn deposit-removed-option" data-choice-value="excavator" title="{{ term('deposit_removed', 'excavator') }}" aria-label="{{ term('deposit_removed', 'excavator') }}">
                     <img class="deposit-removed-icon" src="{{ url_for('static', filename='images/icons/deposit-removed-excavator.png') }}" alt="" aria-hidden="true">
                   </button>
-                  <button type="button" class="deposit-choice-btn deposit-removed-option" data-choice-value="not_removed" title="not removed" aria-label="Deposit not removed">
+                  <button type="button" class="deposit-choice-btn deposit-removed-option" data-choice-value="not_removed" title="{{ term('deposit_removed', 'not_removed') }}" aria-label="{{ term('deposit_removed', 'not_removed') }}">
                     <img class="deposit-removed-icon" src="{{ url_for('static', filename='images/icons/deposit-removed-not-removed.png') }}" alt="" aria-hidden="true">
                   </button>
-                  <button type="button" class="deposit-choice-btn deposit-removed-option" data-choice-value="pick" title="pick" aria-label="Deposit removed by pick">
+                  <button type="button" class="deposit-choice-btn deposit-removed-option" data-choice-value="pick" title="{{ term('deposit_removed', 'pick') }}" aria-label="{{ term('deposit_removed', 'pick') }}">
                     <img class="deposit-removed-icon" src="{{ url_for('static', filename='images/icons/deposit-removed-pick.png') }}" alt="" aria-hidden="true">
                   </button>
-                  <button type="button" class="deposit-choice-btn deposit-removed-option" data-choice-value="shovel" title="shovel" aria-label="Deposit removed by shovel">
+                  <button type="button" class="deposit-choice-btn deposit-removed-option" data-choice-value="shovel" title="{{ term('deposit_removed', 'shovel') }}" aria-label="{{ term('deposit_removed', 'shovel') }}">
                     <img class="deposit-removed-icon" src="{{ url_for('static', filename='images/icons/deposit-removed-shovel.png') }}" alt="" aria-hidden="true">
                   </button>
-                  <button type="button" class="deposit-choice-btn deposit-removed-option" data-choice-value="spatula" title="spatula" aria-label="Deposit removed by spatula">
+                  <button type="button" class="deposit-choice-btn deposit-removed-option" data-choice-value="spatula" title="{{ term('deposit_removed', 'spatula') }}" aria-label="{{ term('deposit_removed', 'spatula') }}">
                     <img class="deposit-removed-icon" src="{{ url_for('static', filename='images/icons/deposit-removed-spatula.png') }}" alt="" aria-hidden="true">
                   </button>
                 </div>
@@ -339,46 +341,46 @@
             <!-- Negativ fields -->
             <div id="negativ_fields" class="sj-type-block">
               <div class="mb-2">
-                <label class="form-label">Negative type</label>
+                <label class="form-label">{{ ui_t('su.negative_type') }}</label>
                 <input type="hidden" id="negativ_typ" name="negativ_typ" value="{{ form_data.negativ_typ if form_data else '' }}">
                 <div class="negative-choice-grid negative-type-grid" data-choice-group data-choice-target="negativ_typ">
-                  <button type="button" class="negative-choice-btn" data-choice-value="dig-out" title="Dig-out" aria-label="Negative type dig-out">
+                  <button type="button" class="negative-choice-btn" data-choice-value="dig-out" data-choice-aliases="dig_out" title="{{ term('negativ_typ', 'dig-out') }}" aria-label="{{ term('negativ_typ', 'dig-out') }}">
                     <img class="negative-img-icon"
                          src="{{ url_for('static', filename='images/icons/negative-digout.svg', v='negative-2') }}"
                          alt=""
                          aria-hidden="true">
-                    <span>Dig-out</span>
+                    <span>{{ term('negativ_typ', 'dig-out') }}</span>
                   </button>
-                  <button type="button" class="negative-choice-btn" data-choice-value="imprint" title="Imprint" aria-label="Negative type imprint">
+                  <button type="button" class="negative-choice-btn" data-choice-value="imprint" title="{{ term('negativ_typ', 'imprint') }}" aria-label="{{ term('negativ_typ', 'imprint') }}">
                     <img class="negative-img-icon"
                          src="{{ url_for('static', filename='images/icons/negative-imprint.svg', v='negative-2') }}"
                          alt=""
                          aria-hidden="true">
-                    <span>Imprint</span>
+                    <span>{{ term('negativ_typ', 'imprint') }}</span>
                   </button>
                 </div>
               </div>
               <div class="form-check mb-2">
                 <input class="form-check-input" type="checkbox" id="ident_niveau_cut" name="ident_niveau_cut"
                        {% if form_data and form_data.get('ident_niveau_cut') %}checked{% endif %}>
-                <label class="form-check-label" for="ident_niveau_cut">Ident. niveau cut</label>
+                <label class="form-check-label" for="ident_niveau_cut">{{ ui_t('su.ident_niveau_cut') }}</label>
               </div>
               <div class="mb-2">
-                <label class="form-label">Shape plan</label>
-                {{ shape_picker('shape_plan', 'plan', [('rectangular', 'Rectangular'), ('circular', 'Circular'), ('oval', 'Oval'), ('linear', 'Linear'), ('irregular', 'Irregular'), ('unknown', 'Unknown')], form_data.get('shape_plan', '')) }}
+                <label class="form-label">{{ ui_t('su.shape_plan') }}</label>
+                {{ shape_picker('shape_plan', 'plan', ['rectangular', 'circular', 'oval', 'linear', 'irregular', 'unknown'], form_data.get('shape_plan', '')) }}
               </div>
               <div class="mb-2">
-                <label class="form-label">Shape sides</label>
-                {{ shape_picker('shape_sides', 'side', [('direct', 'Straight'), ('skew', 'Sloping'), ('koncave', 'Concave'), ('konvex', 'Convex'), ('irregular', 'Irregular'), ('unknown', 'Unknown')], form_data.get('shape_sides', '')) }}
+                <label class="form-label">{{ ui_t('su.shape_sides') }}</label>
+                {{ shape_picker('shape_sides', 'side', ['direct', 'skew', 'koncave', 'konvex', 'irregular', 'unknown'], form_data.get('shape_sides', '')) }}
               </div>
               <div class="mb-2">
-                <label class="form-label">Shape bottom</label>
-                {{ shape_picker('shape_bottom', 'bottom', [('flat', 'Flat'), ('round', 'Rounded'), ('skew', 'V-shaped'), ('irregular', 'Irregular'), ('unknown', 'Unknown')], form_data.get('shape_bottom', '')) }}
+                <label class="form-label">{{ ui_t('su.shape_bottom') }}</label>
+                {{ shape_picker('shape_bottom', 'bottom', ['flat', 'round', 'skew', 'irregular', 'unknown'], form_data.get('shape_bottom', '')) }}
               </div>
               <div class="row g-2 negative-dimensions">
-                {% for dimension, label in [('length', 'Length'), ('width', 'Width'), ('depth', 'Depth')] %}
+                {% for dimension in ['length', 'width', 'depth'] %}
                 <div class="col-4">
-                  <label class="form-label" for="negative_{{ dimension }}_m">{{ label }} (m)</label>
+                  <label class="form-label" for="negative_{{ dimension }}_m">{{ ui_t('su.' ~ dimension) }} (m)</label>
                   <input type="number" step="any" min="0" inputmode="decimal" class="form-control"
                          id="negative_{{ dimension }}_m" name="negative_{{ dimension }}_m"
                          value="{{ form_data.get('negative_' ~ dimension ~ '_m', '') }}">
@@ -392,15 +394,15 @@
               {{ structure_fields(values=form_data or {}) }}
               <div class="row g-2">
                 <div class="col-md-4">
-                  <label class="form-label">Length (m)</label>
+                  <label class="form-label">{{ ui_t('su.length') }} (m)</label>
                   <input type="number" step="0.01" class="form-control" name="length_m" value="{{ form_data.length_m if form_data else '' }}">
                 </div>
                 <div class="col-md-4">
-                  <label class="form-label">Width (m)</label>
+                  <label class="form-label">{{ ui_t('su.width') }} (m)</label>
                   <input type="number" step="0.01" class="form-control" name="width_m" value="{{ form_data.width_m if form_data else '' }}">
                 </div>
                 <div class="col-md-4">
-                  <label class="form-label">Height (m)</label>
+                  <label class="form-label">{{ ui_t('su.height') }} (m)</label>
                   <input type="number" step="0.01" class="form-control" name="height_m" value="{{ form_data.height_m if form_data else '' }}">
                 </div>
               </div>
@@ -409,8 +411,8 @@
           </fieldset>
 
           <fieldset class="border p-3 rounded-3 bg-white mb-3">
-            <legend class="w-auto px-2">Polygons</legend>
-            {% call link_picker('new_polygon_names', 'polygon', 'Polygons') %}
+            <legend class="w-auto px-2">{{ ui_t('common.polygons') }}</legend>
+            {% call link_picker('new_polygon_names', 'polygon', ui_t('common.polygons')) %}
               <select id="new_polygon_names" name="polygon_names" class="form-select" multiple size="5">
                 {% for p in polygons %}
                   <option value="{{ p }}" {% if p in form_data.get('polygon_names', []) %}selected{% endif %}>{{ p }}</option>
@@ -419,11 +421,11 @@
             {% endcall %}
           </fieldset>
           <fieldset class="border p-3 rounded-3 bg-white">
-            <legend class="w-auto px-2">Sections</legend>
-            {% call link_picker('new_section_ids', 'section', 'Sections') %}
+            <legend class="w-auto px-2">{{ ui_t('common.sections') }}</legend>
+            {% call link_picker('new_section_ids', 'section', ui_t('common.sections')) %}
               <select id="new_section_ids" name="section_ids" class="form-select" multiple size="5">
                 {% for section in section_choices %}
-                  <option value="{{ section.id }}" {% if section.id|string in form_data.get('section_ids', []) %}selected{% endif %}>Section {{ section.id }} ({{ section.type }}){{ ' - ' ~ section.description if section.description else '' }}</option>
+                  <option value="{{ section.id }}" {% if section.id|string in form_data.get('section_ids', []) %}selected{% endif %}>{{ term('entity','section') }} {{ section.id }} ({{ term('section_type', section.type) }}){{ ' - ' ~ section.description if section.description else '' }}</option>
                 {% endfor %}
               </select>
             {% endcall %}
@@ -434,20 +436,20 @@
         <div class="col-lg-4">
           <fieldset class="border p-3 rounded-3 bg-white mb-3">
             <div data-new-su-fills="negative" hidden>
-              <label class="form-label" for="new_fill_ids">Is filled by (deposit / structure SU IDs)</label>
+              <label class="form-label" for="new_fill_ids">{{ ui_t('su.filled_by') }}</label>
               <input class="form-control" id="new_fill_ids" name="fill_ids" placeholder="101, 102" value="{{ form_data.fill_ids if form_data else '' }}" disabled>
             </div>
             <div data-new-su-fills="fill" hidden>
-              <label class="form-label" for="new_negative_ids">Fills negatives (SU IDs)</label>
+              <label class="form-label" for="new_negative_ids">{{ ui_t('su.fills_negatives') }}</label>
               <input class="form-control" id="new_negative_ids" name="negative_ids" placeholder="100, 200" value="{{ form_data.negative_ids if form_data else '' }}" disabled>
             </div>
           </fieldset>
           <fieldset class="border p-3 rounded-3 bg-white">
-            <legend class="w-auto px-2">Stratigraphic relations</legend>
+            <legend class="w-auto px-2">{{ ui_t('su.relations') }}</legend>
 
 
             <div class="mb-3">
-              <label class="form-label">Below (SU IDs)</label>
+              <label class="form-label">{{ ui_t('su.below') }}</label>
               <div class="row g-2">
                 <div class="col-6">
                   <input type="number" class="form-control" name="below_1" placeholder="ID" value="{{ form_data.below_1 if form_data else '' }}">
@@ -460,13 +462,13 @@
 
 
             <div class="mb-3">
-              <label class="form-label">Equal (=)</label>
+              <label class="form-label">{{ ui_t('su.equal') }}</label>
               <input type="number" class="form-control" name="equal" placeholder="ID" value="{{ form_data.equal if form_data else '' }}">
             </div>
 
 
             <div class="mb-3">
-              <label class="form-label">Above (SU IDs)</label>
+              <label class="form-label">{{ ui_t('su.above') }}</label>
               <div class="row g-2">
                 <div class="col-6">
                   <input type="number" class="form-control" name="above_1" placeholder="ID" value="{{ form_data.above_1 if form_data else '' }}">
@@ -481,13 +483,13 @@
 
 
             <small class="text-muted">
-              Stored exactly as entered (>, <, =). There is no FK to tab_sj.
+              {{ ui_t('su.relations_note') }}
             </small>
           </fieldset>
         </div>
 
         <div class="col-12 text-center mt-2">
-          <button type="submit" class="btn btn-primary btn-lg">Save SU</button>
+          <button type="submit" class="btn btn-primary btn-lg">{{ ui_t('su.save') }}</button>
         </div>
 
       </div>
@@ -499,17 +501,17 @@
        2) ATTACH GRAPHIC DOCUMENTATION (selected existing SU)
        =========================================================== -->
   <fieldset class="border p-3 rounded-3 bg-success-subtle mt-4">
-    <legend class="w-auto px-2">Attach graphic documentation</legend>
+    <legend class="w-auto px-2">{{ ui_t('su.attach_media') }}</legend>
 
     <!-- SU selector (single input with dynamic suggestions) -->
     <div class="row g-2 align-items-end mb-3">
       <div class="col-12 position-relative">
-        <label class="form-label">Select SU</label>
+        <label class="form-label">{{ ui_t('su.select_existing') }}</label>
 
         <input id="suMediaInput"
                type="text"
                class="form-control"
-               placeholder="Start typing SU ID..."
+               placeholder="{{ ui_t('su.search_id') }}"
                autocomplete="off">
 
         <div id="suSuggestions"
@@ -520,17 +522,17 @@
         <datalist id="suDatalist">
           {% for su in su_for_media %}
             <option value="{{ su.id }}"
-                    label="{{ su.id }}{% if su.typ %} ({{ su.typ }}){% endif %}{% if su.desc %} - {{ su.desc[:60] }}{% endif %}">
+                    label="{{ su.id }}{% if su.typ %} ({{ term('sj_typ', su.typ) }}){% endif %}{% if su.desc %} - {{ su.desc[:60] }}{% endif %}">
             </option>
           {% endfor %}
         </datalist>
 
-        <div class="form-text">Pick an existing SU first — uploads will attach to it.</div>
+        <div class="form-text">{{ ui_t('su.pick_existing') }}</div>
       </div>
 
       <div class="col-12">
         <div class="alert alert-light border mb-0 py-2">
-          <span class="text-muted">Selected:</span>
+          <span class="text-muted">{{ ui_t('common.selected') }}</span>
           <strong id="suMediaSelectedLabel" class="ms-1">—</strong>
         </div>
       </div>
@@ -539,20 +541,20 @@
     <!-- Action buttons -->
     <div class="d-flex gap-2 flex-wrap">
       <button type="button" class="btn btn-primary suDocBtn" data-bs-toggle="modal" data-bs-target="#modalPhotos">
-        Upload photos
+        {{ ui_t('media.upload_photos') }}
       </button>
       <button type="button" class="btn btn-secondary suDocBtn" data-bs-toggle="modal" data-bs-target="#modalSketches">
-        Upload sketches
+        {{ ui_t('media.upload_sketches') }}
       </button>
       <button type="button" class="btn btn-info suDocBtn" data-bs-toggle="modal" data-bs-target="#modalDrawings">
-        Upload drawings
+        {{ ui_t('media.upload_drawings') }}
       </button>
       <button type="button" class="btn btn-warning suDocBtn" data-bs-toggle="modal" data-bs-target="#modalPhotograms">
-        Upload photograms
+        {{ ui_t('media.upload_photograms') }}
       </button>
     </div>
 
-    <small class="text-muted d-block mt-2">Allowed: .jpeg .jpg .png .tiff .pdf</small>
+    <small class="text-muted d-block mt-2">{{ ui_t('media.allowed') }}</small>
   </fieldset>
 
   <!-- ===========================================================
@@ -560,10 +562,10 @@
        =========================================================== -->
   <fieldset class="border p-3 rounded-3 list-panel su-list-panel mt-4">
     <legend class="w-auto px-2">
-      Existing SUs
+      {{ ui_t('su.existing') }}
       {% if sus %}
         <button type="button" id="suResetTable" class="polygon-column-button"
-                title="Clear filters and sorting" aria-label="Clear filters and sorting" disabled>
+                title="{{ ui_t('common.clear_filters') }}" aria-label="{{ ui_t('common.clear_filters') }}" disabled>
           <span class="polygon-list-icon polygon-icon-reset" aria-hidden="true"></span>
         </button>
       {% endif %}
@@ -571,13 +573,13 @@
 
     {% call geometry_actions('su') %}
       <button type="button" class="btn btn-sm btn-outline-success" data-bs-toggle="modal"
-              data-bs-target="#suAttributesModal">Show all attributes</button>
+              data-bs-target="#suAttributesModal">{{ ui_t('su.show_attributes') }}</button>
     {% endcall %}
     <div class="d-flex flex-wrap align-items-center gap-3 bg-white border rounded px-3 py-2 mb-2 small">
-      <span><span class="text-muted">Total</span> <strong class="fs-6">{{ sj_count_total }}</strong></span>
-      <span><span class="text-muted">Deposits</span> <strong class="fs-6">{{ sj_count_deposit }}</strong></span>
-      <span><span class="text-muted">Negatives</span> <strong class="fs-6">{{ sj_count_negativ }}</strong></span>
-      <span><span class="text-muted">Structures</span> <strong class="fs-6">{{ sj_count_structure }}</strong></span>
+      <span><span class="text-muted">{{ ui_t('common.total') }}</span> <strong class="fs-6">{{ sj_count_total }}</strong></span>
+      <span><span class="text-muted">{{ ui_t('su.deposits') }}</span> <strong class="fs-6">{{ sj_count_deposit }}</strong></span>
+      <span><span class="text-muted">{{ ui_t('su.negatives') }}</span> <strong class="fs-6">{{ sj_count_negativ }}</strong></span>
+      <span><span class="text-muted">{{ ui_t('su.structures') }}</span> <strong class="fs-6">{{ sj_count_structure }}</strong></span>
     </div>
 
     {% if sus and sus|length > 0 %}
@@ -586,14 +588,14 @@
           <thead>
             <tr>
               <th scope="col" class="text-end" data-column="id" data-sort-type="number" aria-sort="none">{{ su_column_header("ID", "id", "su") }}</th>
-              <th scope="col" data-column="type" aria-sort="none">{{ su_column_header("Type", "type", "su") }}</th>
-              <th scope="col" style="min-width:180px;" data-column="description" aria-sort="none">{{ su_column_header("Description", "description", "su") }}</th>
-              <th scope="col" data-column="recorded" aria-sort="none">{{ su_column_header("Recorded", "recorded", "su") }}</th>
-              <th scope="col" style="min-width:160px;" data-column="author" aria-sort="none">{{ su_column_header("Author", "author", "su") }}</th>
-              <th scope="col" style="min-width:140px;" data-column="polygon" aria-sort="none">{{ su_column_header("Polygon", "polygon", "su") }}</th>
-              <th scope="col" style="min-width:250px;" data-column="documentation" aria-sort="none">{{ su_column_header("Is documented by:", "documentation", "su") }}</th>
-              <th scope="col">Has geometry</th>
-                <th scope="col" class="text-end">Action</th>
+              <th scope="col" data-column="type" aria-sort="none">{{ su_column_header(ui_t('common.type'), "type", "su") }}</th>
+              <th scope="col" style="min-width:180px;" data-column="description" aria-sort="none">{{ su_column_header(ui_t('common.description'), "description", "su") }}</th>
+              <th scope="col" data-column="recorded" aria-sort="none">{{ su_column_header(ui_t('common.recorded'), "recorded", "su") }}</th>
+              <th scope="col" style="min-width:160px;" data-column="author" aria-sort="none">{{ su_column_header(ui_t('common.author'), "author", "su") }}</th>
+              <th scope="col" style="min-width:140px;" data-column="polygon" aria-sort="none">{{ su_column_header(term('entity', 'polygon'), "polygon", "su") }}</th>
+              <th scope="col" style="min-width:250px;" data-column="documentation" aria-sort="none">{{ su_column_header(ui_t('su.documented_by'), "documentation", "su") }}</th>
+              <th scope="col">{{ ui_t('su.has_geometry') }}</th>
+                <th scope="col" class="text-end">{{ ui_t('common.action') }}</th>
             </tr>
           </thead>
           <tbody id="suTableBody">
@@ -601,26 +603,27 @@
               {% set docs = su.documented_by %}
               <tr data-list-row>
                 <td class="text-end"><strong>{{ su.id }}</strong></td>
-                <td data-search-value="{{ su.typ }}">{{ su.typ or '—' }}</td>
+                {% set type_label = term('sj_typ', su.typ) %}
+                <td data-sort-value="{{ type_label }}" data-search-value="{{ su.typ or '' }} {{ type_label }}">{{ type_label or '—' }}</td>
                 <td title="{{ su.desc }}" data-search-value="{{ su.desc }}">{{ (su.desc[:120] ~ ('…' if su.desc|length > 120 else '')) if su.desc else '—' }}</td>
                 <td class="text-nowrap" data-search-value="{{ su.recorded }}">{{ su.recorded if su.recorded else '—' }}</td>
                 <td class="text-break" data-search-value="{{ su.author }}">{{ su.author if su.author else '—' }}</td>
-                <td class="small text-break" data-search-value="{% for polygon in su.polygon_memberships %}{{ polygon.name }}{{ ' (inherited)' if polygon.inherited }}{{ ', ' if not loop.last }}{% endfor %}">
+                <td class="small text-break" data-search-value="{% for polygon in su.polygon_memberships %}{{ polygon.name }}{{ ' (' ~ ui_t('su.inherited') ~ ')' if polygon.inherited }}{{ ', ' if not loop.last }}{% endfor %}">
                   {% if su.polygon_memberships %}
                     {% for polygon in su.polygon_memberships[:3] %}
                       {{ su_polygon_link(polygon) }}{{ ', ' if not loop.last }}
                     {% endfor %}
-                    {{ su_list_overflow("Polygons", "polygons", su.polygon_memberships, su) }}
+                    {{ su_list_overflow(ui_t('common.polygons'), "polygons", su.polygon_memberships, su) }}
                   {% else %}<span class="text-muted">—</span>{% endif %}
                 </td>
-                <td class="small" data-search-value="Photos ({{ docs.photos|join(', ') if docs.photos else '0' }}) Photograms ({{ docs.photograms|join(', ') if docs.photograms else '0' }}) Drawings ({{ docs.drawings|join(', ') if docs.drawings else '0' }}) Sketches ({{ docs.sketches|join(', ') if docs.sketches else '0' }})">
+                <td class="small" data-search-value="{{ ui_t('media.photos') }} ({{ docs.photos|join(', ') if docs.photos else '0' }}) {{ ui_t('media.photograms') }} ({{ docs.photograms|join(', ') if docs.photograms else '0' }}) {{ ui_t('media.drawings') }} ({{ docs.drawings|join(', ') if docs.drawings else '0' }}) {{ ui_t('media.sketches') }} ({{ docs.sketches|join(', ') if docs.sketches else '0' }})">
                   <div>
-                    {{ su_doc_group("Photos", "photos", docs.photos, su) }}
-                    {{ su_doc_group("Photograms", "photograms", docs.photograms, su) }}
+                    {{ su_doc_group(ui_t('media.photos'), "photos", docs.photos, su) }}
+                    {{ su_doc_group(ui_t('media.photograms'), "photograms", docs.photograms, su) }}
                   </div>
                   <div>
-                    {{ su_doc_group("Drawings", "drawings", docs.drawings, su) }}
-                    {{ su_doc_group("Sketches", "sketches", docs.sketches, su) }}
+                    {{ su_doc_group(ui_t('media.drawings'), "drawings", docs.drawings, su) }}
+                    {{ su_doc_group(ui_t('media.sketches'), "sketches", docs.sketches, su) }}
                   </div>
                 </td>
                 <td>{{ geometry_status('su', su.id) }}</td>
@@ -632,21 +635,21 @@
                             data-bs-toggle="modal"
                             data-bs-target="#editSuModal"
                             data-su='{{ su|tojson }}'>
-                      Edit
+                      {{ ui_t('common.edit') }}
                     </button>
                     <button type="button"
                             class="btn btn-sm btn-outline-danger"
                             data-bs-toggle="modal"
                             data-bs-target="#deleteSuModal"
                             data-sj-id="{{ su.id }}">
-                      Delete
+                      {{ ui_t('common.delete') }}
                     </button>
                   </div>
                 </td>
               </tr>
             {% endfor %}
             <tr id="suNoMatches" hidden>
-              <td colspan="9" class="text-center text-muted py-3">No SUs match the filters.</td>
+              <td colspan="9" class="text-center text-muted py-3">{{ ui_t('su.no_matches') }}</td>
             </tr>
           </tbody>
         </table>
@@ -654,12 +657,12 @@
       <div id="suPaginationWrap"
            class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
         <div id="suPaginationSummary" class="text-muted small"></div>
-        <nav aria-label="Existing SUs pagination">
+        <nav aria-label="{{ ui_t('su.pagination') }}">
           <ul id="suPagination" class="pagination pagination-sm mb-0"></ul>
         </nav>
       </div>
     {% else %}
-      <p class="text-muted mb-0">No SUs stored yet.</p>
+      <p class="text-muted mb-0">{{ ui_t('su.no_records') }}</p>
     {% endif %}
   </fieldset>
 
@@ -681,21 +684,21 @@
   <div class="modal-dialog">
     <form method="post" action="{{ url_for('su.delete_su') }}" class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">Delete SU</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h5 class="modal-title">{{ ui_t('su.delete') }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ ui_t('common.close') }}"></button>
       </div>
       <div class="modal-body">
         <input type="hidden" name="id_sj" id="deleteSuIdHidden" value="">
         <p class="mb-0">
-          Are you sure you want to delete SU <strong id="deleteSuIdPreview">—</strong>?
+          {{ ui_t('su.delete_confirm') }} <strong id="deleteSuIdPreview">—</strong>?
         </p>
         <small class="text-muted">
-          Stratigraphy relations and links should be removed by FK cascades (per your DDL change).
+          {{ ui_t('su.delete_note') }}
         </small>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-        <button type="submit" class="btn btn-danger">Delete</button>
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ ui_t('common.cancel') }}</button>
+        <button type="submit" class="btn btn-danger">{{ ui_t('common.delete') }}</button>
       </div>
     </form>
   </div>
@@ -711,41 +714,42 @@
   <div class="modal-dialog modal-lg">
     <form id="formPhotos" method="post" enctype="multipart/form-data" class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">Upload photos to SU</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h5 class="modal-title">{{ ui_t('media.upload_photos_su') }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ ui_t('common.close') }}"></button>
       </div>
 
       <div class="modal-body">
         <div id="filesPhotos" class="mb-3">
-          <label class="form-label">Files</label>
+          <label class="form-label">{{ ui_t('common.files') }}</label>
           <input type="file" name="files" class="form-control mb-2" accept=".jpeg,jpg,png,tiff,svg,pdf" multiple>
         </div>
-        <button type="button" class="btn btn-sm btn-outline-secondary mb-3" onclick="addFileInput('filesPhotos')">+ add files input</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary mb-3" onclick="addFileInput('filesPhotos')">{{ ui_t('common.add_file_input') }}</button>
 
         <div class="row g-2">
           <div class="col-md-4">
-            <label class="form-label">Photo type</label>
-            <input type="text" name="photo_typ" class="form-control" required>
+            <label class="form-label" for="su_upload_photo_type">{{ ui_t('media.photo_type') }}</label>
+            <input type="text" name="photo_typ" id="su_upload_photo_type" class="form-control" required>
+            {{ term_preview('su_upload_photo_type', 'photo_typ') }}
           </div>
           <div class="col-md-4">
-            <label class="form-label">Date</label>
+            <label class="form-label">{{ ui_t('common.date') }}</label>
             <input type="date" name="datum" class="form-control" required>
           </div>
           <div class="col-md-4">
-            <label class="form-label">Author (email)</label>
+            <label class="form-label">{{ ui_t('su.author_email') }}</label>
             <input type="email" name="author" class="form-control" value="{{ user_email }}" data-default-author required>
           </div>
           <div class="col-12">
-            <label class="form-label">Notes</label>
+            <label class="form-label">{{ ui_t('common.notes') }}</label>
             <input type="text" name="notes" class="form-control">
           </div>
         </div>
       </div>
 
       <div class="modal-footer">
-        <span class="text-muted me-auto">SU ID: <span id="suIdPreviewPhotos"></span></span>
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-        <button type="submit" class="btn btn-primary">Upload</button>
+        <span class="text-muted me-auto">{{ ui_t('su.id') }}: <span id="suIdPreviewPhotos"></span></span>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.cancel') }}</button>
+        <button type="submit" class="btn btn-primary">{{ ui_t('common.upload') }}</button>
       </div>
     </form>
   </div>
@@ -757,41 +761,42 @@
   <div class="modal-dialog modal-lg">
     <form id="formSketches" method="post" enctype="multipart/form-data" class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">Upload sketches to SU</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h5 class="modal-title">{{ ui_t('media.upload_sketches_su') }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ ui_t('common.close') }}"></button>
       </div>
 
       <div class="modal-body">
         <div id="filesSketches" class="mb-3">
-          <label class="form-label">Files</label>
+          <label class="form-label">{{ ui_t('common.files') }}</label>
           <input type="file" name="files" class="form-control mb-2" accept=".jpeg,jpg,png,tiff,svg,pdf" multiple>
         </div>
-        <button type="button" class="btn btn-sm btn-outline-secondary mb-3" onclick="addFileInput('filesSketches')">+ add files input</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary mb-3" onclick="addFileInput('filesSketches')">{{ ui_t('common.add_file_input') }}</button>
 
         <div class="row g-2">
           <div class="col-md-4">
-            <label class="form-label">Sketch type</label>
-            <input type="text" name="sketch_typ" class="form-control" required>
+            <label class="form-label" for="su_upload_sketch_type">{{ ui_t('media.sketch_type') }}</label>
+            <input type="text" name="sketch_typ" id="su_upload_sketch_type" class="form-control" required>
+            {{ term_preview('su_upload_sketch_type', 'sketch_typ') }}
           </div>
           <div class="col-md-4">
-            <label class="form-label">Author (email)</label>
+            <label class="form-label">{{ ui_t('su.author_email') }}</label>
             <input type="email" name="author" class="form-control" value="{{ user_email }}" data-default-author required>
           </div>
           <div class="col-md-4">
-            <label class="form-label">Date (optional)</label>
+            <label class="form-label">{{ ui_t('common.date_optional') }}</label>
             <input type="date" name="datum" class="form-control">
           </div>
           <div class="col-12">
-            <label class="form-label">Notes</label>
+            <label class="form-label">{{ ui_t('common.notes') }}</label>
             <input type="text" name="notes" class="form-control">
           </div>
         </div>
       </div>
 
       <div class="modal-footer">
-        <span class="text-muted me-auto">SU ID: <span id="suIdPreviewSketches"></span></span>
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-        <button type="submit" class="btn btn-primary">Upload</button>
+        <span class="text-muted me-auto">{{ ui_t('su.id') }}: <span id="suIdPreviewSketches"></span></span>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.cancel') }}</button>
+        <button type="submit" class="btn btn-primary">{{ ui_t('common.upload') }}</button>
       </div>
     </form>
   </div>
@@ -803,37 +808,37 @@
   <div class="modal-dialog modal-lg">
     <form id="formDrawings" method="post" enctype="multipart/form-data" class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">Upload drawings to SU</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h5 class="modal-title">{{ ui_t('media.upload_drawings_su') }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ ui_t('common.close') }}"></button>
       </div>
 
       <div class="modal-body">
         <div id="filesDrawings" class="mb-3">
-          <label class="form-label">Files</label>
+          <label class="form-label">{{ ui_t('common.files') }}</label>
           <input type="file" name="files" class="form-control mb-2" accept=".jpeg,jpg,png,tiff,svg,pdf" multiple>
         </div>
-        <button type="button" class="btn btn-sm btn-outline-secondary mb-3" onclick="addFileInput('filesDrawings')">+ add files input</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary mb-3" onclick="addFileInput('filesDrawings')">{{ ui_t('common.add_file_input') }}</button>
 
         <div class="row g-2">
           <div class="col-md-6">
-            <label class="form-label">Author (email)</label>
+            <label class="form-label">{{ ui_t('su.author_email') }}</label>
             <input type="email" name="author" class="form-control" value="{{ user_email }}" data-default-author required>
           </div>
           <div class="col-md-6">
-            <label class="form-label">Date</label>
+            <label class="form-label">{{ ui_t('common.date') }}</label>
             <input type="date" name="datum" class="form-control" required>
           </div>
           <div class="col-12">
-            <label class="form-label">Notes</label>
+            <label class="form-label">{{ ui_t('common.notes') }}</label>
             <input type="text" name="notes" class="form-control">
           </div>
         </div>
       </div>
 
       <div class="modal-footer">
-        <span class="text-muted me-auto">SU ID: <span id="suIdPreviewDrawings"></span></span>
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-        <button type="submit" class="btn btn-primary">Upload</button>
+        <span class="text-muted me-auto">{{ ui_t('su.id') }}: <span id="suIdPreviewDrawings"></span></span>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.cancel') }}</button>
+        <button type="submit" class="btn btn-primary">{{ ui_t('common.upload') }}</button>
       </div>
     </form>
   </div>
@@ -845,41 +850,42 @@
   <div class="modal-dialog modal-lg">
     <form id="formPhotograms" method="post" enctype="multipart/form-data" class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">Upload photograms to SU</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h5 class="modal-title">{{ ui_t('media.upload_photograms_su') }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ ui_t('common.close') }}"></button>
       </div>
 
       <div class="modal-body">
         <div id="filesPhotograms" class="mb-3">
-          <label class="form-label">Files</label>
+          <label class="form-label">{{ ui_t('common.files') }}</label>
           <input type="file" name="files" class="form-control mb-2" accept=".jpeg,jpg,png,tiff,svg,pdf" multiple>
         </div>
-        <button type="button" class="btn btn-sm btn-outline-secondary mb-3" onclick="addFileInput('filesPhotograms')">+ add files input</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary mb-3" onclick="addFileInput('filesPhotograms')">{{ ui_t('common.add_file_input') }}</button>
 
         <div class="row g-2">
           <div class="col-md-6">
-            <label class="form-label">Photogram type</label>
-            <input type="text" name="photogram_typ" class="form-control" required>
+            <label class="form-label" for="su_upload_photogram_type">{{ ui_t('media.photogram_type') }}</label>
+            <input type="text" name="photogram_typ" id="su_upload_photogram_type" class="form-control" required>
+            {{ term_preview('su_upload_photogram_type', 'photogram_typ') }}
           </div>
           <div class="col-md-6">
-            <label for="suPhotogramDate" class="form-label">Date</label>
+            <label for="suPhotogramDate" class="form-label">{{ ui_t('common.date') }}</label>
             <input type="date" name="datum" id="suPhotogramDate" class="form-control" value="{{ today_iso }}" required>
           </div>
           <div class="col-md-6">
-            <label class="form-label">Ref. sketch (optional)</label>
-            <input type="text" name="ref_sketch" class="form-control" placeholder="id_sketch">
+            <label class="form-label">{{ ui_t('media.ref_sketch') }}</label>
+            <input type="text" name="ref_sketch" class="form-control" placeholder="{{ ui_t('media.sketch_id') }}">
           </div>
           <div class="col-12">
-            <label class="form-label">Notes</label>
+            <label class="form-label">{{ ui_t('common.notes') }}</label>
             <input type="text" name="notes" class="form-control">
           </div>
         </div>
       </div>
 
       <div class="modal-footer">
-        <span class="text-muted me-auto">SU ID: <span id="suIdPreviewPhotograms"></span></span>
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-        <button type="submit" class="btn btn-primary">Upload</button>
+        <span class="text-muted me-auto">{{ ui_t('su.id') }}: <span id="suIdPreviewPhotograms"></span></span>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.cancel') }}</button>
+        <button type="submit" class="btn btn-primary">{{ ui_t('common.upload') }}</button>
       </div>
     </form>
   </div>
@@ -892,8 +898,8 @@
     <div class="modal-content">
 
       <div class="modal-header">
-        <h5 class="modal-title">Help: New stratigraphic unit</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h5 class="modal-title">{{ ui_t('su.help_title') }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ ui_t('common.close') }}"></button>
       </div>
 
       <div class="modal-body">
@@ -901,7 +907,7 @@
       </div>
 
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.close') }}</button>
       </div>
 
     </div>
@@ -914,7 +920,7 @@
 <script>
   window.ArcheoDBOpenEditSuId = {{ open_edit_su_id|tojson }};
 </script>
-<script src="{{ url_for('static', filename='js/list_table.js', v='list-layout-2') }}"></script>
-<script src="{{ url_for('static', filename='js/su.js', v='su-create-links-1') }}"></script>
+<script src="{{ url_for('static', filename='js/list_table.js', v='su-localization-2') }}"></script>
+<script src="{{ url_for('static', filename='js/su.js', v='su-localization-2') }}"></script>
 <script src="{{ url_for('static', filename='js/su_attributes.js', v='su-attributes-1') }}"></script>
 {% endblock %}

@@ -60,6 +60,7 @@ from app.queries import (
     search_samples_sql,
     search_authors_sql,
 )
+from app.i18n.web import ui_t
 
 sketches_bp = Blueprint("sketches", __name__)
 
@@ -269,10 +270,10 @@ def upload_sketches():
     notes = (request.form.get("notes") or "").strip() or None
 
     if sketch_typ not in SKETCH_TYP_CHOICES:
-        flash("Upload failed: Invalid sketch_typ.", "danger")
+        flash(ui_t('media.upload_failed_invalid_sketch_typ'), "danger")
         return redirect(url_for("sketches.sketches"))
     if not author:
-        flash("Upload failed: Missing author.", "danger")
+        flash(ui_t('media.upload_failed_missing_author'), "danger")
         return redirect(url_for("sketches.sketches"))
 
     sj_ids = request.form.getlist("ref_sj")
@@ -284,7 +285,7 @@ def upload_sketches():
     files = request.files.getlist("files")
     files = [f for f in files if f and f.filename]
     if not files:
-        flash("Upload failed: No files provided.", "danger")
+        flash(ui_t('media.upload_failed_no_files_provided'), "danger")
         return redirect(url_for("sketches.sketches"))
 
     # ---- 2) stage / validate all first ----
@@ -355,11 +356,11 @@ def upload_sketches():
                 final_path, thumb_path = _final_paths(selected_db, pk_name)
 
                 if os.path.exists(final_path):
-                    raise ValueError(f"File already exists on FS: {pk_name}")
+                    raise ValueError(ui_t('media.file_already_exists_on_fs_arg1', arg1=pk_name))
 
                 cur.execute("SELECT 1 FROM tab_sketches WHERE id_sketch=%s LIMIT 1;", (pk_name,))
                 if cur.fetchone():
-                    raise ValueError(f"Sketch already exists in DB: {pk_name}")
+                    raise ValueError(ui_t('media.sketch_already_exists_in_db_arg1', arg1=pk_name))
 
                 mime = detect_mime(tmp_path)
                 validate_mime(mime, Config.ALLOWED_MIME)
@@ -367,10 +368,10 @@ def upload_sketches():
 
                 cur.execute(sketch_checksum_exists_sql(), (checksum,))
                 if cur.fetchone():
-                    raise ValueError(f"Duplicate content (checksum already exists): {pk_name}")
+                    raise ValueError(ui_t('media.duplicate_content_checksum_already_exists_arg1', arg1=pk_name))
 
                 if checksum in batch_checksums:
-                    raise ValueError(f"Duplicate content within this upload batch: {pk_name}")
+                    raise ValueError(ui_t('media.duplicate_content_within_this_upload_batch_arg1', arg1=pk_name))
                 batch_checksums.add(checksum)
 
                 items.append({
@@ -424,7 +425,7 @@ def upload_sketches():
                         cur.execute(link_sketch_sample_sql(), (sp_i, it["pk_name"]))
 
             conn.commit()
-            flash(f"Uploaded {len(items)} sketch(es).", "success")
+            flash(ui_t('media.uploaded_arg1_sketch_es', arg1=len(items)), "success")
             logger.info(f"[{selected_db}] sketches upload ok: count={len(items)}")
 
     except Exception as e:
@@ -446,7 +447,7 @@ def upload_sketches():
                 pass
 
         logger.warning(f"[{selected_db}] sketches upload failed: {e}")
-        flash(f"Upload failed: {e}", "danger")
+        flash(ui_t('media.upload_failed_arg1', arg1=e), "danger")
         return redirect(url_for("sketches.sketches"))
 
     finally:
@@ -469,11 +470,11 @@ def bulk_sketches():
     action = (request.form.get("action") or "").strip()
     ids = request.form.getlist("sketch_ids")
     if not ids:
-        flash("No sketches selected.", "warning")
+        flash(ui_t('media.no_sketches_selected'), "warning")
         return redirect(url_for("sketches.sketches"))
     ids = [sid for sid in ((sid or "").strip() for sid in ids) if sid]
     if not ids:
-        flash("No sketches selected.", "warning")
+        flash(ui_t('media.no_sketches_selected'), "warning")
         return redirect(url_for("sketches.sketches"))
 
     if action == "download":
@@ -484,7 +485,7 @@ def bulk_sketches():
                 [(sid, _final_paths(selected_db, sid)[0]) for sid in ids],
             )
         except Exception as e:
-            flash(f"Download failed: {e}", "danger")
+            flash(ui_t('media.download_failed_arg1', arg1=e), "danger")
             logger.warning(f"[{selected_db}] sketches bulk download failed: {e}")
             return redirect(url_for("sketches.sketches"))
 
@@ -499,7 +500,7 @@ def bulk_sketches():
         try:
             paths_by_id = {sid: _final_paths(selected_db, sid) for sid in ids}
         except Exception as e:
-            flash(f"Bulk delete failed: {e}", "danger")
+            flash(ui_t('media.bulk_delete_failed_arg1', arg1=e), "danger")
             return redirect(url_for("sketches.sketches"))
 
         try:
@@ -508,12 +509,12 @@ def bulk_sketches():
                     for sid in ids:
                         cur.execute(sketch_exists_sql(), (sid,))
                         if not cur.fetchone():
-                            raise ValueError(f"Sketch not found: {sid}")
+                            raise ValueError(ui_t('media.sketch_not_found_arg1', arg1=sid))
                         cur.execute(delete_sketch_sql(), (sid,))
                 conn.commit()
         except Exception as e:
             logger.warning(f"[{selected_db}] sketches bulk delete failed: {e}")
-            flash(f"Bulk delete failed: {e}", "danger")
+            flash(ui_t('media.bulk_delete_failed_arg1', arg1=e), "danger")
             return redirect(url_for("sketches.sketches"))
 
         failed_paths: list[str] = []
@@ -521,10 +522,10 @@ def bulk_sketches():
             failed_paths.extend(delete_media_files_checked(final_path, thumb_path))
 
         if failed_paths:
-            flash(f"Deleted {len(ids)} sketch(es) from DB, but some FS deletes failed (see logs).", "warning")
+            flash(ui_t('media.deleted_arg1_sketch_es_from_db_but_some_fs_deletes', arg1=len(ids)), "warning")
             logger.warning(f"[{selected_db}] sketches bulk delete FS failed: {failed_paths}")
         else:
-            flash(f"Deleted {len(ids)} sketch(es).", "success")
+            flash(ui_t('media.deleted_arg1_sketch_es', arg1=len(ids)), "success")
             logger.info(f"[{selected_db}] sketches bulk delete: count={len(ids)}")
         return redirect(url_for("sketches.sketches"))
 
@@ -535,7 +536,7 @@ def bulk_sketches():
     samples = request.form.getlist("ref_sample")
 
     if action not in ("add_links", "remove_links"):
-        flash("Invalid bulk action.", "danger")
+        flash(ui_t('media.invalid_bulk_action'), "danger")
         return redirect(url_for("sketches.sketches"))
 
     with get_terrain_connection(selected_db) as conn:
@@ -592,7 +593,7 @@ def bulk_sketches():
 
         conn.commit()
 
-    flash("Bulk operation applied.", "success")
+    flash(ui_t('media.bulk_operation_applied'), "success")
     return redirect(url_for("sketches.sketches"))
 
 
@@ -647,10 +648,10 @@ def edit_sketch(id_sketch: str):
     notes = (request.form.get("notes") or "").strip() or None
 
     if sketch_typ not in SKETCH_TYP_CHOICES:
-        flash("Invalid sketch type.", "danger")
+        flash(ui_t('media.invalid_sketch_type'), "danger")
         return redirect(url_for("sketches.sketches"))
     if not author:
-        flash("Missing author.", "danger")
+        flash(ui_t('media.missing_author'), "danger")
         return redirect(url_for("sketches.sketches"))
 
     sj_ids = request.form.getlist("ref_sj")
@@ -677,7 +678,7 @@ def edit_sketch(id_sketch: str):
             with conn.cursor() as cur:
                 cur.execute(sketch_exists_sql(), (sid,))
                 if not cur.fetchone():
-                    flash("Sketch not found.", "danger")
+                    flash(ui_t('media.sketch_not_found'), "danger")
                     return redirect(url_for("sketches.sketches"))
 
                 new_mime = new_size = new_checksum = None
@@ -710,7 +711,7 @@ def edit_sketch(id_sketch: str):
 
                     cur.execute(sketch_checksum_exists_sql(), (new_checksum,))
                     if cur.fetchone():
-                        raise ValueError("Duplicate content (checksum already exists).")
+                        raise ValueError(ui_t('media.duplicate_content_checksum_already_exists'))
 
                     try:
                         thumb_created = make_thumbnail(tmp_final_path, tmp_thumb_path, Config.THUMB_MAX_SIDE)
@@ -789,11 +790,11 @@ def edit_sketch(id_sketch: str):
             backup_path = None
             backup_thumb_path = None
 
-        flash("Sketch updated.", "success")
+        flash(ui_t('media.sketch_updated'), "success")
 
     except Exception as e:
         logger.warning(f"[{selected_db}] sketch edit failed {sid}: {e}")
-        flash(f"Edit failed: {e}", "danger")
+        flash(ui_t('media.edit_failed_arg1', arg1=e), "danger")
         if replacement_installed:
             cleanup_upload(final_path)
         if replacement_thumb_installed:
@@ -837,13 +838,13 @@ def delete_sketch(id_sketch: str):
 
         failed_paths = delete_media_files_checked(final_path, thumb_path)
         if failed_paths:
-            flash("Sketch deleted from DB, but FS delete failed (see logs).", "warning")
+            flash(ui_t('media.sketch_deleted_from_db_but_fs_delete_failed_see_logs'), "warning")
             logger.warning(f"[{selected_db}] sketch deleted DB ok, FS delete failed {sid}: {failed_paths}")
         else:
-            flash("Sketch deleted.", "success")
+            flash(ui_t('media.sketch_deleted'), "success")
     except Exception as e:
         logger.warning(f"[{selected_db}] sketch delete failed {sid}: {e}")
-        flash(f"Delete failed: {e}", "danger")
+        flash(ui_t('media.delete_failed_arg1', arg1=e), "danger")
 
     return redirect(url_for("sketches.sketches"))
 

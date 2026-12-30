@@ -14,7 +14,7 @@
         const button = document.createElement("button");
         button.type = "button";
         button.className = "list-group-item list-group-item-action";
-        button.textContent = `SU #${id}`;
+        button.textContent = window.ArcheoI18n.t('harrismatrix.su_arg1', {arg1: id});
         button.addEventListener("click", () => {
           pickerItems.querySelectorAll("button").forEach((item) => { item.disabled = true; });
           pickerElement.addEventListener("hidden.bs.modal", () => window.ArcheoDBSuEditor.open(id), { once: true });

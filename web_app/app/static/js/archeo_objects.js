@@ -155,7 +155,7 @@
         const wrap = document.createElement("div");
         wrap.className = "input-group mb-2 sj-input";
         wrap.innerHTML = `
-          <input type="number" name="sj_ids[]" class="form-control" placeholder="Define Sus of object" required>
+          <input type="number" name="sj_ids[]" class="form-control" placeholder="${window.ArcheoI18n.html('object.define_sus_of_object')}" required>
           <button type="button" class="btn btn-outline-danger remove-sj">×</button>
         `;
         sjContainer.appendChild(wrap);
@@ -175,7 +175,7 @@
         const newType = document.getElementById("newObjectType").value.trim();
         const description = document.getElementById("newDescription").value.trim();
         if (!newType) {
-          alert("Zadejte název typu objektu.");
+          alert(window.ArcheoI18n.t('archeo_objects.enter_an_object_type_name'));
           return;
         }
 
@@ -187,7 +187,7 @@
           },
           body: JSON.stringify({ object_typ: newType, description_typ: description }),
         })
-          .then((r) => (r.ok ? r.json() : r.json().then((d) => { throw new Error(d.error || "Chyba"); })))
+          .then((r) => (r.ok ? r.json() : r.json().then((d) => { throw new Error(d.error || window.ArcheoI18n.t('archeo_objects.error')); })))
           .then(() => {
             const select = document.getElementById("object_typ");
             const opt = document.createElement("option");
@@ -200,7 +200,7 @@
             document.getElementById("newObjectType").value = "";
             document.getElementById("newDescription").value = "";
           })
-          .catch((err) => alert("Chyba: " + err.message));
+          .catch((err) => alert(window.ArcheoI18n.t('archeo_objects.error_2') + err.message));
       });
     }
 

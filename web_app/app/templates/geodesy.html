@@ -2,7 +2,7 @@
 {% block content %}
 
 <div class="alert alert-info" role="alert">
-  You are working with database <strong>{{ selected_db }}</strong>.
+  {{ ui_t('common.you_are_working_with_database') }} <strong>{{ selected_db }}</strong>.
 </div>
 
 <div class="container-fluid mt-3">
@@ -13,36 +13,35 @@
 
       <div class="card mb-3">
         <div class="card-header d-flex align-items-center gap-2">
-          <strong>Geodesy – Import points</strong>
+          <strong>{{ ui_t('geodesy.geodesy_import_points') }}</strong>
           <button type="button"
                   class="btn btn-sm btn-outline-secondary py-0 px-2"
                   data-bs-toggle="modal"
                   data-bs-target="#helpGeodesyImport"
-                  title="Help">?</button>
+                  title="{{ ui_t('common.help') }}">?</button>
         </div>
         <div class="card-body">
 
           <form method="POST" action="{{ url_for('geodesy.upload_geopts') }}" enctype="multipart/form-data">
             <div class="mb-2">
-              <label class="form-label">File (CSV/TXT)</label>
+              <label class="form-label">{{ ui_t('geodesy.file_csv_txt') }}</label>
               <input class="form-control" type="file" name="file" required>
               <div class="form-text">
-                Expected columns: <code>id_pts, x, y, h, code, notes</code> (notes optional).
-                Delimiters supported: comma (<code>,</code>), semicolon (<code>;</code>) or whitespace.
+                {{ ui_t('geodesy.expected_columns') }} <code>id_pts, x, y, h, code, notes</code> {{ ui_t('geodesy.notes_optional_delimiters_supported_comma') }}<code>,</code>{{ ui_t('geodesy.semicolon') }}<code>;</code>{{ ui_t('geodesy.or_whitespace') }}
               </div>
             </div>
 
             <div class="alert alert-info py-2">
-              <strong>Project SRID:</strong> <code>{{ target_srid }}</code>
+              <strong>{{ ui_t('geodesy.project_srid') }}</strong> <code>{{ target_srid }}</code>
               <div class="small text-muted">
-                Import assumes coordinates are already in the project SRID. No EPSG selection is required.
+                {{ ui_t('geodesy.import_assumes_coordinates_are_already_in_the_project_srid_no') }}
               </div>
             </div>
 
             <div class="d-flex gap-2">
-              <button type="submit" class="btn btn-primary">Upload</button>
+              <button type="submit" class="btn btn-primary">{{ ui_t('common.upload') }}</button>
               <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#geoptsModal">
-                Existing points
+                {{ ui_t('geodesy.existing_points') }}
               </button>
             </div>
           </form>
@@ -51,15 +50,15 @@
       </div>
 
       <div class="card mb-3">
-        <div class="card-header"><strong>Overview</strong></div>
+        <div class="card-header"><strong>{{ ui_t('geodesy.overview') }}</strong></div>
         <div class="card-body py-2">
           <div class="d-flex flex-wrap gap-4">
             <div>
-              <div class="small text-muted">Points in database</div>
+              <div class="small text-muted">{{ ui_t('geodesy.points_in_database') }}</div>
               <div class="fw-semibold">{{ overview.point_count }}</div>
             </div>
             <div>
-              <div class="small text-muted">Last point ID</div>
+              <div class="small text-muted">{{ ui_t('geodesy.last_point_id') }}</div>
               <div class="fw-semibold">{{ overview.last_point_id if overview.last_point_id is not none else '—' }}</div>
             </div>
           </div>
@@ -67,19 +66,19 @@
       </div>
 
       <div class="card">
-        <div class="card-header"><strong>Map layers</strong></div>
+        <div class="card-header"><strong>{{ ui_t('geodesy.map_layers') }}</strong></div>
         <div class="card-body">
           <div class="form-check">
             <input class="form-check-input" type="checkbox" id="chkPolys" checked>
             <label class="form-check-label" for="chkPolys">
-              Excavation polygons (tab_polygons.geom_top)
+              {{ ui_t('geodesy.excavation_polygons_tab_polygons_geom_top') }}
             </label>
           </div>
 
           <div class="form-check">
             <input class="form-check-input" type="checkbox" id="chkPhotos">
             <label class="form-check-label" for="chkPhotos">
-              Photo GPS points (tab_photos.gps_*)
+              {{ ui_t('geodesy.photo_gps_points_tab_photos_gps') }}
             </label>
           </div>
 
@@ -87,33 +86,33 @@
 
           <div class="row g-2">
             <div class="col-6">
-              <label class="form-label">Code filter</label>
+              <label class="form-label">{{ ui_t('geodesy.code_filter') }}</label>
               <select id="filterCode" class="form-select">
-                <option value="">(all)</option>
+                <option value="">{{ ui_t('geodesy.all') }}</option>
                 {% for c in codes %}
-                  <option value="{{ c }}">{{ c }}</option>
+                  <option value="{{ c }}">{{ c }}{% if ui_language != 'en' and term('geopt_code', c) != c %} — {{ term('geopt_code', c) }}{% endif %}</option>
                 {% endfor %}
               </select>
             </div>
             <div class="col-6">
-              <label class="form-label">Text filter (notes/code)</label>
-              <input id="filterQ" type="text" class="form-control" placeholder="search...">
+              <label class="form-label">{{ ui_t('geodesy.text_filter_notes_code') }}</label>
+              <input id="filterQ" type="text" class="form-control" placeholder="{{ ui_t('geodesy.search') }}">
             </div>
           </div>
 
           <div class="row g-2 mt-1">
             <div class="col-6">
-              <label class="form-label">ID from</label>
+              <label class="form-label">{{ ui_t('geodesy.id_from_2') }}</label>
               <input id="filterIdFrom" type="number" class="form-control">
             </div>
             <div class="col-6">
-              <label class="form-label">ID to</label>
+              <label class="form-label">{{ ui_t('geodesy.id_to_2') }}</label>
               <input id="filterIdTo" type="number" class="form-control">
             </div>
           </div>
 
           <div class="mt-2">
-            <button id="btnReload" class="btn btn-sm btn-outline-primary">Reload map</button>
+            <button id="btnReload" class="btn btn-sm btn-outline-primary">{{ ui_t('geodesy.reload_map') }}</button>
           </div>
 
         </div>
@@ -125,8 +124,8 @@
     <div class="col-lg-7">
       <div class="card">
         <div class="card-header">
-          <strong>Map preview</strong>
-          <span class="text-muted ms-2">Data are loaded by map bounding box (EPSG:4326)</span>
+          <strong>{{ ui_t('geodesy.map_preview') }}</strong>
+          <span class="text-muted ms-2">{{ ui_t('geodesy.data_are_loaded_by_map_bounding_box_epsg_4326') }}</span>
         </div>
         <div class="card-body p-0">
           <div id="geodesyMap" style="height: 75vh; width: 100%;"></div>
@@ -144,8 +143,8 @@
     <div class="modal-content">
 
       <div class="modal-header">
-        <h5 class="modal-title">Existing points</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h5 class="modal-title">{{ ui_t('geodesy.existing_points') }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ ui_t('common.close') }}"></button>
       </div>
 
       <div class="modal-body">
@@ -154,19 +153,19 @@
               method="get"
               action="{{ url_for('geodesy.download_geopts') }}">
           <div class="col-md-4">
-            <input id="modalQ" name="q" class="form-control" placeholder="filter (code/notes)">
+            <input id="modalQ" name="q" class="form-control" placeholder="{{ ui_t('geodesy.filter_code_notes') }}">
           </div>
           <div class="col-md-2">
-            <input id="modalFrom" name="id_from" class="form-control" type="number" placeholder="id from">
+            <input id="modalFrom" name="id_from" class="form-control" type="number" placeholder="{{ ui_t('geodesy.id_from') }}">
           </div>
           <div class="col-md-2">
-            <input id="modalTo" name="id_to" class="form-control" type="number" placeholder="id to">
+            <input id="modalTo" name="id_to" class="form-control" type="number" placeholder="{{ ui_t('geodesy.id_to') }}">
           </div>
           <div class="col-md-2">
-            <button type="button" id="btnModalReload" class="btn btn-outline-primary w-100">Reload</button>
+            <button type="button" id="btnModalReload" class="btn btn-outline-primary w-100">{{ ui_t('common.reload') }}</button>
           </div>
           <div class="col-md-2">
-            <button type="submit" id="btnModalDownload" class="btn btn-outline-success w-100">Download</button>
+            <button type="submit" id="btnModalDownload" class="btn btn-outline-success w-100">{{ ui_t('geodesy.download') }}</button>
           </div>
         </form>
 
@@ -174,7 +173,7 @@
           <table class="table table-sm table-striped align-middle">
             <thead>
               <tr>
-                <th>ID</th><th>X</th><th>Y</th><th>H</th><th>Code</th><th>Notes</th><th style="width:140px;">Actions</th>
+                <th>ID</th><th>X</th><th>Y</th><th>H</th><th>{{ ui_t('common.code') }}</th><th>{{ ui_t('common.notes') }}</th><th style="width:140px;">{{ ui_t('common.actions') }}</th>
               </tr>
             </thead>
             <tbody id="geoptsTbody"></tbody>
@@ -182,18 +181,18 @@
         </div>
 
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">
-          <div id="geoptsPageSummary" class="small text-muted">0 points</div>
+          <div id="geoptsPageSummary" class="small text-muted">{{ ui_t('geodesy.0_points') }}</div>
           <div class="d-flex align-items-center gap-2">
-            <button type="button" id="btnGeoptsPrev" class="btn btn-sm btn-outline-secondary">Previous</button>
-            <span id="geoptsPageLabel" class="small text-muted">Page 1 of 1</span>
-            <button type="button" id="btnGeoptsNext" class="btn btn-sm btn-outline-secondary">Next</button>
+            <button type="button" id="btnGeoptsPrev" class="btn btn-sm btn-outline-secondary">{{ ui_t('common.previous') }}</button>
+            <span id="geoptsPageLabel" class="small text-muted">{{ ui_t('geodesy.page_1_of_1') }}</span>
+            <button type="button" id="btnGeoptsNext" class="btn btn-sm btn-outline-secondary">{{ ui_t('common.next') }}</button>
           </div>
         </div>
 
       </div>
 
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.close') }}</button>
       </div>
 
     </div>
@@ -206,14 +205,14 @@
   <div class="modal-dialog modal-lg modal-dialog-scrollable">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">Help: Geodesy point import</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h5 class="modal-title">{{ ui_t('geodesy.help_geodesy_point_import') }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ ui_t('common.close') }}"></button>
       </div>
       <div class="modal-body">
         {% include 'help/geodesy_help.html' %}
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.close') }}</button>
       </div>
     </div>
   </div>
@@ -226,8 +225,8 @@
     <div class="modal-content">
 
       <div class="modal-header">
-        <h5 class="modal-title">Edit point</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h5 class="modal-title">{{ ui_t('geodesy.edit_point') }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ ui_t('common.close') }}"></button>
       </div>
 
       <div class="modal-body">
@@ -247,17 +246,17 @@
             <input id="editH" class="form-control" type="number" step="any">
           </div>
           <div class="col-6">
-            <label class="form-label">Code</label>
+            <label class="form-label">{{ ui_t('common.code') }}</label>
             <select id="editCode" class="form-select">
-              <option value="">(null)</option>
+              <option value="">{{ ui_t('geodesy.null') }}</option>
               {% for c in codes %}
-                <option value="{{ c }}">{{ c }}</option>
+                <option value="{{ c }}">{{ c }}{% if ui_language != 'en' and term('geopt_code', c) != c %} — {{ term('geopt_code', c) }}{% endif %}</option>
               {% endfor %}
             </select>
           </div>
 
           <div class="col-12">
-            <label class="form-label">Notes</label>
+            <label class="form-label">{{ ui_t('common.notes') }}</label>
             <textarea id="editNotes" class="form-control" rows="3"></textarea>
           </div>
         </div>
@@ -266,8 +265,8 @@
       </div>
 
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-        <button type="button" id="btnSaveEdit" class="btn btn-primary">Save</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.cancel') }}</button>
+        <button type="button" id="btnSaveEdit" class="btn btn-primary">{{ ui_t('common.save') }}</button>
       </div>
 
     </div>

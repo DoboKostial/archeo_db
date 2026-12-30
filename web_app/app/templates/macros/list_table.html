@@ -2,19 +2,19 @@
   <div class="polygon-column-title">{{ label }}</div>
   <div class="polygon-column-tools">
     <button type="button" class="polygon-column-button" data-column-search
-            title="Filter {{ label }}" aria-label="Filter {{ label }}"
+            title="{{ ui_t('list.filter',label=label) }}" aria-label="{{ ui_t('list.filter',label=label) }}"
             aria-controls="{{ prefix }}-filter-{{ key }}" aria-expanded="false">
       <span class="polygon-list-icon polygon-icon-search" aria-hidden="true"></span>
     </button>
     <button type="button" class="polygon-column-button" data-column-sort
-            title="Sort {{ label }} ascending" aria-label="Sort {{ label }} ascending"
+            title="{{ ui_t('list.sort_asc',label=label) }}" aria-label="{{ ui_t('list.sort_asc',label=label) }}"
             aria-pressed="false">
       <span class="polygon-list-icon polygon-icon-sort" aria-hidden="true"></span>
     </button>
   </div>
   <div class="polygon-column-filter" id="{{ prefix }}-filter-{{ key }}" hidden>
     <input type="search" class="form-control form-control-sm" data-column-filter
-           aria-label="Filter {{ label }}" size="1" autocomplete="off">
+           aria-label="{{ ui_t('list.filter',label=label) }}" size="1" autocomplete="off">
   </div>
 {%- endmacro %}
 
@@ -27,9 +27,9 @@
       <button type="button" class="btn btn-link p-0 align-baseline text-nowrap" style="font-size:inherit;"
               data-bs-toggle="modal" data-bs-target="#{{ prefix }}ItemsModal"
               data-items-template="{{ prefix }}-items-{{ owner_id }}-sus"
-              data-items-title="SUs: {{ owner_label }} {{ owner_id }} ({{ values|length }})"
-              title="Show all SUs for {{ owner_label }} {{ owner_id }}"
-              aria-label="Show all SUs for {{ owner_label }} {{ owner_id }}">+{{ values|length - 10 }}</button>
+              data-items-title="{{ ui_t('list.su_items_title',label=owner_label,id=owner_id,count=values|length) }}"
+              title="{{ ui_t('list.su_overflow',label=owner_label,id=owner_id) }}"
+              aria-label="{{ ui_t('list.su_overflow',label=owner_label,id=owner_id) }}">+{{ values|length - 10 }}</button>
       <template id="{{ prefix }}-items-{{ owner_id }}-sus">
         <ul class="list-unstyled mb-0">
           {% for sj_id in values %}
@@ -47,11 +47,11 @@
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title text-break" id="{{ id }}Title"></h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ ui_t('common.close') }}"></button>
       </div>
       <div class="modal-body"></div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.close') }}</button>
       </div>
     </div>
   </div>

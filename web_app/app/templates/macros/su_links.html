@@ -4,7 +4,7 @@
     <div data-link-enhanced hidden>
       <div class="position-relative">
         <input id="{{ source_id }}Search" type="search" class="form-control" data-link-search
-               placeholder="{{ 'Polygon name' if kind == 'polygon' else 'Section ID' if kind == 'section' else 'SU ID' }}"
+               placeholder="{{ ui_t('su.linked_polygon') if kind == 'polygon' else ui_t('su.linked_section') if kind == 'section' else ui_t('su.id') }}"
                role="combobox" aria-autocomplete="list" aria-expanded="false"
                aria-controls="{{ source_id }}Suggestions" autocomplete="off">
         <div id="{{ source_id }}Suggestions" class="list-group su-link-suggestions"
@@ -12,7 +12,7 @@
       </div>
       <div class="form-text" data-link-status role="status" aria-live="polite"></div>
       <ul class="list-unstyled d-flex flex-wrap gap-2 mt-2 mb-0" data-link-selected
-          aria-label="Selected {{ label }}"></ul>
+          aria-label="{{ ui_t('common.selected_named',label=label) }}"></ul>
     </div>
     {{ caller() }}
   </div>

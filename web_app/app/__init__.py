@@ -8,6 +8,7 @@ from config import Config
 from app.database import get_auth_connection
 from app.logger import logger
 from app.extensions import csrf
+from app.i18n.web import javascript_catalogs, language_context, term, ui_t
 from app.queries import get_user_access_state
 from app.reports.service import init_report_generators
 from app.utils.tokens import (
@@ -26,6 +27,9 @@ def create_app():
 
     # init CSRF protection
     csrf.init_app(app)
+    app.config.setdefault("DEFAULT_LANGUAGE", "en")
+    app.jinja_env.globals.update(ui_t=ui_t, term=term, javascript_catalogs=javascript_catalogs)
+    app.context_processor(language_context)
     # generator for reports
     init_report_generators()
 
@@ -52,7 +56,7 @@ def create_app():
     app.register_blueprint(spatial_bp)
 
 
-    PUBLIC_ENDPOINTS = {"auth.login", "auth.forgot_password"}
+    PUBLIC_ENDPOINTS = {"auth.login", "auth.forgot_password", "auth.set_language"}
     READ_ONLY_POST_ENDPOINTS = {
         "main.select_db",
         "auth.profile",
@@ -84,7 +88,7 @@ def create_app():
 
     def _unauthorized(clear_token: bool = True):
         if _wants_json_response():
-            response = make_response(jsonify({"error": "Unauthorized"}), 401)
+            response = make_response(jsonify({"error": ui_t('auth.unauthorized')}), 401)
         else:
             nxt = request.full_path if request.query_string else request.path
             response = make_response(redirect(url_for("auth.login", next=nxt)))
@@ -94,7 +98,7 @@ def create_app():
 
     def _forbidden():
         if _wants_json_response():
-            return jsonify({"error": "Forbidden"}), 403
+            return jsonify({"error": ui_t('auth.forbidden')}), 403
         return redirect(url_for("main.index"))
 
     @app.before_request
@@ -163,8 +167,8 @@ def create_app():
                 and g.user_role not in TERRAIN_WRITERS):
             logger.warning(f"Forbidden write for {g.user_email} role={g.user_role} -> {request.path}")
             if _wants_json_response():
-                return jsonify({"error": "Forbidden"}), 403
-            return "Forbidden", 403
+                return jsonify({"error": ui_t('auth.forbidden')}), 403
+            return ui_t('auth.forbidden'), 403
 
         if request.endpoint != "auth.logout":
             refreshed_token, refreshed_payload = refresh_session_token(payload)
@@ -189,8 +193,8 @@ def create_app():
     @app.errorhandler(RequestEntityTooLarge)
     def upload_too_large(_error):
         if _wants_json_response():
-            return jsonify({"error": "Uploaded data is too large."}), 413
-        return "Uploaded data is too large.", 413
+            return jsonify({"error": ui_t('auth.uploaded_data_is_too_large')}), 413
+        return ui_t('auth.uploaded_data_is_too_large'), 413
 
     @app.context_processor
     def inject_user_info():

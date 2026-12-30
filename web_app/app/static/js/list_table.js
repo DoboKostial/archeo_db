@@ -13,6 +13,7 @@ window.ArcheoDBInitListItemsModal = function (id) {
 };
 
 window.ArcheoDBInitListTable = function (prefix) {
+  const t = (key, fallback, params = {}) => window.ArcheoI18n?.t(key, params) ?? fallback;
   const table = document.getElementById(`${prefix}Table`);
   const tbody = document.getElementById(`${prefix}TableBody`);
   const pager = document.getElementById(`${prefix}Pagination`);
@@ -36,14 +37,14 @@ window.ArcheoDBInitListTable = function (prefix) {
     label: header.querySelector('.polygon-column-title').textContent.trim()
   }));
   const normalize = value => value.toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
-  const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+  const collator = new Intl.Collator(document.documentElement.lang || undefined, { numeric: true, sensitivity: 'base' });
   const items = rows.map((row, index) => {
     const values = {};
     const search = {};
     columns.forEach(column => {
       const cell = row.cells[column.header.cellIndex];
-      values[column.key] = (cell.dataset.searchValue ?? cell.textContent).trim();
-      search[column.key] = normalize(values[column.key]);
+      values[column.key] = (cell.dataset.sortValue ?? cell.dataset.searchValue ?? cell.textContent).trim();
+      search[column.key] = normalize(cell.dataset.searchValue ?? values[column.key]);
     });
     return { row, index, values, search };
   });
@@ -80,8 +81,9 @@ window.ArcheoDBInitListTable = function (prefix) {
     tbody.insertBefore(fragment, noMatches);
     noMatches.hidden = matched.length > 0;
     summary.textContent = matched.length
-      ? `Showing ${start + 1}-${end} of ${matched.length}${filters.size ? ` (${items.length} total)` : ''}`
-      : `Showing 0 of ${items.length}`;
+      ? t("list.showing", `Showing ${start + 1}-${end} of ${matched.length}`, {start: start + 1, end, count: matched.length})
+        + (filters.size ? t("list.total", ` (${items.length} total)`, {total: items.length}) : "")
+      : t("list.showing_empty", `Showing 0 of ${items.length}`, {count: items.length});
     reset.disabled = filters.size === 0 && !sortColumn;
 
     columns.forEach(column => {
@@ -92,9 +94,11 @@ window.ArcheoDBInitListTable = function (prefix) {
       column.sortButton.setAttribute('aria-pressed', String(active));
       const direction = active ? (sortDirection === 1 ? 'sort-asc' : 'sort-desc') : 'sort';
       column.sortButton.querySelector('span').className = `polygon-list-icon polygon-icon-${direction}`;
+      const label = column.label;
       const title = active && sortDirection === -1
-        ? `Clear sorting by ${column.label}`
-        : `Sort ${column.label} ${active ? 'descending' : 'ascending'}`;
+        ? t("list.clear_sort", `Clear sorting by ${label}`, {label})
+        : active ? t("list.sort_desc", `Sort ${label} descending`, {label})
+          : t("list.sort_asc", `Sort ${label} ascending`, {label});
       column.sortButton.title = title;
       column.sortButton.setAttribute('aria-label', title);
     });

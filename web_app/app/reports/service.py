@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Optional, Tuple, Dict
 
-from app.i18n.reporting.translator import ReportingTranslator
+from app.i18n.translator import Translator
 from app.reports.context import ReportContext
 from app.reports.registry import REPORT_GENERATORS, REPORT_SPECS
 from app.reports.sj_cards_report import generate_sj_cards_pdf
@@ -35,7 +35,7 @@ def init_report_generators() -> None:
 
 
 def build_report_context(
-    translator: ReportingTranslator,
+    translator: Translator,
     selected_db: str,
     user_email: Optional[str],
     lang: Optional[str],

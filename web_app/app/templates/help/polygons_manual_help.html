@@ -1,20 +1,19 @@
 <p>
-  This form creates/updates polygon metadata, with optional ranges of measured point IDs from <code>tab_geopts</code>.
-  The geometry (<code>geom_top</code>/<code>geom_bottom</code>) is rebuilt only for supplied point ranges.
+  {{ ui_t('help.polygons_manual.this_form_creates_updates_polygon_metadata_with_optional_ranges_of') }} <code>tab_geopts</code>{{ ui_t('help.polygons_manual.the_geometry') }}<code>geom_top</code>/<code>geom_bottom</code>{{ ui_t('help.polygons_manual.is_rebuilt_only_for_supplied_point_ranges') }}
 </p>
 
 <ul>
-  <li><strong>Polygon name</strong>: unique polygon identifier (primary key).</li>
-  <li><strong>Parent polygon</strong>: optional, used for hierarchy.</li>
-  <li><strong>Allocation reason</strong>: required, stored in <code>tab_polygons</code>.</li>
-  <li><strong>TOP / BOTTOM point ranges</strong>: optional FROM–TO intervals (inclusive).</li>
+  <li><strong>{{ ui_t('su.linked_polygon') }}</strong>{{ ui_t('help.polygons_manual.unique_polygon_identifier_primary_key') }}</li>
+  <li><strong>{{ ui_t('common.parent_polygon') }}</strong>{{ ui_t('help.polygons_manual.optional_used_for_hierarchy') }}</li>
+  <li><strong>{{ ui_t('field.polygon.allocation_reason') }}</strong>{{ ui_t('help.polygons_manual.required_stored_in') }} <code>tab_polygons</code>.</li>
+  <li><strong>{{ ui_t('help.polygons_manual.top_bottom_point_ranges') }}</strong>{{ ui_t('help.polygons_manual.optional_fromto_intervals_inclusive') }}</li>
 </ul>
 
-<p class="mb-2"><strong>Tips</strong></p>
+<p class="mb-2"><strong>{{ ui_t('common.tips') }}</strong></p>
 <ul class="mb-0">
-  <li>You can leave both sides empty, or define only TOP, only BOTTOM, or both.</li>
-  <li>Ranges may overlap; points are deduplicated by point ID during rebuild.</li>
-  <li>Points are connected in ascending ID order. Use Define geometry in the listing for a custom vertex order.</li>
-  <li>An omitted side keeps its existing geometry. Replacing manual/GIS edits requires explicit confirmation.</li>
-  <li>If geometry is not created, check that points exist in <code>tab_geopts</code> and form a valid polygon.</li>
+  <li>{{ ui_t('help.polygons_manual.you_can_leave_both_sides_empty_or_define_only_top') }}</li>
+  <li>{{ ui_t('help.polygons_manual.ranges_may_overlap_points_are_deduplicated_by_point_id_during') }}</li>
+  <li>{{ ui_t('help.polygons_manual.points_are_connected_in_ascending_id_order_use_define_geometry') }}</li>
+  <li>{{ ui_t('help.polygons_manual.an_omitted_side_keeps_its_existing_geometry_replacing_manual_gis') }}</li>
+  <li>{{ ui_t('help.polygons_manual.if_geometry_is_not_created_check_that_points_exist_in') }} <code>tab_geopts</code> {{ ui_t('help.polygons_manual.and_form_a_valid_polygon') }}</li>
 </ul>

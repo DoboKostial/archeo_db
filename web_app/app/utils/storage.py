@@ -7,6 +7,7 @@ from flask import send_file
 from werkzeug.datastructures import FileStorage
 
 from config import Config
+from app.i18n.web import ui_t
 
 # --- PK building & validation ---
 _DB_NAME_REGEX = re.compile(r"^[0-9][A-Za-z0-9_]*$")
@@ -15,12 +16,12 @@ _PK_REGEX = re.compile(r"^[0-9]+_[A-Za-z0-9._-]+\.[a-z0-9]+$")
 
 def validate_db_name(dbname: str) -> None:
     if not isinstance(dbname, str) or not _DB_NAME_REGEX.fullmatch(dbname):
-        raise ValueError("Invalid terrain database name.")
+        raise ValueError(ui_t('validation.invalid_terrain_database_name'))
 
 def db_prefix_from_name(dbname: str) -> str:
     m = re.match(r"^(\d+)_", dbname)
     if not m:
-        raise ValueError("DB name must start with numeric prefix + underscore (e.g. '456_Project').")
+        raise ValueError(ui_t('validation.db_name_must_start_with_numeric_prefix_underscore_e_g'))
     return f"{m.group(1)}_"
 
 def _sanitize_filename(name: str) -> Tuple[str, str]:
@@ -28,7 +29,7 @@ def _sanitize_filename(name: str) -> Tuple[str, str]:
     ext = ext.lower().lstrip(".")
     safe_base = re.sub(r"[^A-Za-z0-9._-]", "_", base).strip("_")
     if not safe_base or not ext:
-        raise ValueError("Invalid filename after sanitization.")
+        raise ValueError(ui_t('validation.invalid_filename_after_sanitization'))
     return safe_base, ext
 
 def make_pk(dbname: str, original_name: str) -> str:
@@ -40,7 +41,7 @@ def make_pk(dbname: str, original_name: str) -> str:
 
 def validate_pk(pk: str) -> None:
     if not _PK_REGEX.match(pk):
-        raise ValueError("PK must match '<digits>_<name>.<lowerext>'.")
+        raise ValueError(ui_t('validation.pk_must_match_digits_name_lowerext'))
 
 # --- Safe paths & final locations ---
 def safe_join(base: str, *parts: str) -> str:
@@ -53,7 +54,7 @@ def safe_join(base: str, *parts: str) -> str:
         is_contained = False
 
     if not is_contained:
-        raise ValueError("Path traversal not allowed.")
+        raise ValueError(ui_t('validation.path_traversal_not_allowed'))
     return candidate
 
 def final_paths(data_dir: str, dbname: str, media_dir: str, pk_name: str) -> Tuple[str, str]:
@@ -102,7 +103,7 @@ def save_to_uploads(upload_folder: str, file_storage: FileStorage) -> Tuple[str,
                     break
                 total += len(chunk)
                 if total > max_bytes:
-                    raise ValueError("Uploaded file is too large.")
+                    raise ValueError(ui_t('validation.uploaded_file_is_too_large'))
                 tmp_file.write(chunk)
     except Exception:
         cleanup_upload(tmp_path)
@@ -123,7 +124,7 @@ def read_upload_bytes(file_storage: FileStorage, max_bytes: int | None = None) -
         chunks.append(chunk)
         total += len(chunk)
         if total > limit:
-            raise ValueError("Uploaded file is too large.")
+            raise ValueError(ui_t('validation.uploaded_file_is_too_large'))
 
 def cleanup_upload(path: str) -> None:
     try:

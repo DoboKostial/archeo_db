@@ -3,14 +3,17 @@
 from __future__ import annotations
 
 import io
+import base64
+from html import escape
 from typing import Iterable, List
 
 from reportlab.pdfgen import canvas
 from reportlab.lib.units import mm
 from reportlab.pdfbase.pdfmetrics import stringWidth
 from reportlab.graphics.barcode import qr
-from reportlab.graphics import renderPDF
+from reportlab.graphics import renderPDF, renderSVG
 from reportlab.graphics.shapes import Drawing
+from weasyprint import HTML
 
 
 def a6_pagesize() -> tuple[float, float]:
@@ -92,6 +95,7 @@ def make_a6_label_pdf_bytes(
     qr_size_mm: float = 30.0,
     margin_mm: float = 8.0,
     gap_mm: float = 7.0,
+    language: str = "en",
 ) -> bytes:
     """
     Generates A6 landscape PDF label with:
@@ -105,6 +109,31 @@ def make_a6_label_pdf_bytes(
       - text is wrapped to avoid overflow
       - footer is kept separate at bottom
     """
+    if language != "en":
+        # Pango handles Unicode font fallback and bidirectional text in the localized label.
+        qr_svg = renderSVG.drawToString(_qr_widget(url, size_mm=qr_size_mm))
+        qr_data = base64.b64encode(qr_svg.encode("utf-8") if isinstance(qr_svg, str) else qr_svg).decode("ascii")
+        direction = "rtl" if language == "he" else "ltr"
+        text_left = qr_size_mm + gap_mm
+        body = "".join(f"<div>{escape(str(line))}</div>" for line in lines)
+        document = f"""<!doctype html><html lang="{escape(language, quote=True)}"><head><meta charset="utf-8">
+        <style>
+          @page {{ size: 148mm 105mm; margin: {margin_mm}mm; }}
+          body {{ margin: 0; font-family: 'DejaVu Sans', 'Noto Sans Thai', sans-serif; }}
+          .qr {{ position: absolute; left: 0; top: 0; width: {qr_size_mm}mm; height: {qr_size_mm}mm; }}
+          .text {{ position: absolute; left: {text_left}mm; right: 0; top: 0; bottom: 10mm;
+                   overflow: hidden; overflow-wrap: anywhere; direction: {direction}; }}
+          h1 {{ font-size: 14pt; line-height: 6.5mm; margin: 0 0 1mm; }}
+          .lines {{ font-size: 10pt; line-height: 5mm; }}
+          .footer {{ position: absolute; bottom: 0; left: 0; right: 0; max-height: 8mm;
+                     overflow: hidden; overflow-wrap: anywhere; font-size: 8pt; direction: ltr; }}
+        </style></head><body>
+          <img class="qr" alt="QR" src="data:image/svg+xml;base64,{qr_data}">
+          <div class="text"><h1>{escape(title or '')}</h1><div class="lines">{body}</div></div>
+          <div class="footer">{escape(url)}</div>
+        </body></html>"""
+        return HTML(string=document).write_pdf()
+
     buf = io.BytesIO()
     page_w, page_h = a6_pagesize()
 

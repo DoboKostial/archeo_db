@@ -8,6 +8,7 @@ from datetime import datetime
 from typing import Iterable
 
 from config import Config
+from app.i18n.web import ui_t
 
 
 def _safe_zip_part(value: str) -> str:
@@ -76,7 +77,7 @@ def build_media_zip(
                 included += 1
 
         if included == 0:
-            raise ValueError("Selected media files are missing on filesystem.")
+            raise ValueError(ui_t('validation.selected_media_files_are_missing_on_filesystem'))
 
     except Exception:
         try:

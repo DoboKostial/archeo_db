@@ -1,54 +1,54 @@
 <div class="modal fade" id="geometryModal" tabindex="-1" aria-labelledby="geometryTitle" aria-hidden="true">
   <div class="modal-dialog modal-xl modal-dialog-scrollable"><div class="modal-content">
-    <div class="modal-header"><h5 class="modal-title" id="geometryTitle">Define geometry</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-header"><h5 class="modal-title" id="geometryTitle">{{ ui_t('geometry.define') }}</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ ui_t('common.close') }}"></button></div>
     <div class="modal-body">
       <div id="geometryError" class="alert alert-danger d-none" role="alert"></div>
-      <label for="geometryRepresentation" class="form-label">Representation</label>
+      <label for="geometryRepresentation" class="form-label">{{ ui_t('geometry.representation') }}</label>
       <select id="geometryRepresentation" class="form-select mb-3"></select>
       <div class="row g-3">
         <div class="col-lg-6">
           <div id="geometryProvenance" class="small text-muted mb-2"></div>
           <div class="row g-2">
-            <div class="col-sm-6"><label for="geometryType" class="form-label">Type</label><select id="geometryType" class="form-select"></select></div>
-            <div class="col-sm-6"><label for="geometryRole" class="form-label">Meaning</label><select id="geometryRole" class="form-select"></select></div>
+            <div class="col-sm-6"><label for="geometryType" class="form-label">{{ ui_t('common.type') }}</label><select id="geometryType" class="form-select"></select></div>
+            <div class="col-sm-6"><label for="geometryRole" class="form-label">{{ ui_t('geometry.meaning') }}</label><select id="geometryRole" class="form-select"></select></div>
           </div>
-          <label for="geometryMethod" class="form-label mt-2">Construction</label><select id="geometryMethod" class="form-select"></select>
-          <div class="form-check my-2"><input id="geometryProxy" type="checkbox" class="form-check-input" checked><label for="geometryProxy" class="form-check-label">Approximate extent / position (proxy)</label></div>
-          <label for="geometryNotes" class="form-label">Notes</label><textarea id="geometryNotes" class="form-control" rows="2"></textarea>
-          <label for="geometryPoints" class="form-label mt-2">Source points in order</label>
+          <label for="geometryMethod" class="form-label mt-2">{{ ui_t('geometry.construction') }}</label><select id="geometryMethod" class="form-select"></select>
+          <div class="form-check my-2"><input id="geometryProxy" type="checkbox" class="form-check-input" checked><label for="geometryProxy" class="form-check-label">{{ ui_t('geometry.proxy') }}</label></div>
+          <label for="geometryNotes" class="form-label">{{ ui_t('common.notes') }}</label><textarea id="geometryNotes" class="form-control" rows="2"></textarea>
+          <label for="geometryPoints" class="form-label mt-2">{{ ui_t('geometry.source_points') }}</label>
           <textarea id="geometryPoints" class="form-control font-monospace" rows="4" placeholder="101, 102, 105"></textarea>
-          <div class="form-text">Enter point IDs separated by commas, spaces or line breaks, e.g. <code>101, 102, 105</code>. Points are connected in this order. Polygons close automatically.</div>
+          <div class="form-text">{{ ui_t('geometry.points_help') }} <code>101, 102, 105</code>. {{ ui_t('geometry.points_order') }}</div>
           <div id="geometryLegacy" class="small text-warning mt-1"></div>
-          <div class="d-flex gap-2 mt-3"><input id="geometryPointSearch" class="form-control" aria-label="Search measured points" placeholder="Point ID or notes"><select id="geometryPointCode" class="form-select w-auto" aria-label="Point code"><option value="">All codes</option>{% for code in ['SU','FX','EP','FO','NI','PF','FI','PR','SP'] %}<option>{{ code }}</option>{% endfor %}</select></div>
+          <div class="d-flex gap-2 mt-3"><input id="geometryPointSearch" class="form-control" aria-label="{{ ui_t('geometry.search_points') }}" placeholder="{{ ui_t('geometry.point_id_notes') }}"><select id="geometryPointCode" class="form-select w-auto" aria-label="{{ ui_t('geometry.point_code') }}"><option value="">{{ ui_t('geometry.all_codes') }}</option>{% for code in ['SU','FX','EP','FO','NI','PF','FI','PR','SP'] %}<option value="{{ code }}" title="{{ term('geopt_code',code) }}">{{ code }}</option>{% endfor %}</select></div>
           <div id="geometryPointResults" class="list-group mt-2" style="max-height:180px;overflow:auto"></div>
         </div>
         <div class="col-lg-6">
           <div id="geometryPreview" class="border rounded" style="height:290px"></div>
-          <div class="small text-muted mt-1">Preview shows the saved representation. Saving builds the new geometry from the selected points. Vertical surfaces may collapse in plan view.</div>
-          <h6 class="mt-3">CAD / GIS source files</h6>
+          <div class="small text-muted mt-1">{{ ui_t('geometry.preview_help') }}</div>
+          <h6 class="mt-3">{{ ui_t('geometry.cad_files') }}</h6>
           <div id="geometryFiles" class="small mb-2"></div>
           <div class="row g-2">
-            <div class="col-6"><input id="geometrySoftware" class="form-control" aria-label="Source software" placeholder="Software, e.g. QGIS"></div>
-            <div class="col-6"><input id="geometrySoftwareVersion" class="form-control" aria-label="Software version" placeholder="Version"></div>
+            <div class="col-6"><input id="geometrySoftware" class="form-control" aria-label="{{ ui_t('geometry.source_software') }}" placeholder="{{ ui_t('geometry.software_example') }}"></div>
+            <div class="col-6"><input id="geometrySoftwareVersion" class="form-control" aria-label="{{ ui_t('geometry.software_version') }}" placeholder="{{ ui_t('geometry.version') }}"></div>
           </div>
-          <input id="geometryFile" type="file" class="form-control mt-2" accept=".dwg,.dxf,.gpkg,.zip,.geojson,.json,.obj,.ply,.stl" aria-label="CAD/GIS source file">
-          <button id="geometryUpload" type="button" class="btn btn-sm btn-outline-primary mt-2" data-spatial-write>Upload source</button>
+          <input id="geometryFile" type="file" class="form-control mt-2" accept=".dwg,.dxf,.gpkg,.zip,.geojson,.json,.obj,.ply,.stl" aria-label="{{ ui_t('geometry.cad_file') }}">
+          <button id="geometryUpload" type="button" class="btn btn-sm btn-outline-primary mt-2" data-spatial-write>{{ ui_t('geometry.upload_source') }}</button>
           <div id="geometryFileScope" class="form-text"></div>
-          <div class="input-group input-group-sm mt-2"><input id="geometryExistingFile" type="number" min="1" class="form-control" aria-label="Existing attachment ID" placeholder="Existing attachment ID"><button id="geometryLinkFile" type="button" class="btn btn-outline-secondary" data-spatial-write>Link source</button></div>
+          <div class="input-group input-group-sm mt-2"><input id="geometryExistingFile" type="number" min="1" class="form-control" aria-label="{{ ui_t('geometry.existing_id') }}" placeholder="{{ ui_t('geometry.existing_id') }}"><button id="geometryLinkFile" type="button" class="btn btn-outline-secondary" data-spatial-write>{{ ui_t('geometry.link_source') }}</button></div>
           <div id="geometryWorldPanel" class="border-top mt-3 pt-2 d-none">
-            <div class="form-check"><input id="geometryHasWorld" class="form-check-input" type="checkbox" disabled><label for="geometryHasWorld" class="form-check-label">Has world file</label></div>
+            <div class="form-check"><input id="geometryHasWorld" class="form-check-input" type="checkbox" disabled><label for="geometryHasWorld" class="form-check-label">{{ ui_t('geometry.has_world') }}</label></div>
             <div id="geometryWorldFile" class="small my-2"></div>
-            <input id="geometryWorldUpload" type="file" class="form-control" accept=".jgw,.jpgw,.tfw,.tifw,.pgw,.pngw,.wld" aria-label="World file">
-            <button id="geometryUploadWorld" class="btn btn-sm btn-outline-primary mt-2" type="button" data-spatial-write>Upload / replace world file</button>
-            <div class="form-text">The world file accompanies the raster. It does not create an archaeological geometry.</div>
+            <input id="geometryWorldUpload" type="file" class="form-control" accept=".jgw,.jpgw,.tfw,.tifw,.pgw,.pngw,.wld" aria-label="{{ ui_t('geometry.world_file') }}">
+            <button id="geometryUploadWorld" class="btn btn-sm btn-outline-primary mt-2" type="button" data-spatial-write>{{ ui_t('geometry.upload_world') }}</button>
+            <div class="form-text">{{ ui_t('geometry.world_help') }}</div>
           </div>
         </div>
       </div>
     </div>
     <div class="modal-footer">
-      <button id="geometryRemove" type="button" class="btn btn-outline-danger me-auto" data-spatial-write>Remove representation</button>
-      <button id="geometryRebuild" type="button" class="btn btn-outline-warning" data-spatial-write title="Recalculate using the saved points and their current coordinates. Unsaved form changes are not used.">Recalculate</button>
-      <button id="geometrySave" type="button" class="btn btn-primary" data-spatial-write>Save &amp; build geometry</button>
+      <button id="geometryRemove" type="button" class="btn btn-outline-danger me-auto" data-spatial-write>{{ ui_t('geometry.remove_rep') }}</button>
+      <button id="geometryRebuild" type="button" class="btn btn-outline-warning" data-spatial-write title="{{ ui_t('geometry.recalculate_help') }}">{{ ui_t('geometry.recalculate') }}</button>
+      <button id="geometrySave" type="button" class="btn btn-primary" data-spatial-write>{{ ui_t('geometry.save_build') }}</button>
     </div>
   </div></div>
 </div>

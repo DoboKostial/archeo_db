@@ -12,6 +12,7 @@ from flask import Blueprint, abort, g, jsonify, render_template, request, send_f
 from app import queries as q
 from app.database import get_terrain_connection
 from app.logger import logger
+from app.i18n.web import ui_t
 from app.utils.decorators import require_selected_db
 from app.utils import storage
 from app.utils.spatial import SOURCE_EXTENSIONS, WORLD_EXTENSIONS, shapefile_zip, validate_world_file
@@ -28,12 +29,12 @@ ROLES = {'location','outline','top','bottom','extent','section_trace','other'}
 @require_selected_db
 def prepare_spatial_request():
     if request.method != 'GET' and getattr(g,'user_role','') not in {'archeolog','documentator'}:
-        return jsonify(error='Geometry editing requires archeolog or documentator access.'),403
+        return jsonify(error=ui_t("geometry.access_denied")),403
     g.spatial_conn = get_terrain_connection(session['selected_db'])
     with g.spatial_conn.cursor(cursor_factory=RealDictCursor) as cur:
         cur.execute(q.spatial_ready_sql())
         if not cur.fetchone()['ready']:
-            return jsonify(error='Apply the spatial representations migration to this terrain database first.'),503
+            return jsonify(error=ui_t("geometry.migration_required")),503
 
 
 @spatial_bp.teardown_request
@@ -51,7 +52,7 @@ def invalid_spatial_request(error):
 @spatial_bp.errorhandler(psycopg2.Error)
 def failed_spatial_request(error):
     logger.error('Spatial operation failed in %s: %s',session.get('selected_db'),error)
-    return jsonify(error=error.diag.message_primary or 'Database operation failed.'),409
+    return jsonify(error=error.diag.message_primary or ui_t("geometry.database_failed")),409
 
 
 def cursor():
@@ -89,7 +90,7 @@ def json_payload():
     if payload is None:
         return {}
     if not isinstance(payload,dict):
-        raise ValueError('The request body must be a JSON object.')
+        raise ValueError(ui_t("geometry.json_required"))
     return payload
 
 
@@ -135,13 +136,13 @@ def define(kind,key):
                'MultiLineString':{'ordered_line'},'Polygon':{'ordered_polygon','convex_hull'},
                'MultiPolygon':{'ordered_polygon','convex_hull'}}
     if not isinstance(geom_type,str) or geom_type not in TYPES or not isinstance(method,str) or method not in allowed[geom_type]:
-        raise ValueError('Select a supported geometry type and construction method.')
+        raise ValueError(ui_t("geometry.unsupported_type"))
     role = payload.get('geometry_role')
     if not isinstance(role,str) or role not in ROLES or not isinstance(payload.get('is_proxy'),bool):
-        raise ValueError('Select a geometry meaning and specify whether it is approximate.')
+        raise ValueError(ui_t("geometry.invalid_meaning"))
     sources = payload.get('points',[])
     if not isinstance(sources,list) or not 1 <= len(sources) <= 10000:
-        raise ValueError('Select between 1 and 10000 source points.')
+        raise ValueError(ui_t("geometry.points_count"))
     geometry_id = payload.get('id_geometry')
     with cursor() as cur:
         lock_entity(cur,kind,key)
@@ -158,7 +159,7 @@ def define(kind,key):
             try:
                 part,ring,point_id = int(point.get('part_no',1)),int(point.get('ring_no',0)),int(point['ref_geopt'])
             except (TypeError,ValueError,KeyError,AttributeError):
-                raise ValueError('Invalid point selection.') from None
+                raise ValueError(ui_t("geometry.invalid_points")) from None
             orders[(part,ring)] = orders.get((part,ring),0)+1
             cur.execute(q.spatial_insert_point_sql(),(geometry_id,part,ring,orders[(part,ring)],point_id))
         cur.execute(q.spatial_build_sql(),(geometry_id,payload.get('replace_manual') is True))
@@ -191,7 +192,7 @@ def rebuild_all(kind):
     payload = json_payload()
     ids = payload.get('ids') if request.method=='POST' else selected_ids()
     if ids is not None and (not isinstance(ids,list) or any(not isinstance(i,str) for i in ids)):
-        raise ValueError('Invalid entity selection.')
+        raise ValueError(ui_t("geometry.invalid_entity"))
     with cursor() as cur:
         cur.execute(q.spatial_bulk_sql(kind),(ids,ids))
         rows = cur.fetchall()
@@ -199,7 +200,7 @@ def rebuild_all(kind):
             return jsonify(total=len(rows),buildable=sum(bool(r['build_method']) for r in rows),
                            manual=sum(r['has_geometry'] and r['source_method']!='survey_points' for r in rows))
         if payload.get('confirmed') is not True:
-            raise ValueError('Confirm rebuilding the selected geometries.')
+            raise ValueError(ui_t("geometry.confirm_rebuild"))
         built,skipped,errors = 0,0,[]
         for row in rows:
             if not row['build_method']:
@@ -256,7 +257,7 @@ def export():
             row = cur.fetchone()
             projections[srid] = row['srtext'] if row else None
     if not rows:
-        raise ValueError('No geometry to export in this selection.')
+        raise ValueError(ui_t("geometry.no_export"))
     return send_file(shapefile_zip(rows,projections),mimetype='application/zip',as_attachment=True,
                      download_name=f"{session['selected_db']}_{kind or 'map'}.zip")
 
@@ -277,7 +278,7 @@ def attach_file(kind,key):
         if geometry_id:
             lock_geometry(cur,kind,key,geometry_id)
         elif kind not in ('su','photogram'):
-            raise ValueError('Select a representation before attaching a source file.')
+            raise ValueError(ui_t("geometry.select_rep"))
         if request.method=='DELETE':
             if is_world:
                 cur.execute(q.spatial_world_update_sql(),(None,key))
@@ -291,15 +292,15 @@ def attach_file(kind,key):
                 cur.execute(q.spatial_file_sql(),(file_id,))
                 row = cur.fetchone()
                 if not row or row['file_kind'] != ('world_file' if is_world else 'cad_gis_source'):
-                    raise ValueError('The selected attachment has the wrong file kind.')
+                    raise ValueError(ui_t("geometry.wrong_file_kind"))
             else:
                 upload = request.files.get('file')
                 if upload is None or not upload.filename:
-                    raise ValueError('Select a file to upload.')
+                    raise ValueError(ui_t("geometry.file_to_upload"))
                 original = os.path.basename(upload.filename.replace('\\','/'))
                 extension = Path(original).suffix.lower()
                 if extension not in (WORLD_EXTENSIONS if is_world else SOURCE_EXTENSIONS):
-                    raise ValueError('Unsupported attachment extension. Upload Shapefile components together in a ZIP.')
+                    raise ValueError(ui_t("geometry.unsupported_ext"))
                 if is_world:
                     validate_world_file(storage.read_upload_bytes(upload,64*1024))
                 temp,size = storage.save_to_uploads(Config.UPLOAD_FOLDER,upload)
@@ -344,7 +345,7 @@ def photogram_pair(key):
         cur.execute(q.spatial_files_sql('photogram'),(key,))
         world = cur.fetchone()
     if not world:
-        raise ValueError('This photogram has no world file.')
+        raise ValueError(ui_t("geometry.no_world"))
     storage.validate_pk(key)
     image,_ = storage.final_paths(Config.DATA_DIR,session['selected_db'],Config.MEDIA_DIRS['photograms'],key)
     world_path = attachment_path(world['storage_key'])

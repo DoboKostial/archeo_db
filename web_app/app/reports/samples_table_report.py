@@ -156,7 +156,7 @@ def generate_samples_table_pdf(ctx: ReportContext, payload: dict) -> bytes:
 
         data.append([
             Paragraph(_v(s.get("id_sample")), CELL),
-            Paragraph(_v(s.get("ref_sample_type")), CELL),
+            Paragraph(ctx.term("sample_type", s.get("ref_sample_type")), CELL),
             Paragraph(_v(s.get("ref_sj")), CELL),
             Paragraph(_v(s.get("ref_polygon")), CELL),
             Paragraph(_v(s.get("ref_geopt")), CELL),

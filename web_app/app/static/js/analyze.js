@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     host.innerHTML = `
       <div class="col-12">
         <div class="alert alert-danger mb-0">
-          Chart.js is not loaded (Chart is undefined).
+          ${window.ArcheoI18n.html('analyze.chart_js_is_not_loaded_chart_is_undefined')}
         </div>
       </div>`;
     return;
@@ -29,7 +29,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     host.innerHTML = `
       <div class="col-12">
         <div class="alert alert-danger mb-0">
-          Failed to load statistics: ${String(e)}
+          ${window.ArcheoI18n.html('analyze.failed_to_load_statistics_arg1', {arg1: String(e)})}
         </div>
       </div>`;
     return;
@@ -40,7 +40,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     host.innerHTML = `
       <div class="col-12">
         <div class="alert alert-warning mb-0">
-          No statistics available (no charts returned).
+          ${window.ArcheoI18n.html('analyze.no_statistics_available_no_charts_returned')}
         </div>
       </div>`;
     return;
@@ -63,7 +63,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   host.innerHTML = "";
 
   charts.forEach((c, idx) => {
-    const title = c && c.title ? c.title : ("Chart " + (idx + 1));
+    const title = c && c.title ? c.title : (window.ArcheoI18n.t('analyze.chart') + (idx + 1));
     const labels = Array.isArray(c?.labels) ? c.labels : [];
     const valuesRaw = Array.isArray(c?.values) ? c.values : [];
 
@@ -84,7 +84,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           <div class="card-body">
             <h6 class="mb-2">${title}</h6>
             <div class="alert alert-secondary mb-0">
-              No data.
+              ${window.ArcheoI18n.html('analyze.no_data')}
             </div>
           </div>
         </div>

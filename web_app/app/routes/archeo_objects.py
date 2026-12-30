@@ -44,6 +44,7 @@ from app.queries import (
     q_upsert_object_inhum_grave,
     q_delete_object_inhum_grave,
 )
+from app.i18n.web import ui_t
 
 archeo_objects_bp = Blueprint("archeo_objects", __name__)
 
@@ -144,29 +145,29 @@ def objects():
                 inhum_burial_box_type = (request.form.get("inhum_burial_box_type") or "").strip() or None
 
                 if not object_typ:
-                    flash("Object type is required.", "danger")
-                    raise ValueError("Missing object_typ.")
+                    flash(ui_t('object.object_type_is_required'), "danger")
+                    raise ValueError(ui_t('object.missing_object_typ'))
 
                 # unique ID
                 if q_object_exists(conn, id_object):
-                    flash(f"Object #{id_object} already exists.", "warning")
-                    raise ValueError("Duplicate object id.")
+                    flash(ui_t('object.object_arg1_already_exists', arg1=id_object), "warning")
+                    raise ValueError(ui_t('object.duplicate_object_id'))
 
                 # SUs: >=2 and exist
                 if len(sj_ids_raw) < 2:
-                    flash("Object must contain at least two stratigraphic units (SUs).", "warning")
-                    raise ValueError("Insufficient number of SUs.")
+                    flash(ui_t('object.object_must_contain_at_least_two_stratigraphic_units_sus'), "warning")
+                    raise ValueError(ui_t('object.insufficient_number_of_sus'))
 
                 sj_ids: list[int] = []
                 for sj_id_str in sj_ids_raw:
                     sj_id = int(sj_id_str)
                     if not q_sj_exists(conn, sj_id):
-                        flash(f"SU #{sj_id} does not exist.", "danger")
-                        raise ValueError(f"Nonexistent SU {sj_id}.")
+                        flash(ui_t('object.su_arg1_does_not_exist', arg1=sj_id), "danger")
+                        raise ValueError(ui_t('object.nonexistent_su_arg1', arg1=sj_id))
                     # On create, SU must not already belong to another object
                     if q_sj_belongs_to_other_object(conn, sj_id, id_object):
-                        flash(f"SU #{sj_id} already belongs to a different object.", "danger")
-                        raise ValueError("SU belongs to other object.")
+                        flash(ui_t('object.su_arg1_already_belongs_to_a_different_object', arg1=sj_id), "danger")
+                        raise ValueError(ui_t('object.su_belongs_to_other_object'))
                     sj_ids.append(sj_id)
 
                 # superior validation (optional)
@@ -174,11 +175,11 @@ def objects():
                 if superior_raw:
                     superior_object = int(superior_raw)
                     if not q_superior_exists(conn, superior_object):
-                        flash(f"Superior object #{superior_object} does not exist.", "danger")
-                        raise ValueError("Nonexistent superior object.")
+                        flash(ui_t('object.superior_object_arg1_does_not_exist', arg1=superior_object), "danger")
+                        raise ValueError(ui_t('object.nonexistent_superior_object'))
                     if _would_create_cycle(conn, id_object, superior_object):
-                        flash("Invalid superior object: would create a cycle.", "danger")
-                        raise ValueError("Cycle detected.")
+                        flash(ui_t('object.invalid_superior_object_would_create_a_cycle'), "danger")
+                        raise ValueError(ui_t('object.cycle_detected'))
 
                 # insert object
                 with conn.cursor() as cur:
@@ -200,8 +201,8 @@ def objects():
                         try:
                             json.loads(inhum_bone_map)
                         except Exception:
-                            flash("Inhumation bone map is not valid JSON.", "danger")
-                            raise ValueError("Invalid bone_map JSON.")
+                            flash(ui_t('object.inhumation_bone_map_is_not_valid_json'), "danger")
+                            raise ValueError(ui_t('object.invalid_bone_map_json'))
 
                     q_upsert_object_inhum_grave(
                         conn=conn,
@@ -216,7 +217,7 @@ def objects():
 
                 conn.commit()
                 logger.info(f"[{selected_db}] Object #{id_object} created (inhum={is_inhum_grave}).")
-                flash(f"Object #{id_object} has been created.", "success")
+                flash(ui_t('object.object_arg1_has_been_created', arg1=id_object), "success")
                 return redirect(url_for("archeo_objects.objects"))
 
             except Exception as e:
@@ -250,7 +251,7 @@ def define_object_type():
 
     if not new_type:
         logger.warning(f"[{selected_db}] Attempt to create empty object type.")
-        return jsonify({"error": "Object type name is missing."}), 400
+        return jsonify({"error": ui_t('object.object_type_name_is_missing')}), 400
 
     conn = get_terrain_connection(selected_db)
     try:
@@ -265,12 +266,12 @@ def define_object_type():
             )
         conn.commit()
         logger.info(f"[{selected_db}] Added object type '{new_type}'.")
-        return jsonify({"message": f"Type '{new_type}' has been saved."}), 200
+        return jsonify({"message": ui_t('object.type_arg1_has_been_saved', arg1=new_type)}), 200
 
     except Exception as e:
         conn.rollback()
         logger.exception(f"[{selected_db}] Error while saving object type '{new_type}': {e}")
-        return jsonify({"error": f"Error while saving: {str(e)}"}), 500
+        return jsonify({"error": ui_t('object.error_while_saving_arg1', arg1=str(e))}), 500
 
     finally:
         try:
@@ -287,7 +288,7 @@ def api_get_object(id_object: int):
     try:
         obj = q_get_object_with_sjs(conn, id_object)
         if not obj:
-            return jsonify({"error": "Object not found."}), 404
+            return jsonify({"error": ui_t('object.object_not_found')}), 404
 
         payload = {
             "id_object": obj[0],
@@ -335,41 +336,41 @@ def update_object():
         sj_ids_raw = data.get("sj_ids") or []
 
         if not object_typ:
-            return jsonify({"error": "Object type is required."}), 400
+            return jsonify({"error": ui_t('object.object_type_is_required')}), 400
 
         sj_ids = [int(x) for x in sj_ids_raw]
         if len(sj_ids) < 2:
-            return jsonify({"error": "Object must contain at least two SUs."}), 400
+            return jsonify({"error": ui_t('object.object_must_contain_at_least_two_sus')}), 400
 
         superior_object: Optional[int] = None
         if superior_raw:
             superior_object = int(superior_raw)
             if superior_object == id_object:
-                return jsonify({"error": "Superior object cannot be the same as the object itself."}), 400
+                return jsonify({"error": ui_t('object.superior_object_cannot_be_the_same_as_the_object_itself')}), 400
 
         inhum = data.get("inhum_grave") or {}
         inhum_present = _parse_bool(inhum.get("present", False))
 
     except Exception as e:
-        return jsonify({"error": f"Invalid input: {e}"}), 400
+        return jsonify({"error": ui_t('object.invalid_input_arg1', arg1=e)}), 400
 
     conn = get_terrain_connection(selected_db)
     try:
         if not q_object_exists(conn, id_object):
-            return jsonify({"error": f"Object #{id_object} does not exist."}), 404
+            return jsonify({"error": ui_t('object.object_arg1_does_not_exist', arg1=id_object)}), 404
 
         if superior_object is not None:
             if not q_superior_exists(conn, superior_object):
-                return jsonify({"error": f"Superior object #{superior_object} does not exist."}), 400
+                return jsonify({"error": ui_t('object.superior_object_arg1_does_not_exist', arg1=superior_object)}), 400
             if _would_create_cycle(conn, id_object, superior_object):
-                return jsonify({"error": "Invalid superior object: would create a cycle."}), 400
+                return jsonify({"error": ui_t('object.invalid_superior_object_would_create_a_cycle')}), 400
 
         # validate SUs and one-object rule
         for sj_id in sj_ids:
             if not q_sj_exists(conn, sj_id):
-                return jsonify({"error": f"SU #{sj_id} does not exist."}), 400
+                return jsonify({"error": ui_t('object.su_arg1_does_not_exist', arg1=sj_id)}), 400
             if q_sj_belongs_to_other_object(conn, sj_id, id_object):
-                return jsonify({"error": f"SU #{sj_id} already belongs to a different object."}), 409
+                return jsonify({"error": ui_t('object.su_arg1_already_belongs_to_a_different_object', arg1=sj_id)}), 409
 
         # update base object
         q_update_object(conn, id_object, object_typ, superior_object, notes)
@@ -398,7 +399,7 @@ def update_object():
                 try:
                     json.loads(bone_map_json)
                 except Exception:
-                    return jsonify({"error": "Bone map is not valid JSON."}), 400
+                    return jsonify({"error": ui_t('object.bone_map_is_not_valid_json')}), 400
 
             q_upsert_object_inhum_grave(
                 conn=conn,
@@ -417,7 +418,7 @@ def update_object():
 
         conn.commit()
         logger.info(f"[{selected_db}] Object #{id_object} updated (inhum={inhum_present}).")
-        return jsonify({"message": f"Object #{id_object} updated."}), 200
+        return jsonify({"message": ui_t('object.object_arg1_updated', arg1=id_object)}), 200
 
     except Exception as e:
         conn.rollback()
@@ -440,15 +441,15 @@ def delete_object():
     try:
         id_object = int(data.get("id_object"))
     except Exception:
-        return jsonify({"error": "Invalid object id."}), 400
+        return jsonify({"error": ui_t('object.invalid_object_id')}), 400
 
     conn = get_terrain_connection(selected_db)
     try:
         if not q_object_exists(conn, id_object):
-            return jsonify({"error": f"Object #{id_object} does not exist."}), 404
+            return jsonify({"error": ui_t('object.object_arg1_does_not_exist', arg1=id_object)}), 404
 
         if q_has_children(conn, id_object):
-            return jsonify({"error": "Cannot delete: object has child objects."}), 409
+            return jsonify({"error": ui_t('object.cannot_delete_object_has_child_objects')}), 409
 
         # unassign all SUs first
         q_unassign_sjs_not_in_list(conn, id_object, keep_sj_ids=[])
@@ -461,7 +462,7 @@ def delete_object():
 
         conn.commit()
         logger.info(f"[{selected_db}] Object #{id_object} deleted.")
-        return jsonify({"message": f"Object #{id_object} deleted."}), 200
+        return jsonify({"message": ui_t('object.object_arg1_deleted', arg1=id_object)}), 200
 
     except Exception as e:
         conn.rollback()
@@ -485,7 +486,7 @@ def list_objects():
         return render_template("list_objects.html", objects=objects_rows)
     except Exception as e:
         logger.exception(f"[{selected_db}] Error loading objects: {e}")
-        flash(f"Error while loading objects: {e}", "danger")
+        flash(ui_t('object.error_while_loading_objects_arg1', arg1=e), "danger")
         return render_template("list_objects.html", objects=[])
     finally:
         try:
@@ -513,7 +514,7 @@ def generate_objects_pdf():
 
     except Exception as e:
         logger.exception(f"[{selected_db}] Error while generating PDF: {e}")
-        flash(f"Error while generating PDF: {e}", "danger")
+        flash(ui_t('object.error_while_generating_pdf_arg1', arg1=e), "danger")
         return redirect(url_for("archeo_objects.objects"))
 
     finally:

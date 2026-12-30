@@ -1,11 +1,11 @@
 {# templates/sketches.html #}
 {% extends "base.html" %}
 {% from "_media_entity_links.html" import entity_group %}
-{% block title %}Sketches{% endblock %}
+{% block title %}{{ ui_t('media.sketches') }}{% endblock %}
 
 {% block content %}
 <div class="alert alert-info" role="alert">
-  You are working with database <strong>{{ selected_db }}</strong>.
+  {{ ui_t('common.you_are_working_with_database') }} <strong>{{ selected_db }}</strong>.
 </div>
 
 <div class="container mt-3">
@@ -14,12 +14,12 @@
 <div class="p-3 rounded-3 border bg-body-tertiary mb-3">
   <div class="d-flex align-items-center justify-content-between mb-3">
     <h4 class="mb-0 d-flex align-items-center gap-2">
-      Upload sketches
+      {{ ui_t('media.upload_sketches') }}
       <button type="button"
               class="btn btn-sm btn-outline-secondary"
               data-bs-toggle="modal"
               data-bs-target="#helpSketchesUpload"
-              title="Help">?</button>
+              title="{{ ui_t('common.help') }}">?</button>
     </h4>
   </div>
 
@@ -32,11 +32,11 @@
       <!-- LEFT: metadata -->
       <div class="col-lg-6">
         <div class="border rounded-3 p-3 bg-light h-100">
-          <div class="fw-semibold mb-2">Sketch metadata</div>
+          <div class="fw-semibold mb-2">{{ ui_t('media.sketch_metadata') }}</div>
 
           <div class="row g-2">
             <div class="col-12">
-              <label class="form-label">Files (multiple)</label>
+              <label class="form-label">{{ ui_t('media.files_multiple') }}</label>
               <input type="file"
                      class="form-control"
                      name="files"
@@ -44,38 +44,38 @@
                      accept=".jpeg,.jpg,.png,.tiff,.pdf"
                      required>
               <div class="form-text">
-                Select one or more files. Metadata and links apply to all uploaded files in this batch.
+                {{ ui_t('media.select_one_or_more_files_metadata_and_links_apply_to') }}
               </div>
             </div>
 
             <div class="col-md-6">
-              <label class="form-label">Sketch type</label>
+              <label class="form-label">{{ ui_t('media.sketch_type') }}</label>
               <select class="form-select" name="sketch_typ" required>
-                <option value="" selected disabled>-- select --</option>
+                <option value="" selected disabled>{{ ui_t('common.select') }}</option>
                 {% for t in sketch_typ_choices %}
-                  <option value="{{ t }}">{{ t }}</option>
+                  <option value="{{ t }}">{{ term('sketch_typ', t) }}</option>
                 {% endfor %}
               </select>
             </div>
 
             <div class="col-md-6">
-              <label class="form-label">Author</label>
+              <label class="form-label">{{ ui_t('common.author') }}</label>
               <div class="search-select"
                    data-mode="single"
                    data-endpoint="{{ url_for('sketches.api_search_authors') }}"
                    data-hidden-name="author"
                    data-initial-value="{{ user_email }}"
-                   data-placeholder="Type to search author email..."></div>
+                   data-placeholder="{{ ui_t('media.type_to_search_author_email') }}"></div>
             </div>
 
             <div class="col-md-6">
-              <label class="form-label">Date</label>
+              <label class="form-label">{{ ui_t('common.date') }}</label>
               <input type="date" class="form-control" name="datum">
             </div>
 
             <div class="col-12">
-              <label class="form-label">Notes</label>
-              <input type="text" class="form-control" name="notes" placeholder="optional">
+              <label class="form-label">{{ ui_t('common.notes') }}</label>
+              <input type="text" class="form-control" name="notes" placeholder="{{ ui_t('common.optional') }}">
             </div>
           </div>
         </div>
@@ -85,63 +85,63 @@
       <div class="col-lg-6">
         <div class="border rounded-3 p-3 bg-white h-100">
           <div class="fw-semibold mb-2">
-            Links <span class="text-muted fw-normal">(optional, multi)</span>
+            {{ ui_t('common.links') }} <span class="text-muted fw-normal">{{ ui_t('media.optional_multi') }}</span>
           </div>
 
           <div class="row g-2">
             <div class="col-md-6">
-              <label class="form-label">SUs</label>
+              <label class="form-label">{{ ui_t('common.sus') }}</label>
               <div class="search-select"
                    data-mode="multi"
                    data-endpoint="{{ url_for('sketches.api_search_sj') }}"
                    data-hidden-name="ref_sj"
-                   data-placeholder="Type to search SU..."></div>
+                   data-placeholder="{{ ui_t('media.type_to_search_su') }}"></div>
             </div>
 
             <div class="col-md-6">
-              <label class="form-label">Polygons</label>
+              <label class="form-label">{{ ui_t('common.polygons') }}</label>
               <div class="search-select"
                    data-mode="multi"
                    data-endpoint="{{ url_for('sketches.api_search_polygons') }}"
                    data-hidden-name="ref_polygon"
-                   data-placeholder="Type to search polygon..."></div>
+                   data-placeholder="{{ ui_t('media.type_to_search_polygon') }}"></div>
             </div>
 
             <div class="col-12">
-              <label class="form-label">Sections</label>
+              <label class="form-label">{{ ui_t('common.sections') }}</label>
               <div class="search-select"
                    data-mode="multi"
                    data-endpoint="{{ url_for('sketches.api_search_sections') }}"
                    data-hidden-name="ref_section"
-                   data-placeholder="Type to search section..."></div>
+                   data-placeholder="{{ ui_t('media.type_to_search_section') }}"></div>
             </div>
 
             <div class="col-md-6">
-              <label class="form-label">Finds</label>
+              <label class="form-label">{{ ui_t('field.photo.links_find') }}</label>
               <div class="search-select"
                    data-mode="multi"
                    data-endpoint="{{ url_for('sketches.api_search_finds') }}"
                    data-hidden-name="ref_find"
-                   data-placeholder="Type to search find..."></div>
+                   data-placeholder="{{ ui_t('media.type_to_search_find') }}"></div>
             </div>
 
             <div class="col-md-6">
-              <label class="form-label">Samples</label>
+              <label class="form-label">{{ ui_t('field.photo.links_sample') }}</label>
               <div class="search-select"
                    data-mode="multi"
                    data-endpoint="{{ url_for('sketches.api_search_samples') }}"
                    data-hidden-name="ref_sample"
-                   data-placeholder="Type to search sample..."></div>
+                   data-placeholder="{{ ui_t('media.type_to_search_sample') }}"></div>
             </div>
           </div>
 
-          <div class="form-text mt-2">If a field is empty, no link is stored.</div>
+          <div class="form-text mt-2">{{ ui_t('media.if_a_field_is_empty_no_link_is_stored') }}</div>
         </div>
       </div>
     </div>
 
     <div class="mt-3 d-flex gap-2">
-      <button type="submit" class="btn btn-primary">Upload</button>
+      <button type="submit" class="btn btn-primary">{{ ui_t('common.upload') }}</button>
     </div>
   </form>
 </div>
@@ -150,30 +150,30 @@
   <!-- SECTION 2: GALLERY + BULK -->
   <div class="p-3 rounded-3 border gallery-panel mb-3">
     <div class="d-flex align-items-center justify-content-between mb-2">
-      <h4 class="mb-0">Existing sketches</h4>
-      <small class="text-muted">Page {{ page }}</small>
+      <h4 class="mb-0">{{ ui_t('common.existing_sketches') }}</h4>
+      <small class="text-muted">{{ ui_t('media.page_arg1', arg1=page) }}</small>
     </div>
 
     <form method="post" action="{{ url_for('sketches.bulk_sketches') }}" id="bulkForm" class="mb-3">
       <div class="d-flex flex-wrap gap-2 align-items-center">
-        <button type="button" class="btn btn-sm btn-outline-secondary" id="btnSelectAll">Select all</button>
-        <button type="button" class="btn btn-sm btn-outline-secondary" id="btnClearSelection">Clear</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="btnSelectAll">{{ ui_t('media.select_all') }}</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="btnClearSelection">{{ ui_t('common.clear') }}</button>
 
         <select class="form-select form-select-sm" name="action" style="width: 200px;" required>
-          <option value="" selected disabled>-- bulk action --</option>
-          <option value="add_links">Add links</option>
-          <option value="remove_links">Remove links</option>
-          <option value="download">Download selected</option>
-          <option value="delete">Delete selected</option>
+          <option value="" selected disabled>{{ ui_t('media.bulk_action') }}</option>
+          <option value="add_links">{{ ui_t('media.add_links') }}</option>
+          <option value="remove_links">{{ ui_t('media.remove_links') }}</option>
+          <option value="download">{{ ui_t('media.download_selected') }}</option>
+          <option value="delete">{{ ui_t('media.delete_selected') }}</option>
         </select>
 
-        <div class="search-select" data-mode="multi" data-endpoint="{{ url_for('sketches.api_search_sj') }}" data-hidden-name="ref_sj" data-placeholder="Bulk: SU"></div>
-        <div class="search-select" data-mode="multi" data-endpoint="{{ url_for('sketches.api_search_polygons') }}" data-hidden-name="ref_polygon" data-placeholder="Bulk: Polygon"></div>
-        <div class="search-select" data-mode="multi" data-endpoint="{{ url_for('sketches.api_search_sections') }}" data-hidden-name="ref_section" data-placeholder="Bulk: Section"></div>
-        <div class="search-select" data-mode="multi" data-endpoint="{{ url_for('sketches.api_search_finds') }}" data-hidden-name="ref_find" data-placeholder="Bulk: Find"></div>
-        <div class="search-select" data-mode="multi" data-endpoint="{{ url_for('sketches.api_search_samples') }}" data-hidden-name="ref_sample" data-placeholder="Bulk: Sample"></div>
+        <div class="search-select" data-mode="multi" data-endpoint="{{ url_for('sketches.api_search_sj') }}" data-hidden-name="ref_sj" data-placeholder="{{ ui_t('media.bulk_su') }}"></div>
+        <div class="search-select" data-mode="multi" data-endpoint="{{ url_for('sketches.api_search_polygons') }}" data-hidden-name="ref_polygon" data-placeholder="{{ ui_t('media.bulk_polygon') }}"></div>
+        <div class="search-select" data-mode="multi" data-endpoint="{{ url_for('sketches.api_search_sections') }}" data-hidden-name="ref_section" data-placeholder="{{ ui_t('media.bulk_section') }}"></div>
+        <div class="search-select" data-mode="multi" data-endpoint="{{ url_for('sketches.api_search_finds') }}" data-hidden-name="ref_find" data-placeholder="{{ ui_t('media.bulk_find') }}"></div>
+        <div class="search-select" data-mode="multi" data-endpoint="{{ url_for('sketches.api_search_samples') }}" data-hidden-name="ref_sample" data-placeholder="{{ ui_t('media.bulk_sample') }}"></div>
 
-        <button type="submit" class="btn btn-sm btn-primary">Apply</button>
+        <button type="submit" class="btn btn-sm btn-primary">{{ ui_t('common.apply') }}</button>
       </div>
       <div id="bulkSelectedContainer"></div>
     </form>
@@ -186,7 +186,7 @@
             <div class="form-check m-0">
               <input class="form-check-input sketch-check" type="checkbox" value="{{ g.id_sketch }}">
             </div>
-            <span class="small text-muted">{{ g.sketch_typ }}</span>
+            <span class="small text-muted">{{ term('sketch_typ', g.sketch_typ) }}</span>
           </div>
 
           <a href="{{ url_for('sketches.serve_sketch_file', id_sketch=g.id_sketch) }}" target="_blank">
@@ -198,19 +198,14 @@
 
           <div class="card-body">
             <div class="small text-muted mb-1">{{ g.id_sketch }}</div>
-            <div class="small mb-1"><span class="text-muted">Author:</span> {{ g.author }}</div>
+            <div class="small mb-1"><span class="text-muted">{{ ui_t('field.sj.author') }}</span> {{ g.author }}</div>
             {% if g.datum %}
-              <div class="small mb-2"><span class="text-muted">Date:</span> {{ g.datum }}</div>
+              <div class="small mb-2"><span class="text-muted">{{ ui_t('media.date') }}</span> {{ g.datum }}</div>
             {% endif %}
 
             <div class="d-flex flex-wrap gap-1 mb-2">
               <span class="badge text-bg-light media-links-badge">
-                Links:
-                {{ entity_group("SUs", "su", g.links.sj_ids) }},
-                {{ entity_group("P", "polygon", g.links.polygon_names) }},
-                {{ entity_group("S", "section", g.links.section_ids) }},
-                {{ entity_group("F", "find", g.links.find_ids) }},
-                {{ entity_group("Sa", "sample", g.links.sample_ids) }}
+                {{ ui_t('common.links') }}: {{ entity_group(ui_t('common.sus'), "su", g.links.sj_ids) }}, {{ entity_group(ui_t('media.p'), "polygon", g.links.polygon_names) }}, {{ entity_group(ui_t('media.s'), "section", g.links.section_ids) }}, {{ entity_group(ui_t('media.f'), "find", g.links.find_ids) }}, {{ entity_group(ui_t('media.sa'), "sample", g.links.sample_ids) }}
               </span>
             </div>
 
@@ -220,8 +215,8 @@
           </div>
 
           <div class="card-footer d-flex gap-2">
-            <button type="button" class="btn btn-sm btn-outline-primary btnEdit" data-id="{{ g.id_sketch }}">Edit</button>
-            <button type="button" class="btn btn-sm btn-outline-danger btnDelete" data-id="{{ g.id_sketch }}">Delete</button>
+            <button type="button" class="btn btn-sm btn-outline-primary btnEdit" data-id="{{ g.id_sketch }}">{{ ui_t('common.edit') }}</button>
+            <button type="button" class="btn btn-sm btn-outline-danger btnDelete" data-id="{{ g.id_sketch }}">{{ ui_t('common.delete') }}</button>
           </div>
         </div>
       </div>
@@ -229,13 +224,13 @@
     </div>
 
     <div class="d-flex justify-content-between align-items-center mt-3">
-      <div class="text-muted small">Page {{ page }} · {{ per_page }} per page</div>
+      <div class="text-muted small">{{ ui_t('media.page_arg1_arg2_per_page', arg1=page, arg2=per_page) }}</div>
       <div class="d-flex gap-2">
         {% if prev_url %}
-          <a class="btn btn-sm btn-outline-secondary" href="{{ prev_url }}">Prev</a>
+          <a class="btn btn-sm btn-outline-secondary" href="{{ prev_url }}">{{ ui_t('media.prev') }}</a>
         {% endif %}
         {% if next_url %}
-          <a class="btn btn-sm btn-outline-secondary" href="{{ next_url }}">Next</a>
+          <a class="btn btn-sm btn-outline-secondary" href="{{ next_url }}">{{ ui_t('common.next') }}</a>
         {% endif %}
       </div>
     </div>
@@ -243,22 +238,22 @@
 
   <!-- SECTION 3: STATS + FILTER -->
   <div class="p-3 rounded-3 border bg-light mb-3">
-    <h4 class="mb-3">Stats & filter</h4>
+    <h4 class="mb-3">{{ ui_t('media.stats_filter') }}</h4>
 
     <div class="row g-3">
       <div class="col-lg-4">
         <div class="p-3 border rounded-3 bg-white h-100 shadow-sm">
-          <div class="text-muted small">Total sketches</div>
+          <div class="text-muted small">{{ ui_t('media.total_sketches') }}</div>
           <div class="fs-4">{{ stats.total_cnt }}</div>
-          <div class="text-muted small">Total size: {{ stats.total_bytes_h }}</div>
-          <div class="text-muted small">Orphans (no links): {{ stats.orphan_cnt }}</div>
+          <div class="text-muted small">{{ ui_t('media.total_size_arg1', arg1=stats.total_bytes_h) }}</div>
+          <div class="text-muted small">{{ ui_t('media.orphans_no_links_arg1', arg1=stats.orphan_cnt) }}</div>
 
           <hr class="my-3">
 
-          <div class="text-muted small mb-2">By sketch type</div>
+          <div class="text-muted small mb-2">{{ ui_t('media.by_sketch_type') }}</div>
           <div class="d-flex flex-wrap gap-2">
             {% for t, c in stats.by_type %}
-              <span class="badge text-bg-secondary">{{ t }}: {{ c }}</span>
+              <span class="badge text-bg-secondary">{{ term('sketch_typ', t) }}: {{ c }}</span>
             {% endfor %}
           </div>
         </div>
@@ -266,30 +261,30 @@
 
       <div class="col-lg-8">
         <div class="p-3 border rounded-3 bg-white shadow-sm">
-          <div class="fw-semibold mb-2">Filter</div>
+          <div class="fw-semibold mb-2">{{ ui_t('media.filter') }}</div>
 
           <form method="get" action="{{ url_for('sketches.sketches') }}">
             <div class="row g-3">
               <div class="col-md-6">
                 <div class="p-3 border rounded-3 bg-light h-100">
-                  <div class="fw-semibold mb-2">Basic</div>
+                  <div class="fw-semibold mb-2">{{ ui_t('media.basic') }}</div>
 
                   <div class="mb-2">
-                    <label class="form-label">Sketch type</label>
+                    <label class="form-label">{{ ui_t('media.sketch_type') }}</label>
                     <select name="sketch_typ" class="form-select" multiple>
                       {% for t in sketch_typ_choices %}
-                        <option value="{{ t }}" {% if t in filters.sketch_typ %}selected{% endif %}>{{ t }}</option>
+                        <option value="{{ t }}" {% if t in filters.sketch_typ %}selected{% endif %}>{{ term('sketch_typ', t) }}</option>
                       {% endfor %}
                     </select>
                   </div>
 
                   <div class="mb-2">
-                    <label class="form-label">Author</label>
+                    <label class="form-label">{{ ui_t('common.author') }}</label>
                     <div class="search-select"
                          data-mode="single"
                          data-endpoint="{{ url_for('sketches.api_search_authors') }}"
                          data-hidden-name="author"
-                         data-placeholder="Filter: author email"></div>
+                         data-placeholder="{{ ui_t('media.filter_author_email') }}"></div>
 
                     {% if filters.author %}
                       <input type="hidden" class="prefill" data-target="author" value="{{ filters.author }}">
@@ -299,11 +294,11 @@
 
                   <div class="row g-2">
                     <div class="col-md-6">
-                      <label class="form-label">Date from</label>
+                      <label class="form-label">{{ ui_t('media.date_from') }}</label>
                       <input type="date" class="form-control" name="date_from" value="{{ filters.date_from or '' }}">
                     </div>
                     <div class="col-md-6">
-                      <label class="form-label">Date to</label>
+                      <label class="form-label">{{ ui_t('media.date_to') }}</label>
                       <input type="date" class="form-control" name="date_to" value="{{ filters.date_to or '' }}">
                     </div>
                   </div>
@@ -311,71 +306,71 @@
                   <div class="form-check mt-2">
                     <input class="form-check-input" type="checkbox" name="orphan_only" value="1" id="chkOrphan"
                            {% if filters.orphan_only %}checked{% endif %}>
-                    <label class="form-check-label" for="chkOrphan">Orphans only</label>
+                    <label class="form-check-label" for="chkOrphan">{{ ui_t('media.orphans_only') }}</label>
                   </div>
                 </div>
               </div>
 
               <div class="col-md-6">
                 <div class="p-3 border rounded-3 bg-light h-100">
-                  <div class="fw-semibold mb-2">Entities</div>
+                  <div class="fw-semibold mb-2">{{ ui_t('media.entities') }}</div>
 
                   <div class="row g-2">
                     <div class="col-md-6">
-                      <label class="form-label">SUs</label>
+                      <label class="form-label">{{ ui_t('common.sus') }}</label>
                       <div class="search-select"
                         data-mode="multi"
                         data-endpoint="{{ url_for('sketches.api_search_sj') }}"
                         data-hidden-name="ref_sj"
-                        data-placeholder="Type to search SJ..."></div>
+                        data-placeholder="{{ ui_t('media.type_to_search_sj') }}"></div>
                       {% for v in (filters.ref_sj or []) %}
                         <input type="hidden" class="prefill" data-target="ref_sj" value="{{ v }}">
                       {% endfor %}
                     </div>
 
                     <div class="col-md-6">
-                      <label class="form-label">Polygons</label>
+                      <label class="form-label">{{ ui_t('common.polygons') }}</label>
                       <div class="search-select"
                         data-mode="multi"
                         data-endpoint="{{ url_for('sketches.api_search_polygons') }}"
                         data-hidden-name="ref_polygon"
-                        data-placeholder="Type to search polygon..."></div>
+                        data-placeholder="{{ ui_t('media.type_to_search_polygon') }}"></div>
                       {% for v in (filters.ref_polygon or []) %}
                         <input type="hidden" class="prefill" data-target="ref_polygon" value="{{ v }}">
                       {% endfor %}
                     </div>
 
                     <div class="col-md-6">
-                      <label class="form-label">Sections</label>
+                      <label class="form-label">{{ ui_t('common.sections') }}</label>
                       <div class="search-select"
                         data-mode="multi"
                         data-endpoint="{{ url_for('sketches.api_search_sections') }}"
                         data-hidden-name="ref_section"
-                        data-placeholder="Type to search section..."></div>
+                        data-placeholder="{{ ui_t('media.type_to_search_section') }}"></div>
                       {% for v in (filters.ref_section or []) %}
                         <input type="hidden" class="prefill" data-target="ref_section" value="{{ v }}">
                       {% endfor %}
                     </div>
 
                     <div class="col-md-6">
-                      <label class="form-label">Finds</label>
+                      <label class="form-label">{{ ui_t('field.photo.links_find') }}</label>
                       <div class="search-select"
                         data-mode="multi"
                         data-endpoint="{{ url_for('sketches.api_search_finds') }}"
                         data-hidden-name="ref_find"
-                        data-placeholder="Type to search find..."></div>
+                        data-placeholder="{{ ui_t('media.type_to_search_find') }}"></div>
                       {% for v in (filters.ref_find or []) %}
                         <input type="hidden" class="prefill" data-target="ref_find" value="{{ v }}">
                       {% endfor %}
                     </div>
 
                     <div class="col-12">
-                      <label class="form-label">Samples</label>
+                      <label class="form-label">{{ ui_t('field.photo.links_sample') }}</label>
                       <div class="search-select"
                         data-mode="multi"
                         data-endpoint="{{ url_for('sketches.api_search_samples') }}"
                         data-hidden-name="ref_sample"
-                        data-placeholder="Type to search sample..."></div>
+                        data-placeholder="{{ ui_t('media.type_to_search_sample') }}"></div>
                       {% for v in (filters.ref_sample or []) %}
                         <input type="hidden" class="prefill" data-target="ref_sample" value="{{ v }}">
                       {% endfor %}
@@ -387,8 +382,8 @@
 
 
               <div class="col-12 d-flex gap-2">
-                <button type="submit" class="btn btn-primary">Apply filter</button>
-                <a class="btn btn-outline-secondary" href="{{ url_for('sketches.sketches') }}">Reset</a>
+                <button type="submit" class="btn btn-primary">{{ ui_t('media.apply_filter') }}</button>
+                <a class="btn btn-outline-secondary" href="{{ url_for('sketches.sketches') }}">{{ ui_t('media.reset') }}</a>
               </div>
             </div>
           </form>
@@ -405,7 +400,7 @@
   <div class="modal-dialog modal-lg">
     <form method="post" class="modal-content" id="editForm" enctype="multipart/form-data">
       <div class="modal-header">
-        <h5 class="modal-title">Edit sketch</h5>
+        <h5 class="modal-title">{{ ui_t('media.edit_sketch') }}</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
 
@@ -414,30 +409,30 @@
 
         <div class="row g-2">
           <div class="col-md-6">
-            <label class="form-label">Sketch type</label>
+            <label class="form-label">{{ ui_t('media.sketch_type') }}</label>
             <select class="form-select" name="sketch_typ" required>
               {% for t in sketch_typ_choices %}
-                <option value="{{ t }}">{{ t }}</option>
+                <option value="{{ t }}">{{ term('sketch_typ', t) }}</option>
               {% endfor %}
             </select>
           </div>
 
           <div class="col-md-6">
-            <label class="form-label">Author</label>
+            <label class="form-label">{{ ui_t('common.author') }}</label>
             <div class="search-select"
                  data-mode="single"
                  data-endpoint="{{ url_for('sketches.api_search_authors') }}"
                  data-hidden-name="author"
-                 data-placeholder="Type to search author..."></div>
+                 data-placeholder="{{ ui_t('media.type_to_search_author') }}"></div>
           </div>
 
           <div class="col-md-6">
-            <label class="form-label">Date</label>
+            <label class="form-label">{{ ui_t('common.date') }}</label>
             <input type="date" class="form-control" name="datum">
           </div>
 
           <div class="col-12">
-            <label class="form-label">Notes</label>
+            <label class="form-label">{{ ui_t('common.notes') }}</label>
             <input type="text" class="form-control" name="notes">
           </div>
         </div>
@@ -446,36 +441,36 @@
 
         <div class="row g-2">
           <div class="col-md-6">
-            <label class="form-label">SUs</label>
-            <div class="search-select" data-mode="multi" data-endpoint="{{ url_for('sketches.api_search_sj') }}" data-hidden-name="ref_sj" data-placeholder="Search SU..."></div>
+            <label class="form-label">{{ ui_t('common.sus') }}</label>
+            <div class="search-select" data-mode="multi" data-endpoint="{{ url_for('sketches.api_search_sj') }}" data-hidden-name="ref_sj" data-placeholder="{{ ui_t('media.search_su') }}"></div>
           </div>
           <div class="col-md-6">
-            <label class="form-label">Polygons</label>
-            <div class="search-select" data-mode="multi" data-endpoint="{{ url_for('sketches.api_search_polygons') }}" data-hidden-name="ref_polygon" data-placeholder="Search polygon..."></div>
+            <label class="form-label">{{ ui_t('common.polygons') }}</label>
+            <div class="search-select" data-mode="multi" data-endpoint="{{ url_for('sketches.api_search_polygons') }}" data-hidden-name="ref_polygon" data-placeholder="{{ ui_t('media.search_polygon') }}"></div>
           </div>
           <div class="col-12">
-            <label class="form-label">Sections</label>
-            <div class="search-select" data-mode="multi" data-endpoint="{{ url_for('sketches.api_search_sections') }}" data-hidden-name="ref_section" data-placeholder="Search section..."></div>
+            <label class="form-label">{{ ui_t('common.sections') }}</label>
+            <div class="search-select" data-mode="multi" data-endpoint="{{ url_for('sketches.api_search_sections') }}" data-hidden-name="ref_section" data-placeholder="{{ ui_t('media.search_section') }}"></div>
           </div>
           <div class="col-md-6">
-            <label class="form-label">Finds</label>
-            <div class="search-select" data-mode="multi" data-endpoint="{{ url_for('sketches.api_search_finds') }}" data-hidden-name="ref_find" data-placeholder="Search find..."></div>
+            <label class="form-label">{{ ui_t('field.photo.links_find') }}</label>
+            <div class="search-select" data-mode="multi" data-endpoint="{{ url_for('sketches.api_search_finds') }}" data-hidden-name="ref_find" data-placeholder="{{ ui_t('media.search_find') }}"></div>
           </div>
           <div class="col-md-6">
-            <label class="form-label">Samples</label>
-            <div class="search-select" data-mode="multi" data-endpoint="{{ url_for('sketches.api_search_samples') }}" data-hidden-name="ref_sample" data-placeholder="Search sample..."></div>
+            <label class="form-label">{{ ui_t('field.photo.links_sample') }}</label>
+            <div class="search-select" data-mode="multi" data-endpoint="{{ url_for('sketches.api_search_samples') }}" data-hidden-name="ref_sample" data-placeholder="{{ ui_t('media.search_sample') }}"></div>
           </div>
         </div>
 
         <div class="mt-3">
-          <label class="form-label">Replace file (optional)</label>
+          <label class="form-label">{{ ui_t('media.replace_file_optional') }}</label>
           <input type="file" name="replace_file" class="form-control" accept=".jpeg,.jpg,.png,.tiff,.pdf">
         </div>
       </div>
 
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-        <button type="submit" class="btn btn-primary">Save</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.cancel') }}</button>
+        <button type="submit" class="btn btn-primary">{{ ui_t('common.save') }}</button>
       </div>
     </form>
   </div>
@@ -486,17 +481,17 @@
   <div class="modal-dialog">
     <form method="post" class="modal-content" id="deleteForm">
       <div class="modal-header">
-        <h5 class="modal-title">Delete sketch</h5>
+        <h5 class="modal-title">{{ ui_t('media.delete_sketch_2') }}</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body">
-        <p class="mb-1">Delete sketch:</p>
+        <p class="mb-1">{{ ui_t('media.delete_sketch') }}</p>
         <div class="fw-semibold" id="deleteId"></div>
-        <div class="text-muted small mt-2">Deletes DB record, links and files on disk.</div>
+        <div class="text-muted small mt-2">{{ ui_t('media.deletes_db_record_links_and_files_on_disk') }}</div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-        <button type="submit" class="btn btn-danger">Delete</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.cancel') }}</button>
+        <button type="submit" class="btn btn-danger">{{ ui_t('common.delete') }}</button>
       </div>
     </form>
   </div>
@@ -507,14 +502,14 @@
   <div class="modal-dialog modal-lg modal-dialog-scrollable">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">Help: Sketches</h5>
+        <h5 class="modal-title">{{ ui_t('media.help_sketches') }}</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body">
         {% include 'help/sketches_help.html' %}
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ ui_t('common.close') }}</button>
       </div>
     </div>
   </div>

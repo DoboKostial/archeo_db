@@ -331,9 +331,9 @@ def _inhum_grave_block(ctx: ReportContext, inhum: Dict[str, Any]) -> Table:
     """
     title = Paragraph(ctx.t("section.object.inhum.title"), SECTION_TITLE)
 
-    preservation = _v(inhum.get("preservation")) or "—"
-    orientation = _v(inhum.get("orientation_dir")) or "—"
-    box_type = _v(inhum.get("burial_box_type")) or "—"
+    preservation = ctx.term("preservation", inhum.get("preservation")) or "—"
+    orientation = ctx.term("orientation_dir", inhum.get("orientation_dir")) or "—"
+    box_type = ctx.term("burial_box_type", inhum.get("burial_box_type")) or "—"
     anthropo = _v(inhum.get("anthropo_present"))
     notes = _truncate(_v(inhum.get("notes_grave")), 280) or "—"
 

@@ -2,6 +2,7 @@
 
 (function () {
   "use strict";
+  const t = (key, fallback, params = {}) => window.ArcheoI18n?.t(key, params) ?? fallback;
 
   function qs(id) {
     return document.getElementById(id);
@@ -92,7 +93,8 @@
         const active = selectedButton();
         const swatch = active?.style.getPropertyValue("--swatch") || "#efe9dc";
         current.style.setProperty("--selected-swatch", swatch);
-        toggle.title = input.value.trim() ? `Color: ${input.value.trim()}` : "Choose color";
+        const color = window.ArcheoI18n.term("deposit_color", input.value.trim());
+        toggle.title = color ? window.ArcheoI18n.t("su.color_value", { color }) : window.ArcheoI18n.t("su.color_choose");
       }
 
       toggle.addEventListener("click", (event) => {
@@ -241,7 +243,7 @@
           const sj = currentSelectedSuId();
           if (!sj) {
             ev.preventDefault();
-            alert("Please select an existing SU first.");
+            alert(t("su.select_existing_first", "Please select an existing SU first."));
             return;
           }
           if (preview) preview.textContent = sj;
@@ -252,7 +254,7 @@
         const sj = currentSelectedSuId();
         if (!sj) {
           ev.preventDefault();
-          alert("Please select an existing SU first.");
+          alert(t("su.select_existing_first", "Please select an existing SU first."));
           return false;
         }
         form.action = `/su/${encodeURIComponent(sj)}/upload/${encodeURIComponent(mediaType)}`;

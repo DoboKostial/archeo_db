@@ -31,6 +31,7 @@ from app.utils.admin import (
 from app.utils.geom_utils import update_geometry_srid, detect_db_srid, epsg_exists_in_template_spatial_ref_sys
 from app.utils.decorators import archeolog_required
 from app.utils.storage import safe_join, validate_db_name
+from app.i18n.web import ui_t
 
 admin_bp = Blueprint('admin', __name__)
 USER_ROLES = ("archeolog", "documentator", "analyst")
@@ -157,24 +158,24 @@ def add_user():
 
     if not name or not mail or not group_role:
         conn.close()
-        flash("Missing data in the form.", "danger")
+        flash(ui_t('admin.missing_data_in_the_form'), "danger")
         return redirect('/admin')
 
     if len(name) > 150 or len(mail.encode("utf-8")) > 63:
         conn.close()
-        flash("Name or email is too long.", "danger")
+        flash(ui_t('admin.name_or_email_is_too_long'), "danger")
         return redirect('/admin')
 
     if group_role not in USER_ROLES:
         conn.close()
-        flash("Invalid user role.", "danger")
+        flash(ui_t('admin.invalid_user_role'), "danger")
         return redirect('/admin')
 
     # duplicity check
     cur.execute("SELECT 1 FROM app_users WHERE mail = %s", (mail,))
     if cur.fetchone():
         conn.close()
-        flash(f"User with mail {mail} already exists.", "warning")
+        flash(ui_t('admin.user_with_mail_arg1_already_exists', arg1=mail), "warning")
         return redirect('/admin')
 
     # password generator
@@ -199,9 +200,9 @@ def add_user():
 
     # >>> SYNCING ONLY NEW USER <<<
     success = sync_single_user_to_all_terrain_dbs(mail, name, group_role)
-    flash(f"User {mail} was created and synchronized into terrain databases.", "success")
+    flash(ui_t('admin.user_arg1_was_created_and_synchronized_into_terrain_databases', arg1=mail), "success")
     if not success:
-        flash("User was created but sync to terrain DBs failed.", "warning")
+        flash(ui_t('admin.user_was_created_but_sync_to_terrain_dbs_failed'), "warning")
 
     return redirect('/admin')
 
@@ -215,13 +216,13 @@ def edit_user():
     group_role = (request.form.get('group_role') or '').strip()
 
     if not user_mail or not name or not group_role:
-        flash("Missing data in the user edit form.", "danger")
+        flash(ui_t('admin.missing_data_in_the_user_edit_form'), "danger")
         return redirect(url_for('admin.admin'))
     if len(user_mail.encode("utf-8")) > 63 or len(name) > 150:
-        flash("Name or email is too long.", "danger")
+        flash(ui_t('admin.name_or_email_is_too_long'), "danger")
         return redirect(url_for('admin.admin'))
     if group_role not in USER_ROLES:
-        flash("Invalid user role.", "danger")
+        flash(ui_t('admin.invalid_user_role'), "danger")
         return redirect(url_for('admin.admin'))
 
     conn = get_auth_connection()
@@ -229,7 +230,7 @@ def edit_user():
     try:
         cur.execute(get_app_user_for_edit_sql(), (user_mail,))
         if cur.fetchone() is None:
-            flash(f"User {user_mail} was not found.", "warning")
+            flash(ui_t('admin.user_arg1_was_not_found', arg1=user_mail), "warning")
             return redirect(url_for('admin.admin'))
 
         cur.execute(update_app_user_profile_sql(), (name, group_role, user_mail))
@@ -237,7 +238,7 @@ def edit_user():
     except Exception as e:
         conn.rollback()
         logger.error(f"Error while editing user {user_mail}: {e}")
-        flash("Error while updating user.", "danger")
+        flash(ui_t('admin.error_while_updating_user'), "danger")
         return redirect(url_for('admin.admin'))
     finally:
         cur.close()
@@ -247,9 +248,9 @@ def edit_user():
         f"User {current_user} updated user {user_mail}: name={name!r}, role={group_role}"
     )
     synced = sync_user_profile_to_all_terrain_dbs(user_mail, name, group_role)
-    flash(f"User {user_mail} was updated.", "success")
+    flash(ui_t('admin.user_arg1_was_updated', arg1=user_mail), "success")
     if not synced:
-        flash("User was updated in auth_db, but synchronization to terrain DBs failed.", "warning")
+        flash(ui_t('admin.user_was_updated_in_auth_db_but_synchronization_to_terrain'), "warning")
 
     return redirect(url_for('admin.admin'))
 
@@ -260,7 +261,7 @@ def set_gis_access():
     mail = (request.form.get('mail') or '').strip()
     action = request.form.get('action')
     if not mail or action not in {'grant', 'revoke'}:
-        flash("Invalid GIS access request.", "danger")
+        flash(ui_t('admin.invalid_gis_access_request'), "danger")
         return redirect(url_for('admin.admin'))
 
     conn = get_auth_connection()
@@ -268,20 +269,20 @@ def set_gis_access():
         with conn.cursor() as cur:
             cur.execute(gis_access_ready_sql())
             if not cur.fetchone()[0]:
-                flash("GIS access is unavailable until the auth database migration is applied.", "warning")
+                flash(ui_t('admin.gis_access_is_unavailable_until_the_auth_database_migration_is'), "warning")
                 return redirect(url_for('admin.admin'))
             cur.execute(set_user_gis_access_sql(), (action == 'grant', mail))
             if cur.fetchone() is None:
                 conn.rollback()
-                flash("User not found.", "warning")
+                flash(ui_t('admin.user_not_found'), "warning")
                 return redirect(url_for('admin.admin'))
         conn.commit()
         logger.info("GIS access %s for %s by %s", action, mail, g.user_email)
-        flash(f"GIS access {'granted' if action == 'grant' else 'revoked'} for {mail}.", "success")
+        flash(ui_t('admin.gis_access_arg1_for_arg2', arg1='granted' if action == 'grant' else 'revoked', arg2=mail), "success")
     except Exception:
         conn.rollback()
         logger.exception("Failed to change GIS access for %s", mail)
-        flash("Could not change GIS access.", "danger")
+        flash(ui_t('admin.could_not_change_gis_access'), "danger")
     finally:
         conn.close()
     return redirect(url_for('admin.admin'))
@@ -294,7 +295,7 @@ def disable_user():
 
     user_to_disable = request.form.get('mail')
     if not user_to_disable:
-        flash("Missing email of user to be deactivated", "danger")
+        flash(ui_t('admin.missing_email_of_user_to_be_deactivated'), "danger")
         return redirect('/admin')
 
     conn = get_auth_connection()
@@ -303,11 +304,11 @@ def disable_user():
         cur.execute("UPDATE app_users SET enabled = false WHERE mail = %s", (user_to_disable,))
         conn.commit()
         logger.info(f"User {current_user} deactivated user {user_to_disable}")
-        flash(f"User {user_to_disable} was disabled.", "success")
+        flash(ui_t('admin.user_arg1_was_disabled', arg1=user_to_disable), "success")
     except Exception as e:
         conn.rollback()
         logger.error(f"An error while deactivation of user {user_to_disable}: {e}")
-        flash("Error while disabling user", "danger")
+        flash(ui_t('admin.error_while_disabling_user'), "danger")
     finally:
         conn.close()
 
@@ -325,7 +326,7 @@ def enable_user():
     mail_to_enable = request.form.get('mail')
     if not mail_to_enable:
         conn.close()
-        flash("Error: no user was selected.", "warning")
+        flash(ui_t('admin.error_no_user_was_selected'), "warning")
         return redirect('/admin')
 
     try:
@@ -336,11 +337,11 @@ def enable_user():
         """, (mail_to_enable,))
         conn.commit()
         logger.info(f"User {user_email} activated user {mail_to_enable}")
-        flash(f"User {mail_to_enable} was enabled.", "success")
+        flash(ui_t('admin.user_arg1_was_enabled', arg1=mail_to_enable), "success")
     except Exception:
         conn.rollback()
         logger.exception("Failed to activate user %s", mail_to_enable)
-        flash("Could not activate user.", "danger")
+        flash(ui_t('admin.could_not_activate_user'), "danger")
     finally:
         conn.close()
     return redirect('/admin')
@@ -356,7 +357,7 @@ def backup_database():
         logger.warning(f"Rejected backup database selection '{dbname}': {e}")
         available = False
     if not available:
-        flash("The selected terrain DB is not available.", "danger")
+        flash(ui_t('admin.the_selected_terrain_db_is_not_available'), "danger")
         return redirect('/admin')
 
     artifacts = []
@@ -395,10 +396,10 @@ def backup_database():
 
     except subprocess.CalledProcessError as e:
         logger.error(f"Error while backing up DB '{dbname}': {e.stderr.strip() if e.stderr else e}")
-        flash(f"Error while backing up DB '{dbname}'. Check logs for details.", "danger")
+        flash(ui_t('admin.error_while_backing_up_db_arg1_check_logs_for_details', arg1=dbname), "danger")
     except Exception as e:
         logger.error(f"Unexpected error while backing up DB '{dbname}': {e}")
-        flash(f"Unexpected error during backup of DB '{dbname}'.", "danger")
+        flash(ui_t('admin.unexpected_error_during_backup_of_db_arg1', arg1=dbname), "danger")
     finally:
         if not cleanup_scheduled:
             for path in artifacts:
@@ -421,7 +422,7 @@ def delete_database():
         logger.warning(f"Rejected database deletion selection '{dbname}': {e}")
         available = False
     if not available:
-        flash("The selected terrain DB is not available.", "danger")
+        flash(ui_t('admin.the_selected_terrain_db_is_not_available'), "danger")
         return redirect('/admin')
 
     try:
@@ -435,7 +436,7 @@ def delete_database():
         conn.close()
 
         logger.warning(f"Database '{dbname}' was deleted.")
-        flash(f"Database '{dbname}' was successfully deleted.", "warning")
+        flash(ui_t('admin.database_arg1_was_successfully_deleted', arg1=dbname), "warning")
 
         # 2. deleting respective folders from FS
         db_folder_path = safe_join(Config.DATA_DIR, dbname)
@@ -447,10 +448,10 @@ def delete_database():
 
     except psycopg2.errors.ObjectInUse:
         logger.error(f"Can not delete DB '{dbname}' - currently in use.")
-        flash(f"Database '{dbname}' can not be deleted - is currently in use.", "danger")
+        flash(ui_t('admin.database_arg1_can_not_be_deleted_is_currently_in_use', arg1=dbname), "danger")
     except Exception as e:
         logger.error(f"An error during deletion of DB '{dbname}': {e}")
-        flash(f"An error occurred during deletion of DB '{dbname}'. Check logs.", "danger")
+        flash(ui_t('admin.an_error_occurred_during_deletion_of_db_arg1_check_logs', arg1=dbname), "danger")
 
     return redirect('/admin')
 
@@ -462,25 +463,25 @@ def create_database():
     epsg = request.form.get('epsg')
 
     if not dbname or not epsg:
-        flash("The name of database or epsg code is missing.", "danger")
+        flash(ui_t('admin.the_name_of_database_or_epsg_code_is_missing'), "danger")
         return redirect('/admin')
 
     if not re.match(r'^[0-9][a-zA-Z0-9_]*$', dbname):
-        flash("The name of DB has to start with number and could contain only letters, numbers and underscores.", "danger")
+        flash(ui_t('admin.the_name_of_db_has_to_start_with_number_and'), "danger")
         return redirect('/admin')
 
     try:
         epsg_int = int(epsg)
         if epsg_int <= 0:
-            flash("Invalid EPSG code.", "danger")
+            flash(ui_t('admin.invalid_epsg_code'), "danger")
             return redirect('/admin')
     except ValueError:
-        flash("EPSG must be a number (select from list or use Other... search).", "danger")
+        flash(ui_t('admin.epsg_must_be_a_number_select_from_list_or_use'), "danger")
         return redirect('/admin')
 
     # Validate EPSG exists in template DB spatial_ref_sys
     if not epsg_exists_in_template_spatial_ref_sys(epsg_int):
-        flash("Chosen EPSG was not found in spatial_ref_sys (template DB).", "danger")
+        flash(ui_t('admin.chosen_epsg_was_not_found_in_spatial_ref_sys_template'), "danger")
         return redirect('/admin')
 
     try:
@@ -525,12 +526,12 @@ def create_database():
 
         logger.info(f"File and thumbs structure created for DB '{dbname}' at {db_dir}")
 
-        flash(f"Database '{dbname}' was created with EPSG:{epsg_int} and synchronized with users.", "success")
+        flash(ui_t('admin.database_arg1_was_created_with_epsg_arg2_and_synchronized_with', arg1=dbname, arg2=epsg_int), "success")
 
     except psycopg2.errors.DuplicateDatabase:
-        flash(f"Database '{dbname}' already exists!", "warning")
+        flash(ui_t('admin.database_arg1_already_exists', arg1=dbname), "warning")
     except Exception as e:
         logger.error(f"Error during creating DB '{dbname}': {e}")
-        flash("Error during creating DB.", "danger")
+        flash(ui_t('admin.error_during_creating_db'), "danger")
 
     return redirect('/admin')

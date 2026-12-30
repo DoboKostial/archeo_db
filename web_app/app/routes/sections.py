@@ -46,6 +46,7 @@ from app.queries import (
     # existence
     section_exists_sql,
 )
+from app.i18n.web import ui_t
 
 sections_bp = Blueprint("sections", __name__)
 
@@ -99,13 +100,13 @@ def _require_fields(media_type: str, form) -> None:
 
     missing = [k for k in required if not (form.get(k) or "").strip()]
     if missing:
-        raise ValueError(f"Missing required fields: {', '.join(missing)}")
+        raise ValueError(ui_t('sections.missing_required_fields_arg1', arg1=', '.join(missing)))
 
     if media_type == "photograms":
         try:
             date.fromisoformat(form.get("datum").strip())
         except ValueError:
-            raise ValueError("Photogram date must be a valid date in YYYY-MM-DD format.") from None
+            raise ValueError(ui_t('sections.photogram_date_must_be_a_valid_date_in_yyyy_mm')) from None
 
 
 def _build_insert_sql_and_vals(media_type: str, pk_name: str, mime: str, file_size: int, checksum: str, form, final_path: str):
@@ -209,7 +210,7 @@ def sections():
 
     except Exception as e:
         logger.error(f"[{selected_db}] list sections error: {e}")
-        flash("Error while loading sections list.", "danger")
+        flash(ui_t('sections.error_while_loading_sections_list'), "danger")
     finally:
         conn.close()
 
@@ -250,12 +251,12 @@ def _save_manual_section(*, edit):
 
     try:
         if not id_section_raw:
-            raise ValueError("Section ID is required.")
+            raise ValueError(ui_t('sections.section_id_is_required'))
         id_section = int(id_section_raw)
 
         allowed_types = {"standard", "cumulative", "synthetic", "other"}
         if section_type not in allowed_types:
-            raise ValueError("Invalid section type.")
+            raise ValueError(ui_t('sections.invalid_section_type'))
 
         sj_ids = _parse_int_list(sj_list_raw)
 
@@ -264,13 +265,13 @@ def _save_manual_section(*, edit):
         endpoints = None
         if point_from or point_to:
             if not point_from or not point_to:
-                raise ValueError("Provide both section endpoint IDs, or leave both empty.")
+                raise ValueError(ui_t('sections.provide_both_section_endpoint_ids_or_leave_both_empty'))
             try:
                 endpoints = (int(point_from), int(point_to))
             except ValueError:
-                raise ValueError("Section endpoint IDs must be integers.") from None
+                raise ValueError(ui_t('sections.section_endpoint_ids_must_be_integers')) from None
             if endpoints[0] == endpoints[1]:
-                raise ValueError("Section endpoints must be two different points.")
+                raise ValueError(ui_t('sections.section_endpoints_must_be_two_different_points'))
         replace_geometry = request.form.get("replace_geometry") == "yes"
 
         conn = get_terrain_connection(selected_db)
@@ -281,11 +282,11 @@ def _save_manual_section(*, edit):
                 if edit:
                     cur.execute(update_section_manual_sql(), (section_type, description, id_section))
                     if cur.fetchone() is None:
-                        raise ValueError(f"Section #{id_section} does not exist.")
+                        raise ValueError(ui_t('sections.section_arg1_does_not_exist', arg1=id_section))
                 else:
                     cur.execute(insert_section_manual_sql(), (id_section, section_type, description))
                     if cur.fetchone() is None:
-                        raise ValueError(f"Section #{id_section} already exists. Please choose another ID.")
+                        raise ValueError(ui_t('sections.section_arg1_already_exists_please_choose_another_id', arg1=id_section))
 
                 if endpoints:
                     cur.execute(spatial_section_import_sql(), (id_section,))
@@ -306,8 +307,8 @@ def _save_manual_section(*, edit):
                     cur.execute(insert_section_sj_link_sql(), (sj, id_section))
 
             conn.commit()
-            result = "saved and geometry rebuilt" if endpoints else "saved"
-            flash(f'Section "{id_section}" {result}.', "success")
+            result = ui_t("common.saved_rebuilt_state") if endpoints else ui_t("common.saved_state")
+            flash(ui_t('sections.section_arg1_arg2', arg1=id_section, arg2=result), "success")
             logger.info(
                 f'[{selected_db}] section "{id_section}" saved: '
                 f"type={section_type}, sj_links={len(sj_ids)}, geometry_rebuilt={bool(endpoints)}"
@@ -316,7 +317,7 @@ def _save_manual_section(*, edit):
         except Exception as e:
             conn.rollback()
             logger.error(f"[{selected_db}] manual section save error: {e}")
-            flash(f"Error while saving section: {e}", "danger")
+            flash(ui_t('sections.error_while_saving_section_arg1', arg1=e), "danger")
         finally:
             try:
                 conn.close()
@@ -326,7 +327,7 @@ def _save_manual_section(*, edit):
     except ValueError as ve:
         flash(str(ve), "warning")
     except Exception as e:
-        flash(f"Unexpected error: {e}", "danger")
+        flash(ui_t('polygons.unexpected_error_arg1', arg1=e), "danger")
 
     return redirect(url_for("sections.sections"))
 
@@ -341,13 +342,13 @@ def delete_section():
     id_section_raw = (request.form.get("id_section") or "").strip()
 
     if not id_section_raw:
-        flash("Missing section id.", "warning")
+        flash(ui_t('sections.missing_section_id'), "warning")
         return redirect(url_for("sections.sections"))
 
     try:
         id_section = int(id_section_raw)
     except ValueError:
-        flash("Invalid section id.", "warning")
+        flash(ui_t('sections.invalid_section_id'), "warning")
         return redirect(url_for("sections.sections"))
 
     conn = get_terrain_connection(selected_db)
@@ -356,12 +357,12 @@ def delete_section():
         with conn.cursor() as cur:
             cur.execute("DELETE FROM tab_section WHERE id_section = %s;", (id_section,))
         conn.commit()
-        flash(f'Section "{id_section}" deleted.', "success")
+        flash(ui_t('sections.section_arg1_deleted', arg1=id_section), "success")
         logger.info(f'[{selected_db}] section "{id_section}" deleted.')
     except Exception as e:
         conn.rollback()
         logger.error(f"[{selected_db}] section delete error: {e}")
-        flash(f"Error while deleting section: {e}", "danger")
+        flash(ui_t('sections.error_while_deleting_section_arg1', arg1=e), "danger")
     finally:
         try:
             conn.close()
@@ -416,23 +417,23 @@ def upload_section_media(media_type):
     selected_db = session.get("selected_db")
 
     if media_type not in SUPPORTED_SECTION_MEDIA or media_type not in MEDIA_TABLES:
-        flash("Invalid media type.", "danger")
+        flash(ui_t('media.invalid_type'), "danger")
         return redirect(url_for("sections.sections"))
 
     id_section_raw = (request.form.get("id_section") or "").strip()
     if not id_section_raw:
-        flash("You must select a section first.", "warning")
+        flash(ui_t('sections.you_must_select_a_section_first'), "warning")
         return redirect(url_for("sections.sections"))
 
     try:
         id_section = int(id_section_raw)
     except ValueError:
-        flash("Invalid section id.", "danger")
+        flash(ui_t('sections.invalid_section_id'), "danger")
         return redirect(url_for("sections.sections"))
 
     files = request.files.getlist("files")
     if not files:
-        flash("No files provided.", "warning")
+        flash(ui_t('media.no_files'), "warning")
         return redirect(url_for("sections.sections"))
 
     # Validate required metadata for this media type
@@ -448,7 +449,7 @@ def upload_section_media(media_type):
         with conn.cursor() as cur:
             cur.execute(section_exists_sql(), (id_section,))
             if not cur.fetchone():
-                flash(f'Section "{id_section}" not found.', "danger")
+                flash(ui_t('sections.section_arg1_not_found', arg1=id_section), "danger")
                 return redirect(url_for("sections.sections"))
     finally:
         try:
@@ -477,7 +478,7 @@ def upload_section_media(media_type):
             media_dir = MEDIA_DIRS[media_type]
             final_path, thumb_path = storage.final_paths(Config.DATA_DIR, selected_db, media_dir, pk_name)
             if os.path.exists(final_path):
-                raise ValueError(f"File already exists: {pk_name}")
+                raise ValueError(ui_t('finds_samples.file_already_exists_arg1', arg1=pk_name))
 
             # 4) move into place then MIME validate
             storage.move_into_place(tmp_path, final_path)
@@ -547,7 +548,7 @@ def upload_section_media(media_type):
             "warning" if ok else "danger",
         )
     else:
-        flash(f"Uploaded {ok} file(s).", "success")
+        flash(ui_t('finds_samples.uploaded_arg1_file_s', arg1=ok), "success")
 
     logger.info(f"[{selected_db}] section-media upload: section={id_section} type={media_type} ok={ok} failed={len(failed)}")
     return redirect(url_for("sections.sections"))
@@ -560,7 +561,7 @@ def upload_section_media(media_type):
 @sections_bp.route("/sections/rebuild-all", methods=["POST"])
 @require_selected_db
 def rebuild_all_sections():
-    flash('Use Rebuild geometry (all) in the listing and confirm replacing geometry edits.', 'warning')
+    flash(ui_t('polygons.use_rebuild_geometry_all_in_the_listing_and_confirm_replacing'), 'warning')
     return redirect(url_for('sections.sections'))
 
 
@@ -638,7 +639,7 @@ def download_sections():
 
     except Exception as e:
         logger.error(f"[{selected_db}] sections SHP export error: {e}")
-        flash(f"Error while generating SHP: {e}", "danger")
+        flash(ui_t('polygons.error_while_generating_shp_arg1', arg1=e), "danger")
         return redirect(url_for("sections.sections"))
     finally:
         try:

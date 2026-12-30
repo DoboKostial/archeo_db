@@ -29,12 +29,12 @@
         const chip = document.createElement("li");
         chip.className = "badge text-bg-secondary d-inline-flex align-items-center gap-2 p-2";
         const label = document.createElement("span");
-        label.textContent = `SU ${option.textContent.trim()}`;
+        label.textContent = window.ArcheoI18n.t('common.su_number', {arg1: option.textContent.trim()});
         const remove = document.createElement("button");
         remove.type = "button";
         remove.className = "btn-close btn-close-white p-2";
-        remove.setAttribute("aria-label", `Remove SU ${option.value}`);
-        remove.title = `Remove SU ${option.value}`;
+        remove.setAttribute("aria-label", window.ArcheoI18n.t('section_su_picker.remove_su_arg1', {arg1: option.value}));
+        remove.title = window.ArcheoI18n.t('section_su_picker.remove_su_arg1', {arg1: option.value});
         remove.addEventListener("click", () => {
           option.selected = false;
           select.dispatchEvent(new Event("change", { bubbles: true }));
@@ -44,7 +44,7 @@
         chips.appendChild(chip);
       });
       status.textContent = options.length
-        ? `Selected: ${select.selectedOptions.length}` : "No SUs available.";
+        ? window.ArcheoI18n.t('section_su_picker.selected_arg1', {arg1: select.selectedOptions.length}) : window.ArcheoI18n.t('section_su_picker.no_sus_available');
     }
 
     function add(option) {
@@ -73,15 +73,15 @@
         button.tabIndex = -1;
         button.setAttribute("role", "option");
         button.setAttribute("aria-selected", "false");
-        button.textContent = `SU ${option.textContent.trim()}`;
+        button.textContent = window.ArcheoI18n.t('common.su_number', {arg1: option.textContent.trim()});
         button.addEventListener("pointerdown", event => event.preventDefault());
         button.addEventListener("click", () => add(option));
         suggestions.appendChild(button);
       });
       suggestions.hidden = !matches.length;
       input.setAttribute("aria-expanded", matches.length ? "true" : "false");
-      matchesStatus.textContent = !available.length ? "No matching unselected SUs."
-        : available.length > matches.length ? `Showing ${matches.length} of ${available.length} matches.` : "";
+      matchesStatus.textContent = !available.length ? window.ArcheoI18n.t('su.link_no_matches')
+        : available.length > matches.length ? window.ArcheoI18n.t('section_su_picker.showing_arg1_of_arg2_matches', {arg1: matches.length, arg2: available.length}) : "";
     }
 
     function reset() {

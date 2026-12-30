@@ -27,6 +27,7 @@ from app.queries import (
     geopts_extent_4326_sql
 )
 from app.utils.pagination import search_page_args
+from app.i18n.web import ui_t
 
 geodesy_bp = Blueprint('geodesy', __name__)
 
@@ -234,27 +235,27 @@ def upload_geopts():
     source_epsg = (request.form.get('source_epsg') or '').strip()
 
     if not file:
-        flash('The file is required (CSV/TXT).', 'danger')
+        flash(ui_t('geodesy.the_file_is_required_csv_txt'), 'danger')
         return redirect(url_for('geodesy.geodesy'))
 
     conn = get_terrain_connection(selected_db)
     try:
         target_srid = _get_target_srid(conn)
         if target_srid <= 0:
-            flash('Project SRID is not set (Find_SRID pro tab_geopts.pts_geom).', 'danger')
+            flash(ui_t('geodesy.project_srid_is_not_set_find_srid_pro_tab_geopts'), 'danger')
             return redirect(url_for('geodesy.geodesy'))
 
         try:
             src_epsg = int(source_epsg) if source_epsg else int(target_srid)
         except (TypeError, ValueError):
-            flash('Source EPSG must be an integer.', 'danger')
+            flash(ui_t('geodesy.source_epsg_must_be_an_integer'), 'danger')
             return redirect(url_for('geodesy.geodesy'))
 
         text = _read_text_file(file)
         pts = _parse_points(text)
 
         if not pts:
-            flash('No valid points in text file.', 'warning')
+            flash(ui_t('geodesy.no_valid_points_in_text_file'), 'warning')
             return redirect(url_for('geodesy.geodesy'))
 
         sql = upsert_geopt_sql()
@@ -277,13 +278,13 @@ def upload_geopts():
 
         conn.commit()
         logger.info(f"[{selected_db}] geodesy upload: upserted={upserted}, source_epsg={src_epsg}, target_srid={target_srid}")
-        flash(f'Import finished: {upserted} points processed.', 'success')
+        flash(ui_t('geodesy.import_finished_arg1_points_processed', arg1=upserted), 'success')
         return redirect(url_for('geodesy.geodesy'))
 
     except Exception as e:
         conn.rollback()
         logger.exception(f"[{selected_db}] geodesy upload failed: {e}")
-        flash(f'Import failed: {e}', 'danger')
+        flash(ui_t('geodesy.import_failed_arg1', arg1=e), 'danger')
         return redirect(url_for('geodesy.geodesy'))
     finally:
         conn.close()
@@ -374,7 +375,7 @@ def download_geopts():
         )
     except Exception as e:
         logger.exception(f"[{selected_db}] geodesy export failed: {e}")
-        flash(f'Geodesy export failed: {e}', 'danger')
+        flash(ui_t('geodesy.geodesy_export_failed_arg1', arg1=e), 'danger')
         return redirect(url_for('geodesy.geodesy'))
     finally:
         conn.close()
@@ -394,7 +395,7 @@ def delete_geopt(id_pts: int):
             deleted = cur.rowcount
         if deleted == 0:
             conn.rollback()
-            return jsonify({"ok": False, "error": "Point not found."}), 404
+            return jsonify({"ok": False, "error": ui_t('geodesy.point_not_found')}), 404
         conn.commit()
         logger.info(f"[{selected_db}] geodesy delete id_pts={id_pts}")
         return jsonify({"ok": True})
@@ -421,7 +422,7 @@ def update_geopt(id_pts: int):
         y = float(payload.get('y'))
         h = float(payload.get('h'))
     except Exception:
-        return jsonify({"ok": False, "error": "Invalid x/y/h"}), 400
+        return jsonify({"ok": False, "error": ui_t('geodesy.invalid_x_y_h')}), 400
 
     code = (payload.get('code') or '').strip()
     notes = (payload.get('notes') or '').strip()
@@ -434,7 +435,7 @@ def update_geopt(id_pts: int):
             updated = cur.rowcount
         if updated == 0:
             conn.rollback()
-            return jsonify({"ok": False, "error": "Point not found."}), 404
+            return jsonify({"ok": False, "error": ui_t('geodesy.point_not_found')}), 404
         conn.commit()
         logger.info(f"[{selected_db}] geodesy update id_pts={id_pts}")
         return jsonify({"ok": True})

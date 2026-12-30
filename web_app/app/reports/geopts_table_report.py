@@ -148,8 +148,12 @@ def generate_geopts_table_pdf(ctx: ReportContext, payload: dict) -> bytes:
     for r in rows:
         # stringify cell values (geometry can be huge; keep it short)
         row_cells: List[Any] = []
-        for v in r:
+        for column, v in zip(cols, r):
             s = _v(v)
+            if column == "code" and v:
+                description = ctx.term("geopt_code", v)
+                if description != s:
+                    s = f"{s} – {description}"
             if len(s) > 160:
                 s = s[:159] + "…"
             row_cells.append(Paragraph(s, CELL))

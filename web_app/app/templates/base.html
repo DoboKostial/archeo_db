@@ -1,17 +1,21 @@
 <!-- app/templates/base.html -->
 <!DOCTYPE html>
-<html lang="cs">
+<html lang="{{ ui_language }}" dir="{{ ui_direction }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Archeo terrain DB{% endblock %}</title>
     
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <script>
+        window.ArcheoI18nCatalogs = {{ javascript_catalogs() | tojson }};
+    </script>
+    <script src="{{ url_for('static', filename='js/i18n.js', v='1') }}"></script>
 
     <!-- Bootstrap CSS (local version to ensure offline availability) -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
     <!-- Your overrides / small custom UI tweaks -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/custom.css', v='negative-dimensions-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/custom.css', v='localization-flags-1') }}">
     <!-- leaflet styles -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -23,7 +27,7 @@
           arrowIcon: {{ url_for('static', filename='icons/lucide/arrow-up.svg') | tojson }}
         };
       </script>
-      <script src="{{ url_for('static', filename='js/entity_navigation.js', v='entity-navigation-1') }}"></script>
+      <script src="{{ url_for('static', filename='js/entity_navigation.js', v='su-localization-2') }}"></script>
     {% endif %}
 
     {% block head %}{% endblock %}
@@ -34,6 +38,10 @@
 
     {% if user_email %}
         {% include 'header.html' %}
+    {% else %}
+        <div class="container d-flex justify-content-end mt-3">
+            {% include 'partials/language_selector.html' %}
+        </div>
     {% endif %}
 
     <main class="container mt-4">
@@ -43,7 +51,7 @@
                 {% for category, message in messages %}
                     <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
                         {{ message }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ ui_t('common.close') }}"></button>
                     </div>
                 {% endfor %}
             {% endif %}
@@ -73,8 +81,8 @@
           structureGlossariesUrl: {{ url_for('su.structure_glossaries') | tojson }}
         };
       </script>
-      <script src="{{ url_for('static', filename='js/su_edit.js', v='structure-glossaries-1') }}"></script>
-      <script src="{{ url_for('static', filename='js/structure_glossaries.js', v='1') }}"></script>
+      <script src="{{ url_for('static', filename='js/su_edit.js', v='su-localization-2') }}"></script>
+      <script src="{{ url_for('static', filename='js/structure_glossaries.js', v='su-localization-2') }}"></script>
     {% endif %}
 
     {% block scripts %}{% endblock %}
@@ -87,7 +95,7 @@
           canWrite: {{ (g.user_role in ['archeolog','documentator'])|tojson }}
         };
       </script>
-      <script src="{{ url_for('static',filename='js/spatial.js',v='spatial-1') }}"></script>
+      <script src="{{ url_for('static',filename='js/spatial.js',v='su-localization-2') }}"></script>
     {% endif %}
 
 

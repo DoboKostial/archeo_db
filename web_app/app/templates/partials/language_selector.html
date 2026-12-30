@@ -1,0 +1,20 @@
+<form action="{{ url_for('auth.set_language') }}" method="post" class="dropdown language-selector">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="return_to" value="{{ request.full_path }}">
+  <button type="button" class="btn language-flag-trigger" data-bs-toggle="dropdown" aria-expanded="false"
+          title="{{ ui_t('common.language') }}: {{ ui_language_spec.label }}"
+          aria-label="{{ ui_t('common.language') }}: {{ ui_language_spec.label }}">
+    <img src="{{ url_for('static', filename=ui_language_spec.flag) }}" alt="" width="32" height="24">
+  </button>
+  <div class="dropdown-menu dropdown-menu-end language-flag-menu shadow-sm" role="group"
+       aria-label="{{ ui_t('common.language') }}">
+    {% for language in ui_languages %}
+      <button type="submit" name="language" value="{{ language.code }}"
+              class="btn dropdown-item language-flag-option{% if language.code == ui_language %} active{% endif %}"
+              lang="{{ language.code }}" title="{{ language.label }}" aria-label="{{ language.label }}"
+              {% if language.code == ui_language %}aria-current="true"{% endif %}>
+        <img src="{{ url_for('static', filename=language.flag) }}" alt="" width="32" height="24">
+      </button>
+    {% endfor %}
+  </div>
+</form>
